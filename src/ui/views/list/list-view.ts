@@ -1,15 +1,15 @@
-import { unfollowUser } from '../../../api';
 import { filterUsers, sortUsers } from '../../../filters';
 import { estimateBulkUnfollowMs, formatCountdown, UNFOLLOW_BREAK_EVERY, UNFOLLOW_BREAK_MS } from '../../../pacing';
 import { setCachedFollowings } from '../../../storage';
 import type { SortOption, UserFilterState, UserNode } from '../../../types';
+import { unfollowUser } from '../../../unfollow';
 import { bulkBannerHtml, setupBulkBanner } from '../../components/bulk-banner';
 import { showDialog } from '../../components/dialog';
 import { filterPanelHtml, setupFilterPanel } from '../../components/filter-panel';
 import { setupSortDropdown, sortDropdownHtml } from '../../components/sort-dropdown';
 import { statsPanelHtml, updateStatsPanel } from '../../components/stats-panel';
 import { createCardCache, setUnfollowButtonState, syncCardState } from '../../components/user-card';
-import { html, query, setElementHTML } from '../../html';
+import { html, query, type SafeHtml, setElementHTML } from '../../html';
 import { BADGE_SPRITE, ICONS } from '../../icons';
 import { type BulkUnfollowResult, createBulkUnfollow } from './bulk-unfollow';
 import { downloadCacheExport } from './export';
@@ -223,7 +223,7 @@ export function renderList(
     btn.disabled = true;
     setUnfollowButtonState(btn, 'pending');
     try {
-      const res = await unfollowUser(user.id);
+      const res = await unfollowUser(user);
       if (res.ok) {
         setUnfollowButtonState(btn, 'done');
         applyUnfollow(user.id);
@@ -235,6 +235,13 @@ export function renderList(
             icon: ICONS.warning,
             title: 'Instagram rate limit reached',
             message: 'Instagram is limiting requests (HTTP 429). Wait a few minutes before trying to unfollow again.',
+          });
+        } else if (res.blocked) {
+          showDialog(bodyEl, {
+            icon: ICONS.warning,
+            title: 'Instagram is restricting unfollows',
+            message:
+              'Instagram is temporarily blocking unfollow actions on this account (spam/feedback protection). Wait a few hours before trying again.',
           });
         }
         throw new Error('API Error');
@@ -383,6 +390,10 @@ export function renderList(
               'Instagram is limiting requests (HTTP 429), so the bulk unfollow has been paused. Wait a few minutes, then press Resume to avoid account restrictions.',
           });
         },
+        onBlocked: (user) => {
+          // The completion dialog reports the stop with the final counts
+          console.warn(`[Unfollowers] Bulk unfollow stopped at @${user.username}: Instagram is restricting actions`);
+        },
         onBreak: (remainingMs, done) => {
           banner.setText(
             `Taking a break to avoid Instagram limits: ${formatCountdown(remainingMs)} (${done} / ${users.length} done)`
@@ -400,10 +411,16 @@ export function renderList(
     setBulkInputsDisabled(false);
 
     refresh();
-    showDialog(bodyEl, {
-      title: result.cancelled ? 'Bulk unfollow cancelled' : 'Bulk unfollow complete',
-      message: html`Successfully unfollowed: <strong>${result.successCount}</strong><br>Failed: <strong>${result.failCount}</strong>`,
-    });
+    const counts = html`Successfully unfollowed: <strong>${result.successCount}</strong><br>Failed: <strong>${result.failCount}</strong>`;
+    let title = 'Bulk unfollow complete';
+    let message: SafeHtml = counts;
+    if (result.cancelled) {
+      title = 'Bulk unfollow cancelled';
+    } else if (result.blocked) {
+      title = 'Bulk unfollow stopped';
+      message = html`${counts}<br><br>Instagram is temporarily restricting unfollows, so the run was stopped. Wait a few hours before continuing.`;
+    }
+    showDialog(bodyEl, { title, message });
   });
 
   layoutBtn.addEventListener('click', () => {

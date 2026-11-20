@@ -14,14 +14,16 @@ const user = (id: string): UserNode => ({
 });
 const users = (count: number) => Array.from({ length: count }, (_, i) => user(String(i)));
 
-const OK: UnfollowResult = { ok: true, status: 200 };
-const RATE_LIMITED: UnfollowResult = { ok: false, status: 429 };
+const OK: UnfollowResult = { ok: true, status: 200, blocked: false };
+const RATE_LIMITED: UnfollowResult = { ok: false, status: 429, blocked: true };
+const ACTION_BLOCKED: UnfollowResult = { ok: false, status: 400, blocked: true };
 
 const handlers = (unfollow: BulkUnfollowHandlers['unfollow'] = async () => OK) => ({
   unfollow: vi.fn(unfollow),
   onAttempt: vi.fn(),
   onResult: vi.fn(),
   onRateLimited: vi.fn(),
+  onBlocked: vi.fn(),
   onBreak: vi.fn(),
 });
 
@@ -35,9 +37,9 @@ afterEach(() => {
 
 describe('createBulkUnfollow', () => {
   it('unfollows every user in order and counts successes and failures', async () => {
-    const h = handlers(async (id) => {
-      if (id === '1') return { ok: false, status: 500 };
-      if (id === '2') throw new Error('network');
+    const h = handlers(async (user) => {
+      if (user.id === '1') return { ok: false, status: 500, blocked: false };
+      if (user.id === '2') throw new Error('network');
       return OK;
     });
     const bulk = createBulkUnfollow();
@@ -46,8 +48,8 @@ describe('createBulkUnfollow', () => {
     expect(bulk.isRunning).toBe(true);
     await vi.runAllTimersAsync();
 
-    expect(await run).toEqual({ successCount: 2, failCount: 2, cancelled: false });
-    expect(h.unfollow.mock.calls.map(([id]) => id)).toEqual(['0', '1', '2', '3']);
+    expect(await run).toEqual({ successCount: 2, failCount: 2, cancelled: false, blocked: false });
+    expect(h.unfollow.mock.calls.map(([user]) => user.id)).toEqual(['0', '1', '2', '3']);
     expect(h.onResult.mock.calls.map(([u, ok]) => [u.id, ok])).toEqual([
       ['0', true],
       ['1', false],
@@ -72,9 +74,28 @@ describe('createBulkUnfollow', () => {
     expect(bulk.togglePause()).toBe(false);
     await vi.runAllTimersAsync();
 
-    expect(await run).toEqual({ successCount: 1, failCount: 0, cancelled: false });
-    expect(h.unfollow.mock.calls.map(([id]) => id)).toEqual(['0', '0']);
+    expect(await run).toEqual({ successCount: 1, failCount: 0, cancelled: false, blocked: false });
+    expect(h.unfollow.mock.calls.map(([user]) => user.id)).toEqual(['0', '0']);
     expect(h.onAttempt).toHaveBeenCalledTimes(2);
+  });
+
+  it('stops immediately when Instagram answers with an action block', async () => {
+    const h = handlers(async (user) => (user.id === '1' ? ACTION_BLOCKED : OK));
+    const bulk = createBulkUnfollow();
+
+    const run = bulk.run(users(4), h);
+    await vi.runAllTimersAsync();
+
+    expect(await run).toEqual({ successCount: 1, failCount: 1, cancelled: false, blocked: true });
+    // Stopped at the blocked user: nobody after it was attempted
+    expect(h.unfollow.mock.calls.map(([user]) => user.id)).toEqual(['0', '1']);
+    expect(h.onResult.mock.calls.map(([u, ok]) => [u.id, ok])).toEqual([
+      ['0', true],
+      ['1', false],
+    ]);
+    expect(h.onBlocked).toHaveBeenCalledOnce();
+    expect(h.onBlocked.mock.calls[0][0].id).toBe('1');
+    expect(h.onRateLimited).not.toHaveBeenCalled();
   });
 
   it('does not send requests while paused', async () => {
@@ -103,7 +124,7 @@ describe('createBulkUnfollow', () => {
     bulk.cancel();
     await vi.runAllTimersAsync();
 
-    expect(await run).toEqual({ successCount: 1, failCount: 0, cancelled: true });
+    expect(await run).toEqual({ successCount: 1, failCount: 0, cancelled: true, blocked: false });
     expect(h.unfollow).toHaveBeenCalledOnce();
   });
 
@@ -116,7 +137,7 @@ describe('createBulkUnfollow', () => {
     bulk.cancel();
     await vi.runAllTimersAsync();
 
-    expect(await run).toEqual({ successCount: 0, failCount: 0, cancelled: true });
+    expect(await run).toEqual({ successCount: 0, failCount: 0, cancelled: true, blocked: false });
   });
 
   it(`takes a long break after every ${UNFOLLOW_BREAK_EVERY} unfollows, and not after the last one`, async () => {
@@ -143,6 +164,6 @@ describe('createBulkUnfollow', () => {
     const run = bulk.run(users(2), h);
     await vi.runAllTimersAsync();
 
-    expect(await run).toEqual({ successCount: 2, failCount: 0, cancelled: false });
+    expect(await run).toEqual({ successCount: 2, failCount: 0, cancelled: false, blocked: false });
   });
 });

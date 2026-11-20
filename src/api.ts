@@ -5,7 +5,6 @@ import type {
   ScanProgressCallback,
   ScanResult,
   ScanRetryCallback,
-  UnfollowResult,
   UserNode,
   V1FriendshipsResponse,
   V1FriendshipUser,
@@ -13,6 +12,11 @@ import type {
 
 // Instagram web app ID — static client ID used by instagram.com's own frontend.
 const INSTAGRAM_WEB_APP_ID = '936619743392459';
+
+// X-ASBD-ID — the value instagram.com's own web client sends on /api/v1 calls. If
+// scans start answering with HTML instead of JSON, read this header from Instagram's
+// own followers request in DevTools and update it here.
+const INSTAGRAM_ASBD_ID = '359341';
 
 // Backoff schedule used when Instagram rate limits us or the network drops mid-scan.
 const RETRY_DELAYS_MS = [30_000, 60_000, 120_000];
@@ -77,14 +81,67 @@ export const getCsrfToken = (): string => {
   return '';
 };
 
-// Helper to safely parse JSON responses and provide clear error messages for HTML/non-JSON
-const parseJsonResponse = async <T>(res: Response, endpointName: string): Promise<T> => {
+// X-IG-WWW-Claim: Instagram stores it in sessionStorage ("www-claim-v2") and
+// refreshes it via the X-IG-Set-WWW-Claim response header. "0" is accepted
+// when none is known yet.
+const WWW_CLAIM_STORAGE_KEY = 'www-claim-v2';
+let wwwClaim: string | null = null;
+
+const getWwwClaim = (): string => {
+  if (wwwClaim === null) {
+    try {
+      wwwClaim = sessionStorage.getItem(WWW_CLAIM_STORAGE_KEY) || '0';
+    } catch {
+      wwwClaim = '0';
+    }
+  }
+  return wwwClaim;
+};
+
+// Capture the refreshed claim from every response, including refused ones
+export const rememberWwwClaim = (res: Response): void => {
+  const claim = res.headers.get('x-ig-set-www-claim');
+  if (claim) {
+    wwwClaim = claim;
+    try {
+      sessionStorage.setItem(WWW_CLAIM_STORAGE_KEY, claim);
+    } catch {
+      // Storage unavailable; the in-memory copy is enough.
+    }
+  }
+};
+
+// X-Web-Session-ID: three 6-char base36 groups, generated once per page load
+// the same way instagram.com's own frontend does.
+const webSessionId = [0, 0, 0].map(() => Math.random().toString(36).slice(2, 8).padEnd(6, '0')).join(':');
+
+// Headers instagram.com's own web client sends on /api/v1 calls. `extra` overrides
+// win, so request-specific headers (content-type, fresh CSRF token) always pass through.
+// Exported for src/unfollow.ts, which builds on the same request surface.
+export const instagramApiHeaders = (extra: Record<string, string> = {}): Record<string, string> => {
+  const headers: Record<string, string> = {
+    'x-ig-app-id': INSTAGRAM_WEB_APP_ID,
+    'x-asbd-id': INSTAGRAM_ASBD_ID,
+    'x-ig-www-claim': getWwwClaim(),
+    'x-web-session-id': webSessionId,
+    'x-requested-with': 'XMLHttpRequest',
+    accept: '*/*',
+  };
+  const csrftoken = getCsrfToken();
+  if (csrftoken) headers['x-csrftoken'] = csrftoken;
+  return { ...headers, ...extra };
+};
+
+// Helper to safely parse JSON responses and provide clear error messages for HTML/non-JSON.
+// Exported for tests. Instagram prefixes some JSON payloads with "for (;;);" as an
+// anti-hijacking measure; stripping it is a no-op for responses without the prefix.
+export const parseJsonResponse = async <T>(res: Response, endpointName: string): Promise<T> => {
   const text = await res.text();
   if (!text || text.trim().length === 0) {
     throw new Error(`Empty response received from Instagram (${endpointName}).`);
   }
   try {
-    return JSON.parse(text) as T;
+    return JSON.parse(text.replace(/^for \(;;\);/, '')) as T;
   } catch {
     if (text.includes('<html') || text.includes('<!DOCTYPE') || text.includes('<body')) {
       throw new Error(
@@ -119,17 +176,16 @@ const fetchFriendshipsPage = async (
   try {
     res = await fetch(url, {
       signal,
-      headers: {
-        'x-ig-app-id': INSTAGRAM_WEB_APP_ID,
-        'x-requested-with': 'XMLHttpRequest',
-        'x-asbd-id': '198387',
-      },
+      headers: instagramApiHeaders(),
       credentials: 'include',
     });
   } catch (err) {
     if (err instanceof DOMException && err.name === 'AbortError') throw err;
     throw new RetryableError('Network error while contacting Instagram. Check your connection and try again.');
   }
+
+  // Instagram refreshes the WWW claim on every response, even refused ones
+  rememberWwwClaim(res);
 
   // fetch follows redirects, so a refused request shows up as a redirected response
   if (res.redirected) {
@@ -288,24 +344,4 @@ export const fetchFollowings = async (
   }
 
   return { users: followedUsers, warning };
-};
-
-// Unfollow a specific user by ID
-// The CSRF token is read fresh on every call, since Instagram can rotate it mid-session.
-export const unfollowUser = async (userId: string): Promise<UnfollowResult> => {
-  const token = getCsrfToken();
-  const response = await fetch(`https://www.instagram.com/web/friendships/${userId}/unfollow/`, {
-    method: 'POST',
-    headers: {
-      'content-type': 'application/x-www-form-urlencoded',
-      'x-csrftoken': token,
-      'x-ig-app-id': INSTAGRAM_WEB_APP_ID,
-      'x-requested-with': 'XMLHttpRequest',
-      'x-asbd-id': '198387',
-      'x-instagram-ajax': '1',
-    },
-    mode: 'cors',
-    credentials: 'include',
-  });
-  return { ok: response.ok, status: response.status };
 };

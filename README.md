@@ -41,7 +41,7 @@ npm run package:extension
 
 * **`npm run package:extension`**: Executes `npm run build`, runs `scripts/create-extension-icons.js` to render PNG icons, bundles `source-code.zip` for Firefox source code review, and packages store-ready `extension.zip` in the root folder.
 * **`npm run typecheck`** / **`npm run lint`**: Type-check with `tsc` and check linting, formatting, and import order with [Biome](https://biomejs.dev). Both run automatically before every `npm run build`.
-* **`npm test`**: Run the [Vitest](https://vitest.dev) unit tests in `tests/` (cache merging, import validation, scan warnings, ID normalization, pacing, progress estimates, filtering, sorting, statistics, HTML escaping, and the bulk unfollow loop's pausing, cancelling, and rate-limit handling). Also runs before every `npm run build`.
+* **`npm test`**: Run the [Vitest](https://vitest.dev) unit tests in `tests/` (cache merging, import validation, scan warnings, ID normalization, unfollow classification and verification, pacing, progress estimates, filtering, sorting, statistics, HTML escaping, and the bulk unfollow loop's pausing, cancelling, and rate-limit handling). Also runs before every `npm run build`.
 * **`npm run dev`**: Serve an unminified build at `http://localhost:3000/index.js` for debugging, rebuilt on every request.
 * **`npm run format`**: Apply Biome lint fixes, formatting, and import sorting.
 * **`npm run package:source`**: Generates `source-code.zip` containing all original TypeScript source files and build configurations (excluding `node_modules` and compiled assets) required for store source code reviews.
@@ -118,7 +118,7 @@ When you run `npm run package:extension`, the build pipeline automatically:
 > **Humanized Request Pacing:** Requests are spaced with randomized delays and regular longer breaks (see [`src/pacing.ts`](./src/pacing.ts)) to avoid burst request spikes. This lowers, but cannot eliminate, the risk of Instagram's automation detection.
 
 > [!TIP]
-> **Audit Friendly:** The code contains zero external dependencies or remote script calls. You can easily audit [src/api.ts](./src/api.ts) to verify that no data is ever collected or sent to third-party servers. Scan results stay in your own browser's `localStorage`.
+> **Audit Friendly:** The code contains zero external dependencies or remote script calls. You can easily audit [src/api.ts](./src/api.ts) and [src/unfollow.ts](./src/unfollow.ts) to verify that no data is ever collected or sent to third-party servers. Scan results stay in your own browser's `localStorage`.
 
 > [!NOTE]
 > **Console Warnings (Safely Ignore):** When executing this tool on `instagram.com`, you might notice pre-existing warning logs in your browser's developer console (e.g., `ignoring invalid endpoint URL '/security/coop_report/'` or rejected `th_eu_pref` cookies). **These are native Instagram/Meta server messages** (they appear even before this script is executed) caused by their tracking systems or header misconfigurations. They are completely normal and safe to ignore.
@@ -143,7 +143,8 @@ When you run `npm run package:extension`, the build pipeline automatically:
 │   └── update-html.js     # Post-build script: syncs version and copies bundle to extension/
 ├── src/
 │   ├── assets/            # Master SVG vector assets (icon, badges, filters)
-│   ├── api.ts             # REST API scan with retries, cookie readers, unfollow POST actions
+│   ├── api.ts             # REST API scan with retries, cookie readers, shared request headers
+│   ├── unfollow.ts        # Unfollow requests: destroy endpoint, session tokens, result verification
 │   ├── css.d.ts           # TypeScript module declarations for CSS imports
 │   ├── filters.ts         # Pure list filtering, sorting and statistics helpers
 │   ├── index.ts           # Entry point: mounts the overlay, scroll lock, scan/import flow
@@ -162,7 +163,7 @@ When you run `npm run package:extension`, the build pipeline automatically:
 │       └── views/         # Screens: overlay and login card, cache and cooldown prompts,
 │           │              # scanning, import, error
 │           └── list/      # List view, bulk unfollow loop (DOM-free), JSON export
-├── tests/                 # Vitest unit tests (storage, API, filters, pacing, progress, html, bulk unfollow)
+├── tests/                 # Vitest unit tests (storage, API, unfollow, filters, pacing, progress, html, bulk unfollow)
 ├── tsconfig.json          # TypeScript configuration options
 └── package.json           # Dev scripts & dependencies (esbuild + typescript + resvg)
 ```

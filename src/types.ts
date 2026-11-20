@@ -16,9 +16,18 @@ export interface CacheData {
   users: UserNode[];
 }
 
+// Outcome of one unfollow request. `ok` is true only when the unfollow was actually
+// confirmed: Instagram answers unknown routes with a bare 200 HTML page, so a 2xx
+// alone proves nothing (see unfollow.ts — the response is checked, then verified).
 export interface UnfollowResult {
+  // True only when the unfollow was confirmed by the response or a follow-up search
   ok: boolean;
+  // HTTP status; 0 when the request never completed (network error, missing session token)
   status: number;
+  // Instagram answered with spam/feedback_required/checkpoint (or HTTP 429): stop for hours
+  blocked: boolean;
+  // Why it wasn't confirmed, for the console
+  detail?: string;
 }
 
 // Instagram private REST API v1 — /api/v1/friendships/<userId>/following/
