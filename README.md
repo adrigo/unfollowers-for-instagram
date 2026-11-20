@@ -172,7 +172,7 @@ When you run `npm run package:extension`, the build pipeline automatically:
 
 ## 💖 Acknowledgements & Inspiration
 
-This project was inspired by the original [InstagramUnfollowers](https://github.com/davidarroyo1234/InstagramUnfollowers) script by [davidarroyo1234](https://github.com/davidarroyo1234). 
+This project was built on the original [InstagramUnfollowers](https://github.com/davidarroyo1234/InstagramUnfollowers) script by [davidarroyo1234](https://github.com/davidarroyo1234): its anti-detection request headers and unfollow flow are adapted from it (refactored into this project's structure, with the license in [`THIRD-PARTY-NOTICES`](./THIRD-PARTY-NOTICES)).
 
 This version by [adrigo](https://github.com/adrigo) refactors the entire logic, migrates the project to TypeScript + `esbuild`, replaces the full-page Preact/SCSS layout with a non-destructive glassmorphic modal overlay, and introduces critical anti-spam safety features (timing jitters, rate-limit auto-pausing, and active scan aborting).
 
@@ -180,4 +180,6 @@ This version by [adrigo](https://github.com/adrigo) refactors the entire logic, 
 
 ## ⚖️ License
 
-MIT License. Feel free to customize and redistribute.
+MIT License — see [`LICENSE`](./LICENSE). Feel free to customize and redistribute.
+
+Ported techniques from [InstagramUnfollowers](https://github.com/davidarroyo1234/InstagramUnfollowers) remain under its MIT license; see [`THIRD-PARTY-NOTICES`](./THIRD-PARTY-NOTICES).

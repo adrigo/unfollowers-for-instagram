@@ -29,6 +29,8 @@ const includePaths = [
   'tsconfig.json',
   'biome.json',
   'README.md',
+  'LICENSE',
+  'THIRD-PARTY-NOTICES',
   '.gitignore',
   '.nvmrc',
 ];
