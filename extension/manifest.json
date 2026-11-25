@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Unfollowers for Instagram",
   "version": "1.6.0",
-  "description": "Identify accounts you follow that don't follow you back. 100% private & client-side. Not affiliated with Instagram or Meta.",
+  "description": "See Instagram non-followers, fans & new unfollowers. Safe bulk unfollow, 100% client-side. Not affiliated with Instagram or Meta.",
   "permissions": [
     "activeTab",
     "scripting"
