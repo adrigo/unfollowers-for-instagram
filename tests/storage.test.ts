@@ -184,6 +184,14 @@ describe('setCachedFollowings / getCachedFollowings', () => {
     store.set('iu_cache_me', '{broken');
     expect(getCachedFollowings('me')).toBeNull();
   });
+
+  it('returns null for valid JSON with an invalid cache shape', () => {
+    const store = stubStorage();
+    for (const payload of ['null', '[]', '{}', JSON.stringify({ timestamp: 1, users: 'not-an-array' })]) {
+      store.set('iu_cache_me', payload);
+      expect(getCachedFollowings('me')).toBeNull();
+    }
+  });
 });
 
 describe('scan warnings', () => {

@@ -5,7 +5,18 @@ export const getCachedFollowings = (userId: string): CacheData | null => {
   try {
     const dataStr = localStorage.getItem(`iu_cache_${userId}`);
     if (!dataStr) return null;
-    return JSON.parse(dataStr);
+    const parsed = JSON.parse(dataStr);
+    if (
+      !parsed ||
+      typeof parsed !== 'object' ||
+      Array.isArray(parsed) ||
+      typeof parsed.timestamp !== 'number' ||
+      !Number.isFinite(parsed.timestamp) ||
+      !Array.isArray(parsed.users)
+    ) {
+      return null;
+    }
+    return parsed as CacheData;
   } catch {
     return null;
   }

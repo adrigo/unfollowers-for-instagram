@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { normalizeFriendshipUser } from '../src/api';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { getCookie, normalizeFriendshipUser } from '../src/api';
 import type { RawV1FriendshipUser } from '../src/types';
 
 const raw = (overrides: Partial<RawV1FriendshipUser>): RawV1FriendshipUser => ({
@@ -34,5 +34,33 @@ describe('normalizeFriendshipUser', () => {
   it('keeps the other fields untouched', () => {
     const user = normalizeFriendshipUser(raw({ pk: 7, username: 'bob', is_verified: true }));
     expect(user).toMatchObject({ pk: '7', username: 'bob', is_verified: true, profile_pic_url: 'https://cdn/a.jpg' });
+  });
+});
+
+describe('getCookie', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('reads and decodes a cookie value', () => {
+    vi.stubGlobal('document', { cookie: 'csrftoken=abc%20123; ds_user_id=42' });
+    expect(getCookie('csrftoken')).toBe('abc 123');
+    expect(getCookie('ds_user_id')).toBe('42');
+    expect(getCookie('missing')).toBeNull();
+  });
+
+  it('treats empty quoted cookie values as absent', () => {
+    vi.stubGlobal('document', { cookie: 'ds_user_id=""; csrftoken=ok' });
+    expect(getCookie('ds_user_id')).toBeNull();
+  });
+
+  it('returns the raw value when percent-decoding fails', () => {
+    vi.stubGlobal('document', { cookie: 'bad=%E0%A4%A' });
+    expect(getCookie('bad')).toBe('%E0%A4%A');
+  });
+
+  it('escapes regex metacharacters in cookie names', () => {
+    vi.stubGlobal('document', { cookie: 'a.b=1; axb=2' });
+    expect(getCookie('a.b')).toBe('1');
   });
 });

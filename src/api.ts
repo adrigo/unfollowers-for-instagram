@@ -59,8 +59,14 @@ const sleep = (ms: number, signal?: AbortSignal): Promise<void> =>
 
 // Helper function to read cookies robustly
 export const getCookie = (name: string): string | null => {
-  const match = document.cookie.match(new RegExp(`(?:^|; )${name}=([^;]*)`));
-  return match?.[1] ? decodeURIComponent(match[1]) : null;
+  const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const match = document.cookie.match(new RegExp(`(?:^|; )${escaped}=([^;]*)`));
+  if (!match?.[1] || match[1] === '""') return null;
+  try {
+    return decodeURIComponent(match[1]);
+  } catch {
+    return match[1];
+  }
 };
 
 // Robust CSRF token extraction from cookies or window globals

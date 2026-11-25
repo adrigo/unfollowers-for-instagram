@@ -29,7 +29,11 @@ const appVersion =
 
 // Replace any overlay left by a previous launch with a fresh one and its stylesheet
 const mountOverlay = () => {
-  document.getElementById('iu-overlay')?.remove();
+  const existing = document.getElementById('iu-overlay');
+  if (existing) {
+    existing.dispatchEvent(new CustomEvent('iu-unmount'));
+    existing.remove();
+  }
   document.getElementById('iu-styles')?.remove();
 
   const styleEl = document.createElement('style');
@@ -126,6 +130,7 @@ const mountOverlay = () => {
       delete document.documentElement.dataset.iuOriginalOverflow;
     }
   };
+  overlayEl.addEventListener('iu-unmount', cleanup, { once: true });
 
   // Render the list view, cancelling any bulk run owned by a previous list
   const showList = (users: UserNode[], notice?: string) => {
@@ -242,6 +247,8 @@ const mountOverlay = () => {
       const file = fileInput.files?.[0];
       if (!file) return;
 
+      currentListController?.cancelBulk();
+      currentListController = null;
       loadCacheWithScanAnimation(file, bodyEl, ds_user_id, (users) => showList(users), onBack);
       fileInput.value = '';
     };

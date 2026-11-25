@@ -60,18 +60,6 @@ export interface V1FriendshipsResponse {
   status: string;
 }
 
-// Instagram private REST API v1 — POST /api/v1/friendships/show_many/
-export interface FriendshipStatus {
-  following: boolean;
-  followed_by: boolean; // true = that user follows the authenticated user
-  is_private?: boolean;
-}
-
-export interface ShowManyResponse {
-  friendship_statuses: Record<string, FriendshipStatus>;
-  status: string;
-}
-
 export type SortOption = 'unfollowed-recent' | 'name-asc' | 'name-desc' | 'private-first' | 'verified-first';
 
 // `done` is true once the phase's list has been fully fetched
@@ -98,7 +86,6 @@ export interface UserFilterState {
 }
 
 declare global {
-  // eslint-disable-next-line no-var
   var chrome:
     | {
         runtime?: {
