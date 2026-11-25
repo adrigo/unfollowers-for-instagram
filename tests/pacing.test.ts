@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+  createScanPacer,
   estimateBulkUnfollowMs,
   formatCountdown,
-  nextPageWait,
   nextUnfollowWait,
-  SCAN_BREAK_EVERY_PAGES,
+  SCAN_BREAK_EVERY_RANGE,
   SCAN_BREAK_MS,
   SCAN_PAGE_DELAY_MS,
   UNFOLLOW_BREAK_EVERY,
@@ -36,14 +36,31 @@ describe('nextUnfollowWait', () => {
   });
 });
 
-describe('nextPageWait', () => {
-  it('pauses briefly between pages and longer every N pages', () => {
-    expect(nextPageWait(1).isBreak).toBe(false);
-    expect(nextPageWait(1).ms).toBeLessThanOrEqual(SCAN_PAGE_DELAY_MS.max);
+describe('createScanPacer', () => {
+  it('pauses between pages and takes breaks at randomized intervals within the configured range', () => {
+    const pacer = createScanPacer();
+    const breakAtPages: number[] = [];
+    let pagesSinceBreak = 0;
 
-    const breakWait = nextPageWait(SCAN_BREAK_EVERY_PAGES);
-    expect(breakWait.isBreak).toBe(true);
-    expect(breakWait.ms).toBeGreaterThanOrEqual(SCAN_BREAK_MS.min);
+    for (let i = 0; i < 60; i++) {
+      const { ms, isBreak } = pacer.next();
+      pagesSinceBreak++;
+      if (isBreak) {
+        expect(ms).toBeGreaterThanOrEqual(SCAN_BREAK_MS.min);
+        expect(ms).toBeLessThanOrEqual(SCAN_BREAK_MS.max);
+        breakAtPages.push(pagesSinceBreak);
+        pagesSinceBreak = 0;
+      } else {
+        expect(ms).toBeGreaterThanOrEqual(SCAN_PAGE_DELAY_MS.min);
+        expect(ms).toBeLessThanOrEqual(SCAN_PAGE_DELAY_MS.max);
+      }
+    }
+
+    expect(breakAtPages.length).toBeGreaterThanOrEqual(4);
+    for (const interval of breakAtPages) {
+      expect(interval).toBeGreaterThanOrEqual(SCAN_BREAK_EVERY_RANGE.min);
+      expect(interval).toBeLessThanOrEqual(SCAN_BREAK_EVERY_RANGE.max);
+    }
   });
 });
 

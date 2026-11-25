@@ -1,4 +1,4 @@
-import { nextPageWait } from './pacing';
+import { createScanPacer, randomBetween, SCAN_PHASE_PAUSE_MS } from './pacing';
 import type {
   RawV1FriendshipUser,
   ScanBreakCallback,
@@ -175,6 +175,7 @@ const fetchFriendshipsPage = async (
     // The followers endpoint has no ordering option and is always paginated
     params.set('count', String(FOLLOWERS_PAGE_SIZE));
   }
+  params.set('search_surface', 'follow_list_page');
   if (maxId) params.set('max_id', maxId);
 
   const url = `https://www.instagram.com/api/v1/friendships/${userId}/${type}/?${params}`;
@@ -208,7 +209,14 @@ const fetchFriendshipsPage = async (
     throw new Error(`Failed to query Instagram API (Status ${res.status}). Make sure you are logged in.`);
   }
 
-  const data = await parseJsonResponse<V1FriendshipsResponse>(res, `${type} list page`);
+  // On long follower lists Instagram occasionally answers a page with HTML instead of JSON
+  // as a soft throttle; treat non-redirected non-JSON answers as retryable before giving up.
+  let data: V1FriendshipsResponse;
+  try {
+    data = await parseJsonResponse<V1FriendshipsResponse>(res, `${type} list page`);
+  } catch (err) {
+    throw new RetryableError(err instanceof Error ? err.message : `Unexpected response from Instagram (${type}).`);
+  }
   if (data.status !== 'ok') {
     throw new Error('Invalid API response. Please make sure you are logged in and try again.');
   }
@@ -253,6 +261,7 @@ const fetchAllFriendships = async (
   signal?: AbortSignal
 ): Promise<{ users: V1FriendshipUser[]; truncated: boolean }> => {
   const seen = new Map<string, V1FriendshipUser>();
+  const pacer = createScanPacer();
   let maxId = '';
   let truncated = true;
   let pages = 0;
@@ -275,8 +284,8 @@ const fetchAllFriendships = async (
     }
     maxId = data.next_max_id;
 
-    // Short randomized pause between pages, and a longer break every few pages (see pacing.ts)
-    const { ms, isBreak } = nextPageWait(pages);
+    // Randomized pause between pages, and a longer break at randomized intervals (see pacing.ts)
+    const { ms, isBreak } = pacer.next();
     if (isBreak) onBreak?.(ms);
     await sleep(ms, signal);
   }
@@ -305,6 +314,9 @@ export const fetchFollowings = async (
     signal
   );
   onProgress(rawFollowing.length, 'following', true);
+
+  // Brief natural pause before switching from Following to Followers
+  await sleep(randomBetween(SCAN_PHASE_PAUSE_MS), signal);
 
   // Phase 2 — fetch the list of accounts that follow this user
   const { users: rawFollowers, truncated: followersTruncated } = await fetchAllFriendships(

@@ -14,10 +14,14 @@ export const UNFOLLOW_DELAY_MS: Range = { min: 4_000, max: 7_000 };
 export const UNFOLLOW_BREAK_EVERY = 10;
 export const UNFOLLOW_BREAK_MS: Range = { min: 180_000, max: 300_000 };
 
-// Scanning: a short pause between list pages, and a longer one every 10 pages
-export const SCAN_PAGE_DELAY_MS: Range = { min: 300, max: 600 };
-export const SCAN_BREAK_EVERY_PAGES = 10;
-export const SCAN_BREAK_MS: Range = { min: 5_000, max: 10_000 };
+// Scanning: realistic scrolling pauses between list pages, randomized break intervals,
+// and a brief pause between the following and followers phases
+export const SCAN_PAGE_DELAY_MS: Range = { min: 1_000, max: 2_000 };
+export const SCAN_BREAK_EVERY_RANGE: Range = { min: 7, max: 12 };
+export const SCAN_BREAK_MS: Range = { min: 10_000, max: 12_000 };
+export const SCAN_PHASE_PAUSE_MS: Range = { min: 2_000, max: 4_000 };
+
+const randomIntInclusive = ({ min, max }: Range): number => Math.floor(min + Math.random() * (max - min + 1));
 
 // Wait before the next unfollow, after `processed` unfollows have been attempted
 export const nextUnfollowWait = (processed: number): { ms: number; isBreak: boolean } =>
@@ -25,11 +29,23 @@ export const nextUnfollowWait = (processed: number): { ms: number; isBreak: bool
     ? { ms: randomBetween(UNFOLLOW_BREAK_MS), isBreak: true }
     : { ms: randomBetween(UNFOLLOW_DELAY_MS), isBreak: false };
 
-// Wait before the next list page, after `pages` pages have been fetched
-export const nextPageWait = (pages: number): { ms: number; isBreak: boolean } =>
-  pages % SCAN_BREAK_EVERY_PAGES === 0
-    ? { ms: randomBetween(SCAN_BREAK_MS), isBreak: true }
-    : { ms: randomBetween(SCAN_PAGE_DELAY_MS), isBreak: false };
+// Stateful pacer for one list scan: spaces pages and takes breaks at randomized intervals
+export const createScanPacer = () => {
+  let pagesSinceBreak = 0;
+  let nextBreakAt = randomIntInclusive(SCAN_BREAK_EVERY_RANGE);
+
+  return {
+    next(): { ms: number; isBreak: boolean } {
+      pagesSinceBreak++;
+      if (pagesSinceBreak >= nextBreakAt) {
+        pagesSinceBreak = 0;
+        nextBreakAt = randomIntInclusive(SCAN_BREAK_EVERY_RANGE);
+        return { ms: randomBetween(SCAN_BREAK_MS), isBreak: true };
+      }
+      return { ms: randomBetween(SCAN_PAGE_DELAY_MS), isBreak: false };
+    },
+  };
+};
 
 // "4:05" style countdown for waits shown to the user
 export const formatCountdown = (ms: number): string => {

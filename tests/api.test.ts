@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { getCookie, normalizeFriendshipUser } from '../src/api';
+import { fetchFollowings, getCookie, normalizeFriendshipUser, ScanBlockedError } from '../src/api';
 import type { RawV1FriendshipUser } from '../src/types';
 
 const raw = (overrides: Partial<RawV1FriendshipUser>): RawV1FriendshipUser => ({
@@ -62,5 +62,80 @@ describe('getCookie', () => {
   it('escapes regex metacharacters in cookie names', () => {
     vi.stubGlobal('document', { cookie: 'a.b=1; axb=2' });
     expect(getCookie('a.b')).toBe('1');
+  });
+});
+
+describe('fetchFollowings', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  const stubDocument = () => {
+    vi.stubGlobal('document', { cookie: 'csrftoken=csrf-123; ds_user_id=42' });
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+  };
+
+  it('sends search_surface=follow_list_page on both following and followers requests', async () => {
+    vi.useFakeTimers();
+    stubDocument();
+    const urls: string[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) => {
+        urls.push(url);
+        return new Response(JSON.stringify({ status: 'ok', users: [] }), { status: 200 });
+      })
+    );
+
+    const promise = fetchFollowings('42', () => {});
+    await vi.runAllTimersAsync();
+    await promise;
+
+    expect(urls).toHaveLength(2);
+    expect(urls[0]).toContain('/following/');
+    expect(urls[0]).toContain('order=date_followed_latest');
+    expect(urls[0]).toContain('search_surface=follow_list_page');
+    expect(urls[1]).toContain('/followers/');
+    expect(urls[1]).toContain('search_surface=follow_list_page');
+  });
+
+  it('retries transient HTML responses mid-scan with backoff', async () => {
+    vi.useFakeTimers();
+    stubDocument();
+    let calls = 0;
+    const onRetry = vi.fn();
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        calls++;
+        if (calls === 2) return new Response('<!DOCTYPE html><html>busy</html>', { status: 200 });
+        return new Response(JSON.stringify({ status: 'ok', users: [] }), { status: 200 });
+      })
+    );
+
+    const promise = fetchFollowings('42', () => {}, onRetry);
+    await vi.runAllTimersAsync();
+    const result = await promise;
+
+    expect(result.users).toEqual([]);
+    expect(onRetry).toHaveBeenCalledOnce();
+    expect(calls).toBe(3);
+  });
+
+  it('stops immediately with ScanBlockedError on redirected responses without retrying', async () => {
+    stubDocument();
+    const onRetry = vi.fn();
+    const fetchMock = vi.fn(async () => {
+      const res = new Response('<html>redirected</html>', { status: 200 });
+      Object.defineProperty(res, 'redirected', { value: true });
+      return res;
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(fetchFollowings('42', () => {}, onRetry)).rejects.toBeInstanceOf(ScanBlockedError);
+    expect(fetchMock).toHaveBeenCalledOnce();
+    expect(onRetry).not.toHaveBeenCalled();
   });
 });
