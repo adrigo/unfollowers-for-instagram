@@ -1,6 +1,14 @@
 import { filterUsers, sortUsers } from '../../../filters';
 import { estimateBulkUnfollowMs, formatCountdown, UNFOLLOW_BREAK_EVERY, UNFOLLOW_BREAK_MS } from '../../../pacing';
-import { setCachedFollowings } from '../../../storage';
+import {
+  DAILY_UNFOLLOW_LIMIT,
+  getBlockCooldown,
+  getRecentUnfollowCount,
+  getUnfollowHistory,
+  recordBlockCooldown,
+  recordUnfollow,
+  setCachedFollowings,
+} from '../../../storage';
 import type { SortOption, UserFilterState, UserNode } from '../../../types';
 import { unfollowUser } from '../../../unfollow';
 import { bulkBannerHtml, setupBulkBanner } from '../../components/bulk-banner';
@@ -220,6 +228,25 @@ export function renderList(
   const findCardButton = (id: string) =>
     listEl.querySelector<HTMLButtonElement>(`.iu-unfollow-btn[data-id="${CSS.escape(id)}"]`);
 
+  // Safety notices for single/bulk unfollow confirmation dialogs
+  const buildUnfollowWarnings = (plannedCount: number): SafeHtml | null => {
+    const warnings: SafeHtml[] = [];
+    const cooldown = getBlockCooldown(dsUserId);
+    if (cooldown) {
+      const mins = Math.max(1, Math.ceil((cooldown.until - Date.now()) / 60_000));
+      warnings.push(
+        html`<br><br><strong>Cooldown active:</strong> Instagram recently restricted a ${cooldown.reason} request. We recommend waiting about <strong>${mins} more minute${mins === 1 ? '' : 's'}</strong> before unfollowing.`
+      );
+    }
+    const recent = getRecentUnfollowCount(getUnfollowHistory(dsUserId));
+    if (recent >= DAILY_UNFOLLOW_LIMIT || recent + plannedCount > DAILY_UNFOLLOW_LIMIT) {
+      warnings.push(
+        html`<br><br><strong>Daily limit heads up:</strong> You've unfollowed <strong>${recent}</strong> account${recent === 1 ? '' : 's'} in the last 24 hours. Going above <strong>${DAILY_UNFOLLOW_LIMIT}/day</strong> increases the risk of Instagram flagging your account.`
+      );
+    }
+    return warnings.length > 0 ? html`${warnings}` : null;
+  };
+
   // Single unfollow from a card's button
   const triggerUnfollow = async (user: UserNode, btn: HTMLButtonElement) => {
     btn.disabled = true;
@@ -228,6 +255,7 @@ export function renderList(
       const res = await unfollowUser(user);
       if (res.ok) {
         setUnfollowButtonState(btn, 'done');
+        recordUnfollow(dsUserId);
         applyUnfollow(user.id);
         setCachedFollowings(dsUserId, activeUsers);
         setTimeout(() => {
@@ -241,6 +269,7 @@ export function renderList(
             message: 'Instagram is limiting requests (HTTP 429). Wait a few minutes before trying to unfollow again.',
           });
         } else if (res.blocked) {
+          recordBlockCooldown(dsUserId, 'unfollow');
           showDialog(bodyEl, {
             icon: ICONS.warning,
             title: 'Instagram is restricting unfollows',
@@ -299,9 +328,10 @@ export function renderList(
     if (target.classList.contains('iu-unfollow-btn') && !bulk.isRunning) {
       const user = activeUsers.find((u) => u.id === target.getAttribute('data-id'));
       if (!user) return;
+      const guardNotice = buildUnfollowWarnings(1);
       const confirmed = await showDialog(bodyEl, {
         title: `Unfollow @${user.username}?`,
-        message: 'They will be removed from the accounts you follow.',
+        message: html`They will be removed from the accounts you follow.${guardNotice}`,
         confirmLabel: 'Unfollow',
         cancelLabel: 'Cancel',
         danger: true,
@@ -335,12 +365,13 @@ export function renderList(
     if (users.length === 0) return;
 
     const minutes = Math.max(1, Math.round(estimateBulkUnfollowMs(users.length) / 60_000));
+    const guardNotice = buildUnfollowWarnings(users.length);
     const confirmed = await showDialog(bodyEl, {
       title: `Unfollow ${users.length} selected account${users.length === 1 ? '' : 's'}?`,
       message: html`
         To avoid Instagram flagging your account, they are unfollowed one by one with a few seconds between each
         and a ${Math.round(UNFOLLOW_BREAK_MS.min / 60_000)}–${Math.round(UNFOLLOW_BREAK_MS.max / 60_000)} minute break every ${UNFOLLOW_BREAK_EVERY}.
-        This will take about <strong>${minutes} minute${minutes === 1 ? '' : 's'}</strong>. Keep this tab open.
+        This will take about <strong>${minutes} minute${minutes === 1 ? '' : 's'}</strong>. Keep this tab open.${guardNotice}
       `,
       confirmLabel: 'Unfollow',
       cancelLabel: 'Cancel',
@@ -377,7 +408,10 @@ export function renderList(
         },
         onResult: (user, ok) => {
           const cardBtn = findCardButton(user.id);
-          if (ok) applyUnfollow(user.id);
+          if (ok) {
+            recordUnfollow(dsUserId);
+            applyUnfollow(user.id);
+          }
           if (cardBtn) setUnfollowButtonState(cardBtn, ok ? 'done' : 'failed');
           // Save progress in case the run is interrupted
           setCachedFollowings(dsUserId, activeUsers);
@@ -395,6 +429,7 @@ export function renderList(
           });
         },
         onBlocked: (user) => {
+          recordBlockCooldown(dsUserId, 'unfollow');
           // The completion dialog reports the stop with the final counts
           console.warn(`[Unfollowers] Bulk unfollow stopped at @${user.username}: Instagram is restricting actions`);
         },

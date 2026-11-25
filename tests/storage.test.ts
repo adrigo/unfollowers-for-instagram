@@ -1,12 +1,18 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  BLOCK_COOLDOWN_MS,
   DAILY_SCAN_LIMIT,
   formatCacheAge,
+  getBlockCooldown,
   getCachedFollowings,
+  getRecentUnfollowCount,
   getScanHistory,
   getScanWarning,
+  getUnfollowHistory,
   mergeCacheWithFreshScan,
+  recordBlockCooldown,
   recordScan,
+  recordUnfollow,
   SCAN_COOLDOWN_MS,
   setCachedFollowings,
   validateAndParseCacheData,
@@ -259,5 +265,64 @@ describe('scan warnings', () => {
     } finally {
       vi.unstubAllGlobals();
     }
+  });
+
+  it('prioritizes an active post-block cooldown over daily and recent scan warnings', () => {
+    const cooldown = { until: now + 30 * 60_000, reason: 'scan' as const };
+    const history = Array.from({ length: 10 }, (_, i) => now - (i + 1) * 60_000);
+    expect(getScanWarning(history, now, cooldown)).toEqual({
+      reason: 'blocked',
+      until: cooldown.until,
+      source: 'scan',
+    });
+    // Expired cooldown falls through to normal checks
+    expect(getScanWarning([], now, { until: now - 1, reason: 'scan' })).toBeNull();
+  });
+});
+
+describe('unfollow history and post-block cooldown', () => {
+  const now = 1_000_000_000_000;
+  const HOUR = 3_600_000;
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('tracks confirmed unfollows in the last 24 hours per user', () => {
+    const store = new Map<string, string>();
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => store.get(key) ?? null,
+      setItem: (key: string, value: string) => store.set(key, value),
+    });
+
+    recordUnfollow('me', now - 26 * HOUR);
+    recordUnfollow('me', now - 2 * HOUR);
+    recordUnfollow('me', now);
+    expect(getUnfollowHistory('me')).toEqual([now - 2 * HOUR, now]);
+    expect(getRecentUnfollowCount(getUnfollowHistory('me'), now)).toBe(2);
+    expect(getRecentUnfollowCount([now + 1000, now - 30 * HOUR, now - HOUR], now)).toBe(1);
+    expect(getUnfollowHistory('other')).toEqual([]);
+  });
+
+  it('persists a post-block cooldown and expires it automatically', () => {
+    const store = new Map<string, string>();
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => store.get(key) ?? null,
+      setItem: (key: string, value: string) => store.set(key, value),
+    });
+
+    recordBlockCooldown('me', 'unfollow', now);
+    expect(getBlockCooldown('me', now + 60_000)).toEqual({
+      until: now + BLOCK_COOLDOWN_MS,
+      reason: 'unfollow',
+    });
+    expect(getBlockCooldown('me', now + BLOCK_COOLDOWN_MS)).toBeNull();
+    expect(getBlockCooldown('other', now)).toBeNull();
+  });
+
+  it('returns null for corrupted block cooldown entries', () => {
+    const store = new Map([['iu_block_cooldown_me', '{"until":"bad"}']]);
+    vi.stubGlobal('localStorage', { getItem: (key: string) => store.get(key) ?? null, setItem: () => {} });
+    expect(getBlockCooldown('me', now)).toBeNull();
   });
 });

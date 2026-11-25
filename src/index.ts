@@ -2,10 +2,12 @@ import { version as PKG_VERSION } from '../package.json';
 import { fetchFollowings, getCookie, ScanBlockedError } from './api';
 import { estimatePhaseShare, expectedTotalsFromCache, overallProgressPercent } from './progress';
 import {
+  getBlockCooldown,
   getCachedFollowings,
   getScanHistory,
   getScanWarning,
   mergeCacheWithFreshScan,
+  recordBlockCooldown,
   recordScan,
   setCachedFollowings,
 } from './storage';
@@ -149,7 +151,7 @@ const mountOverlay = () => {
 
   // Every New Scan goes through here: within the cooldown window, ask before scanning again
   const requestScan = () => {
-    const warning = getScanWarning(getScanHistory(ds_user_id));
+    const warning = getScanWarning(getScanHistory(ds_user_id), Date.now(), getBlockCooldown(ds_user_id));
     if (!warning) {
       startScanning();
       return;
@@ -216,6 +218,7 @@ const mountOverlay = () => {
       console.error('Scan Error:', err);
 
       if (err instanceof ScanBlockedError) {
+        recordBlockCooldown(ds_user_id, 'scan');
         const cache = getCachedFollowings(ds_user_id);
         renderError(
           bodyEl,

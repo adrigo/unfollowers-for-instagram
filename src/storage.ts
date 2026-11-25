@@ -186,34 +186,95 @@ export const formatCacheAge = (timestamp: number): string => {
 // confirmation within an hour of the last scan, or after several scans in one day.
 export const SCAN_COOLDOWN_MS = 60 * 60 * 1000;
 export const DAILY_SCAN_LIMIT = 3;
+export const DAILY_UNFOLLOW_LIMIT = 20;
+export const BLOCK_COOLDOWN_MS = 2 * 60 * 60 * 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
+export interface BlockCooldown {
+  until: number;
+  reason: 'scan' | 'unfollow';
+}
+
 export type ScanWarning =
+  | { reason: 'blocked'; until: number; source: 'scan' | 'unfollow' }
   | { reason: 'recent'; lastScanTime: number }
   | { reason: 'daily'; lastScanTime: number; scansToday: number };
 
-// Start times of this user's scans in the last 24 hours. Kept apart from the cache
-// timestamp, which also changes after every unfollow.
-export const getScanHistory = (userId: string): number[] => {
+const readTimestamps = (key: string): number[] => {
   try {
-    const parsed = JSON.parse(localStorage.getItem(`iu_scan_history_${userId}`) ?? '[]');
+    const parsed = JSON.parse(localStorage.getItem(key) ?? '[]');
     return Array.isArray(parsed) ? parsed.filter((t): t is number => typeof t === 'number' && t > 0) : [];
   } catch {
     return [];
   }
 };
 
-export const recordScan = (userId: string, time: number = Date.now()): void => {
+const appendTimestamp = (key: string, time: number): void => {
   try {
-    const history = getScanHistory(userId).filter((t) => time - t < DAY_MS);
-    localStorage.setItem(`iu_scan_history_${userId}`, JSON.stringify([...history, time]));
+    const recent = readTimestamps(key).filter((t) => time - t < DAY_MS);
+    localStorage.setItem(key, JSON.stringify([...recent, time]));
   } catch {
-    // Non-critical: without it the scan warning just doesn't show
+    // Non-critical: without it the warning just doesn't show
+  }
+};
+
+// Start times of this user's scans in the last 24 hours. Kept apart from the cache
+// timestamp, which also changes after every unfollow.
+export const getScanHistory = (userId: string): number[] => readTimestamps(`iu_scan_history_${userId}`);
+
+export const recordScan = (userId: string, time: number = Date.now()): void =>
+  appendTimestamp(`iu_scan_history_${userId}`, time);
+
+// Confirmed unfollow timestamps in the last 24 hours, used to warn before exceeding DAILY_UNFOLLOW_LIMIT
+export const getUnfollowHistory = (userId: string): number[] => readTimestamps(`iu_unfollow_history_${userId}`);
+
+export const recordUnfollow = (userId: string, time: number = Date.now()): void =>
+  appendTimestamp(`iu_unfollow_history_${userId}`, time);
+
+export const getRecentUnfollowCount = (history: number[], now: number = Date.now()): number =>
+  history.filter((t) => now >= t && now - t < DAY_MS).length;
+
+// Persisted cooldown after Instagram explicitly blocks a scan or unfollow action
+export const getBlockCooldown = (userId: string, now: number = Date.now()): BlockCooldown | null => {
+  try {
+    const raw = localStorage.getItem(`iu_block_cooldown_${userId}`);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (
+      !parsed ||
+      typeof parsed !== 'object' ||
+      typeof parsed.until !== 'number' ||
+      !Number.isFinite(parsed.until) ||
+      (parsed.reason !== 'scan' && parsed.reason !== 'unfollow')
+    ) {
+      return null;
+    }
+    return parsed.until > now ? (parsed as BlockCooldown) : null;
+  } catch {
+    return null;
+  }
+};
+
+export const recordBlockCooldown = (userId: string, reason: 'scan' | 'unfollow', now: number = Date.now()): void => {
+  try {
+    const cooldown: BlockCooldown = { until: now + BLOCK_COOLDOWN_MS, reason };
+    localStorage.setItem(`iu_block_cooldown_${userId}`, JSON.stringify(cooldown));
+  } catch {
+    // Non-critical
   }
 };
 
 // Why scanning now looks risky, or null if it's fine
-export const getScanWarning = (history: number[], now: number = Date.now()): ScanWarning | null => {
+export const getScanWarning = (
+  history: number[],
+  now: number = Date.now(),
+  blockCooldown: BlockCooldown | null = null
+): ScanWarning | null => {
+  // An active post-block cooldown is the strongest signal to wait
+  if (blockCooldown && blockCooldown.until > now) {
+    return { reason: 'blocked', until: blockCooldown.until, source: blockCooldown.reason };
+  }
+
   // Ignore times in the future (clock changes) and older than a day
   const today = history.filter((t) => now >= t && now - t < DAY_MS);
   if (today.length === 0) return null;
