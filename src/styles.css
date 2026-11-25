@@ -566,7 +566,7 @@
   flex-shrink: 0;
 }
 
-.iu-btn-export:hover:not(:disabled) {
+.iu-btn-export:hover:where(:not(:disabled)) {
   background: rgba(255, 255, 255, 0.1);
 }
 
@@ -870,7 +870,7 @@
     background 0.2s;
 }
 
-.iu-unfollow-btn:hover:not(:disabled) {
+.iu-unfollow-btn:hover:where(:not(:disabled)) {
   background: #dc2626;
 }
 
