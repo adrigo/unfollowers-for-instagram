@@ -165,7 +165,7 @@ When you run `npm run package:extension`, the build pipeline automatically:
 │           └── list/      # List view, bulk unfollow loop (DOM-free), JSON export
 ├── tests/                 # Vitest unit tests (storage, API, unfollow, filters, pacing, progress, html, bulk unfollow)
 ├── tsconfig.json          # TypeScript configuration options
-└── package.json           # Dev scripts & dependencies (esbuild + typescript + resvg)
+└── package.json           # Dev scripts & dependencies (esbuild, typescript, biome, vitest, resvg)
 ```
 
 ---
