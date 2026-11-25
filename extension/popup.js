@@ -160,7 +160,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
 
   // Listen for live tab navigation while popup is open
-  chrome.tabs.onUpdated.addListener((_tabId, changeInfo) => {
+  chrome.tabs.onUpdated.addListener((tabId, changeInfo) => {
+    if (activeTab?.id && tabId !== activeTab.id) return;
     if (changeInfo.url || changeInfo.status === 'complete') {
       checkTabStatus();
     }
