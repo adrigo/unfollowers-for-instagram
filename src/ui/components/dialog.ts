@@ -46,20 +46,39 @@ export function showDialog(root: HTMLElement, options: DialogOptions): Promise<b
   );
   root.appendChild(dialog);
 
+  const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+
   return new Promise((resolve) => {
     const close = (confirmed: boolean) => {
       openDialogs.delete(root);
       dialog.remove();
+      if (previousFocus?.isConnected) previousFocus.focus();
       resolve(confirmed);
     };
     openDialogs.set(root, close);
 
-    query(dialog, '[data-dialog-confirm]').addEventListener('click', () => close(true));
-    dialog.querySelector('[data-dialog-cancel]')?.addEventListener('click', () => close(false));
+    const confirmBtn = query<HTMLButtonElement>(dialog, '[data-dialog-confirm]');
+    const cancelBtn = dialog.querySelector<HTMLButtonElement>('[data-dialog-cancel]');
+    const buttons = cancelBtn ? [cancelBtn, confirmBtn] : [confirmBtn];
+
+    confirmBtn.addEventListener('click', () => close(true));
+    cancelBtn?.addEventListener('click', () => close(false));
+    if (cancelBtn) {
+      dialog.addEventListener('click', (e) => {
+        if (e.target === dialog) close(false);
+      });
+    }
     dialog.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') close(false);
+      if (e.key === 'Escape') {
+        close(false);
+      } else if (e.key === 'Tab') {
+        e.preventDefault();
+        const index = buttons.indexOf(document.activeElement as HTMLButtonElement);
+        const next = (index + (e.shiftKey ? -1 : 1) + buttons.length) % buttons.length;
+        buttons[next].focus();
+      }
     });
     // Enter confirms, as it did with the browser's dialogs
-    query<HTMLButtonElement>(dialog, '[data-dialog-confirm]').focus();
+    confirmBtn.focus();
   });
 }

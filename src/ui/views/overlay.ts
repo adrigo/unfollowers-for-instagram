@@ -3,14 +3,14 @@ import { ICONS } from '../icons';
 
 // The overlay card and its header; `content` fills the card below the header
 const cardHtml = (appVersion: string, content: SafeHtml, compact = false) => html`
-  <div class="iu-card ${compact && 'iu-card-compact'}">
+  <div class="iu-card ${compact && 'iu-card-compact'}" role="dialog" aria-modal="true" aria-label="Unfollowers for Instagram">
     <div class="iu-header">
       <div class="iu-title-group">
         <div class="iu-logo">${ICONS.appLogo}</div>
         <span class="iu-title">Unfollowers for Instagram</span>
         <span class="iu-version-tag">v${appVersion}</span>
       </div>
-      <button class="iu-close-btn" id="iu-close-btn">&times;</button>
+      <button type="button" class="iu-close-btn" id="iu-close-btn" aria-label="Close">&times;</button>
     </div>
     ${content}
   </div>

@@ -15,7 +15,7 @@ export const userCardHtml = (user: UserNode): SafeHtml => {
       ${
         user.isFan
           ? html`<span class="iu-checkbox-spacer"></span>`
-          : html`<input type="checkbox" class="iu-user-checkbox" data-id="${id}" />`
+          : html`<input type="checkbox" class="iu-user-checkbox" data-id="${id}" aria-label="Select @${username}" />`
       }
       ${avatar}
       <div class="iu-names">

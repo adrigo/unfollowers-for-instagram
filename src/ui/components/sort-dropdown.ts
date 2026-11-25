@@ -16,19 +16,19 @@ const labelFor = (value: SortOption) => SORT_OPTIONS.find((o) => o.value === val
 
 export const sortDropdownHtml = (selected: SortOption): SafeHtml => html`
   <div class="iu-custom-dropdown" id="iu-sort-dropdown">
-    <div class="iu-dropdown-trigger" id="iu-sort-trigger">
+    <div class="iu-dropdown-trigger" id="iu-sort-trigger" role="button" tabindex="0" aria-haspopup="listbox" aria-expanded="false">
       <span class="iu-sort-label" id="iu-sort-trigger-content">${labelFor(selected)}</span>
       <span class="iu-arrow" id="iu-sort-arrow">▼</span>
     </div>
-    <div class="iu-dropdown-options" id="iu-sort-options">
-      ${SORT_OPTIONS.map((o) => html`<div class="iu-dropdown-option" data-value="${o.value}">${o.label}</div>`)}
+    <div class="iu-dropdown-options" id="iu-sort-options" role="listbox">
+      ${SORT_OPTIONS.map((o) => html`<div class="iu-dropdown-option" role="option" tabindex="0" data-value="${o.value}">${o.label}</div>`)}
     </div>
   </div>
 `;
 
 export function setupSortDropdown(root: ParentNode, onChange: (sortBy: SortOption) => void) {
   const dropdown = query(root, '#iu-sort-dropdown');
-  const trigger = query(root, '#iu-sort-trigger');
+  const trigger = query<HTMLElement>(root, '#iu-sort-trigger');
   const options = query(root, '#iu-sort-options');
   const triggerContent = query(root, '#iu-sort-trigger-content');
   const arrow = query(root, '#iu-sort-arrow');
@@ -36,12 +36,23 @@ export function setupSortDropdown(root: ParentNode, onChange: (sortBy: SortOptio
   // Single place to open/close the dropdown so the arrow always matches its state
   const setOpen = (open: boolean) => {
     options.classList.toggle('show', open);
+    trigger.setAttribute('aria-expanded', String(open));
     arrow.textContent = open ? '▲' : '▼';
   };
 
+  const toggle = () => setOpen(!options.classList.contains('show'));
+
   trigger.addEventListener('click', (e) => {
     e.stopPropagation();
-    setOpen(!options.classList.contains('show'));
+    toggle();
+  });
+  trigger.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      toggle();
+    } else if (e.key === 'Escape') {
+      setOpen(false);
+    }
   });
 
   // Close on outside clicks; unregister once this view is gone
@@ -55,17 +66,30 @@ export function setupSortDropdown(root: ParentNode, onChange: (sortBy: SortOptio
   document.addEventListener('click', closeOnOutsideClick);
 
   options.querySelectorAll<HTMLElement>('.iu-dropdown-option').forEach((opt) => {
-    opt.addEventListener('click', () => {
+    const select = () => {
       const value = opt.dataset.value as SortOption;
       setElementHTML(triggerContent, labelFor(value));
       setOpen(false);
       onChange(value);
+    };
+    opt.addEventListener('click', select);
+    opt.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        select();
+        trigger.focus();
+      } else if (e.key === 'Escape') {
+        setOpen(false);
+        trigger.focus();
+      }
     });
   });
 
   return {
     setDisabled(disabled: boolean) {
+      if (disabled) setOpen(false);
       dropdown.classList.toggle('is-disabled', disabled);
+      trigger.tabIndex = disabled ? -1 : 0;
     },
   };
 }
