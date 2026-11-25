@@ -16,10 +16,10 @@
     "package:source": "node scripts/create-source-zip.js"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.5.14",
+    "@biomejs/biome": "2.6.9",
     "@resvg/resvg-js": "^2.6.2",
     "esbuild": "^0.28.2",
     "typescript": "^7.0.2",
-    "vitest": "^4.1.11"
+    "vitest": "^5.1.2"
   }
 }
