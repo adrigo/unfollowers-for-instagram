@@ -59,7 +59,7 @@ export function renderList(
         </div>
 
         <!-- Mobile Drawer Toggle Button (Visible on mobile screens) -->
-        <button class="iu-btn-export iu-drawer-toggle-btn" id="iu-drawer-toggle">
+        <button class="iu-btn-export iu-drawer-toggle-btn" id="iu-drawer-toggle" aria-expanded="false" aria-controls="iu-sidebar-drawer">
           <span>Filters & Options</span>
           <span class="iu-arrow" id="iu-drawer-arrow">▼</span>
         </button>
@@ -119,6 +119,7 @@ export function renderList(
   const listEl = query(bodyEl, '#iu-list');
   const searchInput = query<HTMLInputElement>(bodyEl, '#iu-search');
   const countTextEl = query(bodyEl, '#iu-count-text');
+  const importBtn = query<HTMLButtonElement>(bodyEl, '#iu-import-btn');
   const exportBtn = query<HTMLButtonElement>(bodyEl, '#iu-export-btn');
   const layoutBtn = query<HTMLButtonElement>(bodyEl, '#iu-layout-btn');
   const bulkUnfollowBtn = query<HTMLButtonElement>(bodyEl, '#iu-bulk-unfollow-btn');
@@ -144,7 +145,7 @@ export function renderList(
   };
 
   const setBulkInputsDisabled = (disabled: boolean) => {
-    for (const el of [selectAllCheck, searchInput, ...filterInputs, layoutBtn, exportBtn]) {
+    for (const el of [selectAllCheck, searchInput, ...filterInputs, layoutBtn, importBtn, exportBtn]) {
       el.disabled = disabled;
     }
     sortDropdown.setDisabled(disabled);
@@ -185,6 +186,7 @@ export function renderList(
         </div>
       `
       );
+      syncSelectAllState();
       return;
     }
 
@@ -228,7 +230,9 @@ export function renderList(
         setUnfollowButtonState(btn, 'done');
         applyUnfollow(user.id);
         setCachedFollowings(dsUserId, activeUsers);
-        setTimeout(refresh, 800);
+        setTimeout(() => {
+          if (listEl.isConnected && !bulk.isRunning) refresh();
+        }, 800);
       } else {
         if (res.status === 429) {
           showDialog(bodyEl, {
@@ -433,11 +437,13 @@ export function renderList(
   let searchTimer: ReturnType<typeof setTimeout> | undefined;
   searchInput.addEventListener('input', () => {
     clearTimeout(searchTimer);
-    searchTimer = setTimeout(updateUIList, 150);
+    searchTimer = setTimeout(() => {
+      if (listEl.isConnected) updateUIList();
+    }, 150);
   });
 
   exportBtn.addEventListener('click', () => downloadCacheExport(dsUserId, activeUsers));
-  query(bodyEl, '#iu-import-btn').addEventListener('click', actions.onImport);
+  importBtn.addEventListener('click', actions.onImport);
   query(bodyEl, '#iu-sidebar-scan-btn').addEventListener('click', () => {
     bulk.cancel();
     actions.onScanFresh();
@@ -445,9 +451,11 @@ export function renderList(
 
   // Mobile drawer toggle
   const sidebarDrawer = query(bodyEl, '#iu-sidebar-drawer');
+  const drawerToggle = query(bodyEl, '#iu-drawer-toggle');
   const drawerArrow = query(bodyEl, '#iu-drawer-arrow');
-  query(bodyEl, '#iu-drawer-toggle').addEventListener('click', () => {
+  drawerToggle.addEventListener('click', () => {
     const isExpanded = sidebarDrawer.classList.toggle('show-mobile');
+    drawerToggle.setAttribute('aria-expanded', String(isExpanded));
     drawerArrow.textContent = isExpanded ? '▲' : '▼';
   });
 

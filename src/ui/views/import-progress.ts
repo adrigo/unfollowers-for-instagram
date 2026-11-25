@@ -19,6 +19,7 @@ export function loadCacheWithScanAnimation(
 
   const reader = new FileReader();
   reader.onload = (event) => {
+    if (!bodyEl.isConnected) return;
     const content = event.target?.result as string;
     const result = validateAndParseCacheData(content);
 
@@ -34,16 +35,19 @@ export function loadCacheWithScanAnimation(
     setCachedFollowings(dsUserId, importedUsers, result.data.timestamp);
 
     setTimeout(() => {
+      if (!bodyEl.isConnected) return;
       progress.setPercent(100);
       progress.setStatus('Finalizing list view...');
 
       setTimeout(() => {
+        if (!bodyEl.isConnected) return;
         onLoaded(importedUsers);
       }, 250);
     }, 300);
   };
 
   reader.onerror = () => {
+    if (!bodyEl.isConnected) return;
     renderError(bodyEl, 'Import Failed', 'Unable to read the selected file.', { label: 'Back', onClick: onBack });
   };
 

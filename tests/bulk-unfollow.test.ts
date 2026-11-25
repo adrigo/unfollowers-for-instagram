@@ -155,6 +155,31 @@ describe('createBulkUnfollow', () => {
     expect(remaining).toEqual([...remaining].sort((a, b) => b - a));
   });
 
+  it('stops immediately without firing an extra break tick when cancelled while paused during a break', async () => {
+    const h = handlers();
+    const bulk = createBulkUnfollow();
+
+    const run = bulk.run(users(UNFOLLOW_BREAK_EVERY + 1), h);
+    // Advance until the first break tick fires, then pause
+    while (h.onBreak.mock.calls.length === 0) {
+      await vi.advanceTimersByTimeAsync(250);
+    }
+    bulk.togglePause();
+    const ticksBeforeCancel = h.onBreak.mock.calls.length;
+    await vi.advanceTimersByTimeAsync(5_000);
+
+    bulk.cancel();
+    await vi.runAllTimersAsync();
+
+    expect(await run).toEqual({
+      successCount: UNFOLLOW_BREAK_EVERY,
+      failCount: 0,
+      cancelled: true,
+      blocked: false,
+    });
+    expect(h.onBreak.mock.calls.length).toBe(ticksBeforeCancel);
+  });
+
   it('resets pause and cancel state when a new run starts', async () => {
     const bulk = createBulkUnfollow();
     bulk.cancel();

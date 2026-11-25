@@ -7,11 +7,13 @@ export function downloadCacheExport(dsUserId: string, users: UserNode[]) {
     timestamp: getCachedFollowings(dsUserId)?.timestamp || Date.now(),
     users,
   };
-  const dataStr = `data:text/json;charset=utf-8,${encodeURIComponent(JSON.stringify(cacheToExport, null, 2))}`;
+  const blob = new Blob([JSON.stringify(cacheToExport, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
   const downloadAnchor = document.createElement('a');
-  downloadAnchor.setAttribute('href', dataStr);
-  downloadAnchor.setAttribute('download', `iu_cache_${dsUserId || 'export'}.json`);
+  downloadAnchor.href = url;
+  downloadAnchor.download = `iu_cache_${dsUserId || 'export'}.json`;
   document.body.appendChild(downloadAnchor);
   downloadAnchor.click();
   downloadAnchor.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

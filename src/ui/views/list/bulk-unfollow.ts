@@ -88,6 +88,7 @@ export function createBulkUnfollow() {
           const { ms, isBreak } = nextUnfollowWait(i + 1);
           for (let waited = 0; waited < ms && !cancelled; waited += TICK_MS) {
             await waitWhilePaused();
+            if (cancelled) break;
             if (isBreak) handlers.onBreak(ms - waited, i + 1);
             await sleep(TICK_MS);
           }
