@@ -31,6 +31,7 @@ const includePaths = [
   'README.md',
   'LICENSE',
   'THIRD-PARTY-NOTICES',
+  '.gitattributes',
   '.gitignore',
   '.nvmrc',
 ];
