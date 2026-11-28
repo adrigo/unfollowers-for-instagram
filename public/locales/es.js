@@ -48,7 +48,7 @@ window.UIG_LANDING_I18N.es = {
   "feat.2.title": "Unfollow masivo seguro",
   "feat.2.desc": "Deja de seguir uno por uno con pausas aleatorias de 4–7s, descansos de 3–5 min cada 10, aviso de límite diario, enfriamiento tras bloqueos y pausa/cancelación.",
   "feat.3.title": "Alertas de nuevos unfollowers",
-  "feat.3.desc": "Compara cada escaneo con tu lista guardada para destacar quién te dejó de seguir desde tu última revisión, con avisos si la lista viene incompleta.",
+  "feat.3.desc": "Compara cada escaneo con tu lista guardada para resumir nuevos unfollowers y nuevos seguidores desde tu última revisión, con avisos si la lista viene incompleta.",
   "feat.4.title": "Protección con lista blanca",
   "feat.4.desc": "Marca amigos o creadores favoritos con estrella para protegerlos. Las cuentas protegidas quedan excluidas de unfollow, se conservan entre escaneos y viajan en tus copias.",
   "feat.5.title": "Fans, filtros y búsqueda",

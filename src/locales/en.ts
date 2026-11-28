@@ -211,6 +211,16 @@ export const en = {
   'history.empty': 'No unfollows recorded yet. Accounts you unfollow will appear here so you can easily revisit them.',
   'history.clear': 'Clear History',
   'history.cleared': 'Unfollow history cleared',
+
+  // Scan diff banner
+  'diff.sinceLastScan': 'Since last scan ({age}):',
+  'diff.noChanges': 'No follower changes',
+  'diff.newUnfollower': '{count} new unfollower',
+  'diff.newUnfollowers': '{count} new unfollowers',
+  'diff.newFollower': '+{count} new follower',
+  'diff.newFollowers': '+{count} new followers',
+  'diff.viewUnfollowers': 'View',
+  'diff.dismiss': 'Dismiss',
 } as const;
 
 export type TranslationKey = keyof typeof en;

@@ -48,7 +48,7 @@ window.UIG_LANDING_I18N.de = {
   "feat.2.title": "Sicheres Massen-Entfolgen",
   "feat.2.desc": "Entfolgt einzeln mit zufälligen 4–7s Pausen, 3–5 Min. Pause alle 10 Konten, Tageslimit-Warnung, Cooldown und Pause/Abbrechen.",
   "feat.3.title": "Neue-Entfolger-Alerts",
-  "feat.3.desc": "Vergleicht jeden Scan automatisch mit deinem gespeicherten Stand und markiert alle neuen Entfolger—mit Schutz vor unvollständigen Scans.",
+  "feat.3.desc": "Vergleicht jeden Scan automatisch mit deinem gespeicherten Stand und fasst neue Entfolger sowie neue Follower zusammen—mit Schutz vor unvollständigen Scans.",
   "feat.4.title": "Whitelist-Schutz",
   "feat.4.desc": "Markiere Freunde mit einem Stern, um sie vor versehentlichem Entfolgen zu schützen. Bleibt über Scans hinweg und in Backups erhalten.",
   "feat.5.title": "Fans, Filter & Suche",

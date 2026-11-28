@@ -1,5 +1,5 @@
 import { t } from './i18n';
-import type { CacheData, UnfollowLogEntry, UserNode } from './types';
+import type { CacheData, ScanDiff, UnfollowLogEntry, UserNode } from './types';
 
 // Get cached followings list from LocalStorage
 export const getCachedFollowings = (userId: string): CacheData | null => {
@@ -129,6 +129,30 @@ export const mergeCacheWithFreshScan = (freshUsers: UserNode[], previousCache: C
     const isNew = Boolean(previousCache && prevUser?.followsViewer);
     return { ...u, isNew };
   });
+};
+
+// Summarize follower changes between the previous cached scan and the newly merged scan.
+// Returns null on the first scan (no baseline to compare against).
+export const computeScanDiff = (mergedUsers: UserNode[], previousCache: CacheData | null): ScanDiff | null => {
+  if (!previousCache) return null;
+
+  const prevFollowerIds = new Set<string>();
+  for (const u of previousCache.users) {
+    if (u.followsViewer) prevFollowerIds.add(u.id);
+  }
+
+  let newUnfollowers = 0;
+  let newFollowers = 0;
+  for (const u of mergedUsers) {
+    if (u.isNew) newUnfollowers++;
+    if (u.followsViewer && !prevFollowerIds.has(u.id)) newFollowers++;
+  }
+
+  return {
+    newUnfollowers,
+    newFollowers,
+    previousTimestamp: previousCache.timestamp,
+  };
 };
 
 // Format timestamp into humanized relative time string (e.g. "2 hours ago")

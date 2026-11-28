@@ -199,4 +199,13 @@ export const fr: Dictionary = {
     'Aucun désabonnement enregistré. Les comptes que vous ne suivez plus apparaîtront ici pour les retrouver facilement.',
   'history.clear': 'Effacer l’historique',
   'history.cleared': 'Historique effacé',
+
+  'diff.sinceLastScan': 'Depuis le dernier scan ({age}) :',
+  'diff.noChanges': 'Aucun changement d’abonnés',
+  'diff.newUnfollower': '{count} nouvel unfollower',
+  'diff.newUnfollowers': '{count} nouveaux unfollowers',
+  'diff.newFollower': '+{count} nouvel abonné',
+  'diff.newFollowers': '+{count} nouveaux abonnés',
+  'diff.viewUnfollowers': 'Voir',
+  'diff.dismiss': 'Fermer',
 };

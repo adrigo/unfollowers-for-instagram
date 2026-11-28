@@ -3,6 +3,7 @@ import {
   applyWhitelist,
   BLOCK_COOLDOWN_MS,
   clearUnfollowLog,
+  computeScanDiff,
   DAILY_SCAN_LIMIT,
   formatCacheAge,
   getBlockCooldown,
@@ -424,5 +425,52 @@ describe('unfollow log storage', () => {
     const store = mockStorage();
     store.set('iu_unfollow_log_me', '{broken');
     expect(getUnfollowLog('me')).toEqual([]);
+  });
+});
+
+describe('computeScanDiff', () => {
+  it('returns null when there is no previous cache', () => {
+    expect(computeScanDiff([user('1', { followsViewer: true })], null)).toBeNull();
+  });
+
+  it('counts new unfollowers and new followers (both mutuals and fans)', () => {
+    const prev: CacheData = {
+      timestamp: 1_000_000,
+      users: [
+        user('1', { followsViewer: true }), // unfollowed us
+        user('2', { followsViewer: false }), // stayed non-follower
+        user('3', { followsViewer: false }), // started following us back
+        user('4', { followsViewer: true }), // stayed follower
+      ],
+    };
+    const merged = mergeCacheWithFreshScan(
+      [
+        user('1', { followsViewer: false }),
+        user('2', { followsViewer: false }),
+        user('3', { followsViewer: true }),
+        user('4', { followsViewer: true }),
+        user('5', { followsViewer: true, isFan: true }), // brand new fan
+      ],
+      prev
+    );
+
+    expect(computeScanDiff(merged, prev)).toEqual({
+      newUnfollowers: 1,
+      newFollowers: 2,
+      previousTimestamp: 1_000_000,
+    });
+  });
+
+  it('returns zeros when follower relationships did not change', () => {
+    const prev: CacheData = {
+      timestamp: 2_000_000,
+      users: [user('1', { followsViewer: true }), user('2', { followsViewer: false })],
+    };
+    const merged = mergeCacheWithFreshScan(prev.users, prev);
+    expect(computeScanDiff(merged, prev)).toEqual({
+      newUnfollowers: 0,
+      newFollowers: 0,
+      previousTimestamp: 2_000_000,
+    });
   });
 });

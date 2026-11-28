@@ -199,4 +199,13 @@ export const it: Dictionary = {
     'Nessun unfollow registrato. Gli account che smetti di seguire appariranno qui per ritrovarli facilmente.',
   'history.clear': 'Cancella cronologia',
   'history.cleared': 'Cronologia cancellata',
+
+  'diff.sinceLastScan': 'Dall’ultima scansione ({age}):',
+  'diff.noChanges': 'Nessun cambiamento nei follower',
+  'diff.newUnfollower': '{count} nuovo unfollower',
+  'diff.newUnfollowers': '{count} nuovi unfollower',
+  'diff.newFollower': '+{count} nuovo follower',
+  'diff.newFollowers': '+{count} nuovi follower',
+  'diff.viewUnfollowers': 'Vedi',
+  'diff.dismiss': 'Chiudi',
 };

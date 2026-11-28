@@ -200,4 +200,13 @@ export const es: Dictionary = {
     'Aún no hay unfollows registrados. Las cuentas que dejes de seguir aparecerán aquí para poder volver a visitarlas.',
   'history.clear': 'Limpiar historial',
   'history.cleared': 'Historial de unfollows borrado',
+
+  'diff.sinceLastScan': 'Desde el último escaneo ({age}):',
+  'diff.noChanges': 'Sin cambios en seguidores',
+  'diff.newUnfollower': '{count} nuevo unfollower',
+  'diff.newUnfollowers': '{count} nuevos unfollowers',
+  'diff.newFollower': '+{count} nuevo seguidor',
+  'diff.newFollowers': '+{count} nuevos seguidores',
+  'diff.viewUnfollowers': 'Ver',
+  'diff.dismiss': 'Cerrar',
 };

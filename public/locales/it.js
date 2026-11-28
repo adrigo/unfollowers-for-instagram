@@ -48,7 +48,7 @@ window.UIG_LANDING_I18N.it = {
   "feat.2.title": "Unfollow multiplo sicuro",
   "feat.2.desc": "Rimuove un profilo alla volta con ritardi casuali di 4–7s, pause di 3–5 min ogni 10, avvisi giornalieri, cooldown e controlli pausa/annulla.",
   "feat.3.title": "Avvisi nuovi unfollower",
-  "feat.3.desc": "Confronta ogni scansione con la tua lista salvata per evidenziare chi ha smesso di seguirti dall’ultimo controllo.",
+  "feat.3.desc": "Confronta ogni scansione con la tua lista salvata per riassumere nuovi unfollower e nuovi follower dall’ultimo controllo.",
   "feat.4.title": "Protezione Whitelist",
   "feat.4.desc": "Metti una stella ad amici o creator preferiti per proteggerli. Gli account protetti restano esclusi dagli unfollow, salvati tra le scansioni e inclusi nei backup.",
   "feat.5.title": "Fan, filtri e ricerca",

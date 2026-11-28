@@ -1146,6 +1146,110 @@
   flex-shrink: 0;
 }
 
+.iu-scan-diff {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: nowrap;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  padding: 0.6rem 0.85rem;
+  margin-bottom: 0.75rem;
+  font-size: 0.82rem;
+  flex-shrink: 0;
+}
+
+.iu-diff-body {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  flex: 1;
+  gap: 0.4rem 0.5rem;
+  min-width: 0;
+}
+
+.iu-diff-label {
+  color: #ada79d;
+  font-weight: 500;
+}
+
+.iu-diff-chips {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.iu-diff-chip {
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.iu-diff-unfollowers {
+  color: #f472b6;
+  background: rgba(244, 114, 182, 0.12);
+  border: 1px solid rgba(244, 114, 182, 0.3);
+}
+
+.iu-diff-followers {
+  color: #4ade80;
+  background: rgba(74, 222, 128, 0.12);
+  border: 1px solid rgba(74, 222, 128, 0.3);
+}
+
+.iu-diff-neutral {
+  color: #e7e1d7;
+  font-weight: 500;
+}
+
+.iu-diff-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+.iu-diff-view-btn {
+  background: rgba(244, 114, 182, 0.14);
+  border: 1px solid rgba(244, 114, 182, 0.35);
+  color: #f9a8d4;
+  border-radius: 7px;
+  padding: 0.25rem 0.6rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    border-color 0.2s;
+}
+
+.iu-diff-view-btn:hover {
+  background: rgba(244, 114, 182, 0.24);
+  border-color: rgba(244, 114, 182, 0.55);
+}
+
+.iu-diff-close {
+  background: transparent;
+  border: none;
+  color: #ada79d;
+  font-size: 1.15rem;
+  line-height: 1;
+  padding: 0.1rem 0.25rem;
+  cursor: pointer;
+  border-radius: 6px;
+  transition: color 0.15s;
+}
+
+.iu-diff-close:hover {
+  color: #f7f1e8;
+}
+
 .iu-checkbox-spacer {
   width: 16px;
   flex-shrink: 0;

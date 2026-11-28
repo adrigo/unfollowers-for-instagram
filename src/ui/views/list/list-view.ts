@@ -1,7 +1,7 @@
 import { filterUsers, sortUsers } from '../../../filters';
 import { t } from '../../../i18n';
-import { getWhitelist, setWhitelist } from '../../../storage';
-import type { SortOption, UserFilterState, UserNode } from '../../../types';
+import { formatCacheAge, getWhitelist, setWhitelist } from '../../../storage';
+import type { ScanDiff, SortOption, UserFilterState, UserNode } from '../../../types';
 import { bulkBannerHtml, setupBulkBanner } from '../../components/bulk-banner';
 import { filterPanelHtml, setupFilterPanel } from '../../components/filter-panel';
 import { showHistoryModal } from '../../components/history-modal';
@@ -25,6 +25,7 @@ export interface ListViewState {
   sortBy: SortOption;
   search: string;
   selectedUserIds: Set<string>;
+  scanDiff?: ScanDiff;
 }
 
 export function renderList(
@@ -33,9 +34,11 @@ export function renderList(
   dsUserId: string,
   actions: ListActions,
   notice?: string,
-  initialState?: ListViewState
+  initialState?: ListViewState,
+  scanDiff?: ScanDiff
 ): { cancelBulk: () => void; isBulkRunning: () => boolean; getState: () => ListViewState } {
   let activeUsers = [...initialUsers];
+  let activeDiff: ScanDiff | undefined = scanDiff ?? initialState?.scanDiff;
   const filterState: UserFilterState = initialState
     ? { ...initialState.filterState }
     : {
@@ -110,6 +113,37 @@ export function renderList(
         ${bulkBannerHtml()}
 
         ${notice && html`<div class="iu-scan-warning"><strong>${t('list.warningLabel')}</strong> ${notice}</div>`}
+
+        ${
+          activeDiff &&
+          html`
+          <div class="iu-scan-diff" id="iu-scan-diff" role="status">
+            <div class="iu-diff-body">
+              <span class="iu-diff-label">${t('diff.sinceLastScan', { age: formatCacheAge(activeDiff.previousTimestamp) })}</span>
+              <div class="iu-diff-chips">
+                ${
+                  activeDiff.newUnfollowers === 0 && activeDiff.newFollowers === 0
+                    ? html`<span class="iu-diff-neutral">${t('diff.noChanges')}</span>`
+                    : html`
+                        ${
+                          activeDiff.newUnfollowers > 0 &&
+                          html`<span class="iu-diff-chip iu-diff-unfollowers">${t(activeDiff.newUnfollowers === 1 ? 'diff.newUnfollower' : 'diff.newUnfollowers', { count: activeDiff.newUnfollowers })}</span>`
+                        }
+                        ${
+                          activeDiff.newFollowers > 0 &&
+                          html`<span class="iu-diff-chip iu-diff-followers">${t(activeDiff.newFollowers === 1 ? 'diff.newFollower' : 'diff.newFollowers', { count: activeDiff.newFollowers })}</span>`
+                        }
+                      `
+                }
+              </div>
+            </div>
+            <div class="iu-diff-actions">
+              ${activeDiff.newUnfollowers > 0 && html`<button type="button" class="iu-diff-view-btn" id="iu-diff-view-unfollowers">${t('diff.viewUnfollowers')}</button>`}
+              <button type="button" class="iu-diff-close" id="iu-diff-dismiss" aria-label="${t('diff.dismiss')}">&times;</button>
+            </div>
+          </div>
+        `
+        }
 
         <!-- Selection controller & counter -->
         <div class="iu-content-header">
@@ -410,6 +444,21 @@ export function renderList(
     actions.onScanFresh();
   });
 
+  const diffBanner = bodyEl.querySelector<HTMLElement>('#iu-scan-diff');
+  diffBanner?.querySelector<HTMLButtonElement>('#iu-diff-dismiss')?.addEventListener('click', () => {
+    activeDiff = undefined;
+    diffBanner.remove();
+  });
+  diffBanner?.querySelector<HTMLButtonElement>('#iu-diff-view-unfollowers')?.addEventListener('click', () => {
+    filterState.showNewUnfollowersOnly = true;
+    filterState.showNonFollowers = true;
+    const newUnfBox = bodyEl.querySelector<HTMLInputElement>('#iu-filter-new-unfollowers');
+    const nonFolBox = bodyEl.querySelector<HTMLInputElement>('#iu-filter-nonfollowers');
+    if (newUnfBox) newUnfBox.checked = true;
+    if (nonFolBox) nonFolBox.checked = true;
+    updateUIList();
+  });
+
   // Mobile drawer toggle
   const sidebarDrawer = query(bodyEl, '#iu-sidebar-drawer');
   const drawerToggle = query(bodyEl, '#iu-drawer-toggle');
@@ -430,6 +479,7 @@ export function renderList(
       sortBy: currentSortBy,
       search: searchInput.value,
       selectedUserIds: new Set(selectedUserIds),
+      scanDiff: activeDiff,
     }),
   };
 }

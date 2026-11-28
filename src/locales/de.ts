@@ -200,4 +200,13 @@ export const de: Dictionary = {
     'Noch keine Entfolgungen aufgezeichnet. Entfolgte Konten erscheinen hier, damit du sie leicht wiederfindest.',
   'history.clear': 'Verlauf löschen',
   'history.cleared': 'Entfolgen-Verlauf gelöscht',
+
+  'diff.sinceLastScan': 'Seit dem letzten Scan ({age}):',
+  'diff.noChanges': 'Keine Follower-Änderungen',
+  'diff.newUnfollower': '{count} neuer Entfolger',
+  'diff.newUnfollowers': '{count} neue Entfolger',
+  'diff.newFollower': '+{count} neuer Follower',
+  'diff.newFollowers': '+{count} neue Follower',
+  'diff.viewUnfollowers': 'Anzeigen',
+  'diff.dismiss': 'Schließen',
 };

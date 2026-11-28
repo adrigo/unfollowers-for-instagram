@@ -48,7 +48,7 @@ window.UIG_LANDING_I18N.en = {
   "feat.2.title": "Safe Bulk Unfollow",
   "feat.2.desc": "Unfollows accounts one by one with randomized 4–7s delays, 3–5 minute breaks every 10, daily unfollow warnings, post-block cooldowns, and pause/cancel controls.",
   "feat.3.title": "New Unfollower Alerts",
-  "feat.3.desc": "Automatically compares each scan against your saved baseline to highlight everyone who unfollowed you since your last check—with incomplete-scan safeguards.",
+  "feat.3.desc": "Automatically compares each scan against your saved baseline to summarize new unfollowers and new followers since your last check—with incomplete-scan safeguards.",
   "feat.4.title": "Whitelist Protection",
   "feat.4.desc": "Star friends or favorite creators to protect them from accidental unfollowing. Whitelisted accounts stay protected, persist across scans, and travel with backups.",
   "feat.5.title": "Fans, Filters & Search",

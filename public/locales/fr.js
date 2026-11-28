@@ -48,7 +48,7 @@ window.UIG_LANDING_I18N.fr = {
   "feat.2.title": "Désabonnement groupé sûr",
   "feat.2.desc": "Désabonne un par un avec délais aléatoires de 4–7s, pauses de 3–5 min tous les 10, alertes quotidiennes, temps de repos et pause/annulation.",
   "feat.3.title": "Alertes nouveaux unfollowers",
-  "feat.3.desc": "Compare automatiquement chaque scan à votre base sauvegardée pour repérer qui s’est désabonné depuis votre dernière visite.",
+  "feat.3.desc": "Compare automatiquement chaque scan à votre base sauvegardée pour résumer nouveaux unfollowers et nouveaux abonnés depuis votre dernière visite.",
   "feat.4.title": "Protection liste blanche",
   "feat.4.desc": "Ajoutez une étoile à vos proches pour les protéger. Les comptes protégés sont exclus du désabonnement, conservés entre les scans et inclus dans les sauvegardes.",
   "feat.5.title": "Fans, filtres et recherche",

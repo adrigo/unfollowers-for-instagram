@@ -4,6 +4,7 @@ import { t } from './i18n';
 import { estimatePhaseShare, expectedTotalsFromCache, overallProgressPercent } from './progress';
 import {
   applyWhitelist,
+  computeScanDiff,
   getBlockCooldown,
   getCachedFollowings,
   getScanHistory,
@@ -15,7 +16,7 @@ import {
   setCachedFollowings,
 } from './storage';
 import CSS_STYLES from './styles.css';
-import type { CacheData, UserNode } from './types';
+import type { CacheData, ScanDiff, UserNode } from './types';
 import {
   loadCacheWithScanAnimation,
   renderCachePrompt,
@@ -202,7 +203,7 @@ const mountOverlay = () => {
   overlayEl.addEventListener('iu-unmount', cleanup, { once: true });
 
   // Render the list view, cancelling any bulk run owned by a previous list
-  const showList = (users: UserNode[], notice?: string, preserveState = false) => {
+  const showList = (users: UserNode[], notice?: string, preserveState = false, scanDiff?: ScanDiff) => {
     const savedState = preserveState ? currentListController?.getState() : undefined;
     currentListController?.cancelBulk();
     const hydrated = applyWhitelist(users, new Set(getWhitelist(ds_user_id)));
@@ -216,7 +217,8 @@ const mountOverlay = () => {
         onImport: () => handleImport(() => showList(getCachedFollowings(ds_user_id)?.users ?? hydrated)),
       },
       notice,
-      savedState
+      savedState,
+      scanDiff
     );
   };
 
@@ -276,12 +278,14 @@ const mountOverlay = () => {
 
       // Merge fresh scan results with previous cached entries to preserve unfollower metadata
       const mergedUsers = mergeCacheWithFreshScan(followedUsers, prevCache);
+      // Skip diff summary if the scan was truncated (partial followers would skew counts)
+      const scanDiff = warning ? undefined : (computeScanDiff(mergedUsers, prevCache) ?? undefined);
 
       // Save to local cache
       setCachedFollowings(ds_user_id, mergedUsers);
 
       // Render List View
-      showList(mergedUsers, warning);
+      showList(mergedUsers, warning, false, scanDiff);
     } catch (err) {
       if (err instanceof DOMException && err.name === 'AbortError') {
         console.log('Scan successfully aborted.');
