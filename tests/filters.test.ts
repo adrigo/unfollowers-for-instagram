@@ -18,7 +18,7 @@ const defaults: UserFilterState = {
   showNonFollowers: true,
   showFollowers: false,
   showFans: false,
-  showWhitelisted: false,
+  showWhitelisted: true,
   showNewUnfollowersOnly: false,
   showVerified: true,
   showPrivate: true,
@@ -46,14 +46,12 @@ describe('filterUsers', () => {
     expect(names(filterUsers(all, onlyFollowers, ''))).toEqual(['follower']);
   });
 
-  it('hides whitelisted accounts by default and shows them when showWhitelisted is on', () => {
+  it('shows whitelisted accounts by default and hides them when showWhitelisted is off', () => {
     const whitelisted = user('protected', { isWhitelisted: true });
     const users = [nonFollower, whitelisted];
-    expect(names(filterUsers(users, defaults, ''))).toEqual(['nonfollower']);
-    expect(names(filterUsers(users, { ...defaults, showWhitelisted: true }, ''))).toEqual(['nonfollower', 'protected']);
-    expect(names(filterUsers(users, { ...defaults, showNonFollowers: false, showWhitelisted: true }, ''))).toEqual([
-      'protected',
-    ]);
+    expect(names(filterUsers(users, defaults, ''))).toEqual(['nonfollower', 'protected']);
+    expect(names(filterUsers(users, { ...defaults, showWhitelisted: false }, ''))).toEqual(['nonfollower']);
+    expect(names(filterUsers(users, { ...defaults, showNonFollowers: false }, ''))).toEqual(['protected']);
   });
 
   it('limits to new unfollowers when requested', () => {

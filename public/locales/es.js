@@ -50,7 +50,7 @@ window.UIG_LANDING_I18N.es = {
   "feat.3.title": "Alertas de nuevos unfollowers",
   "feat.3.desc": "Compara cada escaneo con tu lista guardada para destacar quién te dejó de seguir desde tu última revisión, con avisos si la lista viene incompleta.",
   "feat.4.title": "Protección con lista blanca",
-  "feat.4.desc": "Marca amigos o creadores favoritos con estrella para protegerlos. Las cuentas protegidas se ocultan por defecto, se conservan entre escaneos y viajan en tus copias.",
+  "feat.4.desc": "Marca amigos o creadores favoritos con estrella para protegerlos. Las cuentas protegidas quedan excluidas de unfollow, se conservan entre escaneos y viajan en tus copias.",
   "feat.5.title": "Fans, filtros y vistas",
   "feat.5.desc": "Mira tus fans sin peticiones extra, filtra cuentas verificadas o privadas, busca al instante y alterna entre vista Lista o Cuadrícula.",
   "feat.6.title": "Caché instantánea y copias",

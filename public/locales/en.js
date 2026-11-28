@@ -50,7 +50,7 @@ window.UIG_LANDING_I18N.en = {
   "feat.3.title": "New Unfollower Alerts",
   "feat.3.desc": "Automatically compares each scan against your saved baseline to highlight everyone who unfollowed you since your last check—with incomplete-scan safeguards.",
   "feat.4.title": "Whitelist Protection",
-  "feat.4.desc": "Star friends or favorite creators to protect them from accidental unfollowing. Whitelisted accounts stay hidden by default, persist across scans, and travel with backups.",
+  "feat.4.desc": "Star friends or favorite creators to protect them from accidental unfollowing. Whitelisted accounts stay protected, persist across scans, and travel with backups.",
   "feat.5.title": "Fans, Filters & Layouts",
   "feat.5.desc": "See fans who follow you back without extra requests, filter by verified or private accounts, search instantly, and toggle between List or compact Grid view.",
   "feat.6.title": "Instant Cache & Backups",

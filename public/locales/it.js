@@ -50,7 +50,7 @@ window.UIG_LANDING_I18N.it = {
   "feat.3.title": "Avvisi nuovi unfollower",
   "feat.3.desc": "Confronta ogni scansione con la tua lista salvata per evidenziare chi ha smesso di seguirti dall’ultimo controllo.",
   "feat.4.title": "Protezione Whitelist",
-  "feat.4.desc": "Metti una stella ad amici o creator preferiti per proteggerli. Gli account protetti restano nascosti di default, salvati tra le scansioni e inclusi nei backup.",
+  "feat.4.desc": "Metti una stella ad amici o creator preferiti per proteggerli. Gli account protetti restano esclusi dagli unfollow, salvati tra le scansioni e inclusi nei backup.",
   "feat.5.title": "Fan, filtri e layout",
   "feat.5.desc": "Scopri i fan senza richieste extra, filtra account verificati o privati, cerca all’istante e passa tra vista Lista o Griglia.",
   "feat.6.title": "Cache istantanea e backup",

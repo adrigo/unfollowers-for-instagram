@@ -50,7 +50,7 @@ window.UIG_LANDING_I18N.pt = {
   "feat.3.title": "Alertas de novos unfollowers",
   "feat.3.desc": "Compara cada scan com sua base salva para destacar quem deixou de te seguir desde a última verificação—com proteção contra scans incompletos.",
   "feat.4.title": "Proteção com Whitelist",
-  "feat.4.desc": "Marque amigos ou perfis favoritos com estrela para protegê-los. Contas protegidas ficam ocultas por padrão, persistem entre scans e vão nos backups.",
+  "feat.4.desc": "Marque amigos ou perfis favoritos com estrela para protegê-los. Contas protegidas ficam excluídas de unfollow, persistem entre scans e vão nos backups.",
   "feat.5.title": "Fãs, filtros e layouts",
   "feat.5.desc": "Veja seus fãs sem requisições extras, filtre contas verificadas ou privadas, busque na hora e alterne entre Lista ou Grade.",
   "feat.6.title": "Cache instantâneo e backups",

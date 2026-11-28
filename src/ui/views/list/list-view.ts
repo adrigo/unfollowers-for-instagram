@@ -53,7 +53,7 @@ export function renderList(
         showNonFollowers: true,
         showFollowers: false,
         showFans: false,
-        showWhitelisted: false,
+        showWhitelisted: true,
         showVerified: true,
         showPrivate: true,
         showNewUnfollowersOnly: false,

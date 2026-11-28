@@ -50,7 +50,7 @@ window.UIG_LANDING_I18N.fr = {
   "feat.3.title": "Alertes nouveaux unfollowers",
   "feat.3.desc": "Compare automatiquement chaque scan à votre base sauvegardée pour repérer qui s’est désabonné depuis votre dernière visite.",
   "feat.4.title": "Protection liste blanche",
-  "feat.4.desc": "Ajoutez une étoile à vos proches pour les protéger. Les comptes protégés sont masqués par défaut, conservés entre les scans et inclus dans les sauvegardes.",
+  "feat.4.desc": "Ajoutez une étoile à vos proches pour les protéger. Les comptes protégés sont exclus du désabonnement, conservés entre les scans et inclus dans les sauvegardes.",
   "feat.5.title": "Fans, filtres et vues",
   "feat.5.desc": "Découvrez vos fans sans requêtes supplémentaires, filtrez comptes vérifiés ou privés, recherchez instantanément et basculez Liste/Grille.",
   "feat.6.title": "Cache instantané et sauvegardes",
