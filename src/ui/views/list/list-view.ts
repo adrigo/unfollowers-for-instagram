@@ -34,7 +34,6 @@ export interface ListActions {
 export interface ListViewState {
   filterState: UserFilterState;
   sortBy: SortOption;
-  isGridView: boolean;
   search: string;
   selectedUserIds: Set<string>;
 }
@@ -60,7 +59,6 @@ export function renderList(
         showNewUnfollowersOnly: false,
       };
   let currentSortBy: SortOption = initialState?.sortBy ?? 'unfollowed-recent';
-  let isGridView = initialState?.isGridView ?? false;
 
   const bulk = createBulkUnfollow();
   const selectedUserIds = new Set<string>(initialState?.selectedUserIds);
@@ -90,10 +88,9 @@ export function renderList(
 
         <!-- Collapsible Drawer Container (Always visible on desktop, collapsed by default on mobile) -->
         <div class="iu-sidebar-drawer" id="iu-sidebar-drawer">
-          <!-- Quick Controls (Grid View, New Scan, Import, Export) -->
+          <!-- Quick Controls (New Scan, Import, Export) -->
           <div class="iu-sidebar-section iu-sidebar-actions">
             <div class="iu-btn-group">
-              <button class="iu-btn-export" id="iu-layout-btn">${isGridView ? t('list.listView') : t('list.gridView')}</button>
               <button class="iu-btn-export" id="iu-sidebar-scan-btn">${t('list.newScan')}</button>
             </div>
             <div class="iu-btn-group">
@@ -146,11 +143,9 @@ export function renderList(
   const toastEl = query(bodyEl, '#iu-toast');
   const searchInput = query<HTMLInputElement>(bodyEl, '#iu-search');
   if (initialState?.search) searchInput.value = initialState.search;
-  if (isGridView) listEl.classList.add('grid-view');
   const countTextEl = query(bodyEl, '#iu-count-text');
   const importBtn = query<HTMLButtonElement>(bodyEl, '#iu-import-btn');
   const exportBtn = query<HTMLButtonElement>(bodyEl, '#iu-export-btn');
-  const layoutBtn = query<HTMLButtonElement>(bodyEl, '#iu-layout-btn');
   const bulkUnfollowBtn = query<HTMLButtonElement>(bodyEl, '#iu-bulk-unfollow-btn');
   const selectAllCheck = query<HTMLInputElement>(bodyEl, '#iu-select-all');
 
@@ -183,24 +178,18 @@ export function renderList(
   const getLayoutMetrics = () => {
     const style = getComputedStyle(listEl);
     const gap = Number.parseFloat(style.rowGap || style.gap) || 12;
-    let columns = 1;
-    if (isGridView) {
-      const cols = style.gridTemplateColumns.split(' ').filter((s) => s.endsWith('px')).length;
-      columns = Math.max(1, cols);
-    }
-    const rowHeight = measuredRowHeight || (isGridView ? 150 : 58);
-    return { columns, rowHeight, gap };
+    const rowHeight = measuredRowHeight || 58;
+    return { rowHeight, gap };
   };
 
   const renderVirtualWindow = (force = false) => {
     if (currentFilteredList.length === 0) return;
 
-    const { columns, rowHeight, gap } = getLayoutMetrics();
+    const { rowHeight, gap } = getLayoutMetrics();
     const range = computeVirtualRange({
       scrollTop: listEl.scrollTop,
       viewportHeight: listEl.clientHeight || 500,
       totalItems: currentFilteredList.length,
-      columns,
       rowHeight,
       gap,
       overscanPx: OVERSCAN_PX,
@@ -282,7 +271,7 @@ export function renderList(
   };
 
   const setBulkInputsDisabled = (disabled: boolean) => {
-    for (const el of [selectAllCheck, searchInput, ...filterInputs, layoutBtn, importBtn, exportBtn]) {
+    for (const el of [selectAllCheck, searchInput, ...filterInputs, importBtn, exportBtn]) {
       el.disabled = disabled;
     }
     const langSelect = document.getElementById('iu-lang-select') as HTMLSelectElement | null;
@@ -668,15 +657,6 @@ export function renderList(
     showDialog(bodyEl, { title, message });
   });
 
-  layoutBtn.addEventListener('click', () => {
-    isGridView = !isGridView;
-    layoutBtn.textContent = isGridView ? t('list.listView') : t('list.gridView');
-    listEl.classList.toggle('grid-view', isGridView);
-    measuredRowHeight = 0;
-    listEl.scrollTop = 0;
-    renderVirtualWindow(true);
-  });
-
   // Debounced so typing doesn't re-render the list on every keystroke
   let searchTimer: ReturnType<typeof setTimeout> | undefined;
   searchInput.addEventListener('input', () => {
@@ -710,7 +690,6 @@ export function renderList(
     getState: () => ({
       filterState: { ...filterState },
       sortBy: currentSortBy,
-      isGridView,
       search: searchInput.value,
       selectedUserIds: new Set(selectedUserIds),
     }),

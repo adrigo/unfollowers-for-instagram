@@ -379,7 +379,7 @@
     box-sizing: border-box;
   }
 
-  .iu-list-container:not(.grid-view) .iu-user-card {
+  .iu-list-container .iu-user-card {
     padding: 0.45rem 0.55rem;
     width: 100%;
     max-width: 100%;
@@ -389,7 +389,7 @@
     align-items: center;
   }
 
-  .iu-list-container:not(.grid-view) .iu-user-info {
+  .iu-list-container .iu-user-info {
     display: flex;
     align-items: center;
     gap: 0.5rem;
@@ -398,7 +398,7 @@
     overflow: hidden;
   }
 
-  .iu-list-container:not(.grid-view) .iu-names {
+  .iu-list-container .iu-names {
     display: flex;
     flex-direction: column;
     gap: 0.1rem;
@@ -408,7 +408,7 @@
     width: 100%;
   }
 
-  .iu-list-container:not(.grid-view) .iu-username-wrapper {
+  .iu-list-container .iu-username-wrapper {
     display: flex;
     flex-direction: row;
     align-items: center;
@@ -418,7 +418,7 @@
     overflow: hidden;
   }
 
-  .iu-list-container:not(.grid-view) .iu-card-badges {
+  .iu-list-container .iu-card-badges {
     display: inline-flex;
     flex-direction: row;
     align-items: center;
@@ -429,7 +429,7 @@
     margin-right: 0.3rem;
   }
 
-  .iu-list-container:not(.grid-view) .iu-username {
+  .iu-list-container .iu-username {
     display: inline-block;
     flex: 0 1 auto;
     min-width: 0;
@@ -440,7 +440,7 @@
     font-size: 0.88rem !important;
   }
 
-  .iu-list-container:not(.grid-view) .iu-fullname {
+  .iu-list-container .iu-fullname {
     display: block;
     width: 100%;
     max-width: 100%;
@@ -450,12 +450,12 @@
     font-size: 0.75rem;
   }
 
-  .iu-list-container:not(.grid-view) .iu-card-actions {
+  .iu-list-container .iu-card-actions {
     margin-left: 0.5rem;
   }
 
-  .iu-list-container:not(.grid-view) .iu-unfollow-btn,
-  .iu-list-container:not(.grid-view) .iu-protected-tag {
+  .iu-list-container .iu-unfollow-btn,
+  .iu-list-container .iu-protected-tag {
     width: 78px;
     min-width: 78px;
     padding: 0.45rem 0;
@@ -772,10 +772,6 @@
   pointer-events: none;
 }
 
-.iu-list-container.grid-view .iu-virtual-spacer {
-  grid-column: 1 / -1;
-}
-
 .iu-list-container::-webkit-scrollbar {
   width: 6px;
 }
@@ -920,58 +916,6 @@
 .iu-unfollow-btn[data-state="done"] {
   background: rgba(255, 255, 255, 0.05);
   color: #ada79d;
-}
-
-/* Grid Layout for Cards */
-.iu-list-container.grid-view {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
-  gap: 0.75rem;
-}
-
-.iu-list-container.grid-view .iu-user-card {
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-between;
-  text-align: center;
-  padding: 1rem 0.75rem 0.85rem;
-  gap: 0.75rem;
-  min-height: 190px;
-}
-
-.iu-list-container.grid-view .iu-user-checkbox {
-  position: absolute;
-  top: 0.75rem;
-  left: 0.75rem;
-}
-
-.iu-list-container.grid-view .iu-user-info {
-  flex-direction: column;
-  align-items: center;
-  gap: 0.75rem;
-}
-
-.iu-list-container.grid-view .iu-names {
-  align-items: center;
-}
-
-.iu-list-container.grid-view .iu-username-wrapper {
-  flex-direction: column;
-  align-items: center;
-  gap: 0.15rem;
-}
-
-.iu-list-container.grid-view .iu-card-badges {
-  justify-content: center;
-}
-
-.iu-list-container.grid-view .iu-avatar {
-  width: 48px;
-  height: 48px;
-}
-
-.iu-list-container.grid-view .iu-unfollow-btn {
-  width: 100%;
 }
 
 .iu-sidebar-actions {
@@ -1268,8 +1212,8 @@
   border-radius: 8px;
 }
 
-.iu-list-container:not(.grid-view) .iu-unfollow-btn,
-.iu-list-container:not(.grid-view) .iu-protected-tag {
+.iu-list-container .iu-unfollow-btn,
+.iu-list-container .iu-protected-tag {
   width: var(--iu-action-w);
   min-width: var(--iu-action-w);
   white-space: nowrap;
@@ -1318,22 +1262,6 @@
 .iu-whitelist-btn:disabled {
   opacity: 0.3;
   cursor: not-allowed;
-}
-
-.iu-list-container.grid-view .iu-checkbox-spacer {
-  display: none;
-}
-
-.iu-list-container.grid-view .iu-card-actions {
-  width: 100%;
-  justify-content: center;
-}
-
-.iu-list-container.grid-view .iu-card-actions .iu-unfollow-btn,
-.iu-list-container.grid-view .iu-card-actions .iu-protected-tag {
-  flex: 1;
-  min-width: 0;
-  text-align: center;
 }
 
 /* Hidden holder for the badge icon <symbol>s (not display:none, so gradients keep working) */

@@ -83,8 +83,6 @@ export const it: Dictionary = {
   'list.searchPlaceholder': 'Username o nome...',
   'list.unfollowCount': 'Smetti di seguire ({count})',
   'list.filtersAndOptions': 'Filtri e opzioni',
-  'list.gridView': 'Griglia',
-  'list.listView': 'Lista',
   'list.newScan': 'Scansiona',
   'list.import': 'Importa',
   'list.export': 'Esporta',

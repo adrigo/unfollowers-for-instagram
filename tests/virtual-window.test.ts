@@ -8,7 +8,6 @@ describe('computeVirtualRange', () => {
         scrollTop: 0,
         viewportHeight: 500,
         totalItems: 0,
-        columns: 1,
         rowHeight: 56,
         gap: 12,
         overscanPx: 250,
@@ -21,7 +20,6 @@ describe('computeVirtualRange', () => {
       scrollTop: 0,
       viewportHeight: 500,
       totalItems: 1000,
-      columns: 1,
       rowHeight: 56,
       gap: 12,
       overscanPx: 250,
@@ -43,7 +41,6 @@ describe('computeVirtualRange', () => {
       scrollTop: 20_000,
       viewportHeight: 500,
       totalItems,
-      columns: 1,
       rowHeight,
       gap,
       overscanPx: 250,
@@ -59,31 +56,11 @@ describe('computeVirtualRange', () => {
     expect(actualHeight).toBe(expectedTotalHeight);
   });
 
-  it('handles multi-column grid view correctly', () => {
-    const range = computeVirtualRange({
-      scrollTop: 1000,
-      viewportHeight: 500,
-      totalItems: 300,
-      columns: 3,
-      rowHeight: 150,
-      gap: 12,
-      overscanPx: 250,
-    });
-
-    // startRow = floor((1000 - 250) / 162) = 4 -> index 12
-    // endRow = ceil((1000 + 500 + 250) / 162) = 11 -> index 33
-    expect(range.startIndex).toBe(12);
-    expect(range.endIndex).toBe(33);
-    expect(range.topHeight).toBe(4 * 162 - 12);
-    expect(range.bottomHeight).toBe((100 - 11) * 162 - 12);
-  });
-
   it('clamps cleanly at the bottom of the list', () => {
     const range = computeVirtualRange({
       scrollTop: 99_999,
       viewportHeight: 500,
       totalItems: 100,
-      columns: 1,
       rowHeight: 56,
       gap: 12,
       overscanPx: 250,

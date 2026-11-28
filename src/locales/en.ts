@@ -88,8 +88,6 @@ export const en = {
   'list.searchPlaceholder': 'Username or name...',
   'list.unfollowCount': 'Unfollow ({count})',
   'list.filtersAndOptions': 'Filters & Options',
-  'list.gridView': 'Grid View',
-  'list.listView': 'List View',
   'list.newScan': 'New Scan',
   'list.import': 'Import',
   'list.export': 'Export',
