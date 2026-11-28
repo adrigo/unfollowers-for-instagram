@@ -1419,18 +1419,22 @@
   flex-shrink: 0;
 }
 
+.iu-lang-dropdown {
+  position: relative;
+}
+
 .iu-lang-select {
-  appearance: none;
-  -webkit-appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   background: rgba(255, 255, 255, 0.06);
   color: #f7f1e8;
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 8px;
-  padding: 0.3rem 0.6rem;
+  padding: 0.32rem 0.62rem;
+  font-family: inherit;
   font-size: 0.76rem;
   font-weight: 600;
-  text-align: center;
-  text-align-last: center;
   cursor: pointer;
   outline: none;
   transition:
@@ -1438,19 +1442,61 @@
     border-color 0.2s;
 }
 
-.iu-lang-select:hover:where(:not(:disabled)) {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(255, 255, 255, 0.22);
-}
-
 .iu-lang-select:disabled {
   opacity: 0.45;
   cursor: not-allowed;
 }
 
-.iu-lang-select option {
+.iu-lang-select:hover:where(:not(:disabled)),
+.iu-lang-dropdown.open .iu-lang-select {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+.iu-lang-menu {
+  display: none;
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 100%;
+  padding: 0.25rem;
   background: #161412;
-  color: #f7f1e8;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 10px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+  z-index: 60;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.iu-lang-dropdown.open .iu-lang-menu {
+  display: flex;
+}
+
+.iu-lang-option {
+  background: transparent;
+  border: none;
+  border-radius: 7px;
+  color: #ada79d;
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 0.38rem 0.7rem;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+
+.iu-lang-option:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+
+.iu-lang-option.active {
+  background: rgba(236, 72, 153, 0.16);
+  color: #f9a8d4;
 }
 
 /* Unfollow History Modal */

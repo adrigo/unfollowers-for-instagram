@@ -70,25 +70,76 @@
       gap: 0.4rem;
     }
 
+    .lang-dropdown {
+      position: relative;
+    }
+
     .lang-select {
-      appearance: none;
-      -webkit-appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       background: rgba(255, 255, 255, 0.06);
       color: #f7f1e8;
       border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: 5px;
-      padding: 0.22rem 0.45rem;
+      padding: 0.25rem 0.5rem;
+      font-family: inherit;
       font-size: 0.68rem;
       font-weight: 600;
-      text-align: center;
-      text-align-last: center;
+      line-height: 1;
       cursor: pointer;
       outline: none;
+      transition: background 0.15s, border-color 0.15s;
     }
 
-    .lang-select option {
+    .lang-select:hover,
+    .lang-dropdown.open .lang-select {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+
+    .lang-menu {
+      display: none;
+      position: absolute;
+      top: calc(100% + 5px);
+      right: 0;
+      min-width: 100%;
+      padding: 0.2rem;
       background: #161412;
-      color: #f7f1e8;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 8px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.6);
+      z-index: 60;
+      flex-direction: column;
+      gap: 0.12rem;
+    }
+
+    .lang-dropdown.open .lang-menu {
+      display: flex;
+    }
+
+    .lang-option {
+      background: transparent;
+      border: none;
+      border-radius: 5px;
+      color: #ada79d;
+      font-family: inherit;
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 0.3rem 0.6rem;
+      text-align: center;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .lang-option:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+    }
+
+    .lang-option.active {
+      background: rgba(236, 72, 153, 0.16);
+      color: #f9a8d4;
     }
 
     .status-card {
@@ -203,14 +254,17 @@
     <img src="icon48.png" width="20" height="20" alt="Unfollowers for Instagram" style="display: block;" />
     <span class="title">Unfollowers for Instagram</span>
     <div class="header-meta">
-      <select id="lang-select" class="lang-select" aria-label="Language">
-        <option value="en">EN</option>
-        <option value="es">ES</option>
-        <option value="pt">PT</option>
-        <option value="fr">FR</option>
-        <option value="de">DE</option>
-        <option value="it">IT</option>
-      </select>
+      <div class="lang-dropdown" id="lang-dropdown">
+        <button type="button" id="lang-select" class="lang-select" aria-haspopup="listbox" aria-expanded="false" aria-label="Language">EN</button>
+        <div class="lang-menu" role="listbox" aria-label="Language">
+          <button type="button" class="lang-option" role="option" data-lang="en">EN</button>
+          <button type="button" class="lang-option" role="option" data-lang="es">ES</button>
+          <button type="button" class="lang-option" role="option" data-lang="pt">PT</button>
+          <button type="button" class="lang-option" role="option" data-lang="fr">FR</button>
+          <button type="button" class="lang-option" role="option" data-lang="de">DE</button>
+          <button type="button" class="lang-option" role="option" data-lang="it">IT</button>
+        </div>
+      </div>
       <span id="header-version" class="version-badge"></span>
     </div>
   </div>

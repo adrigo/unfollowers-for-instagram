@@ -144,6 +144,11 @@ const mountOverlay = () => {
         historyClose.click();
         return;
       }
+      if (overlayEl.querySelector('#iu-lang-dropdown.open')) {
+        e.stopPropagation();
+        overlayEl.querySelector<HTMLElement>('#iu-lang-select')?.click();
+        return;
+      }
       if (overlayEl.querySelector('#iu-sort-options.show')) {
         e.stopPropagation();
         overlayEl.querySelector<HTMLElement>('#iu-sort-trigger')?.click();

@@ -44,7 +44,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   const statusCard = document.getElementById('status-card');
   const launchBtn = document.getElementById('launch-btn');
   const headerVersion = document.getElementById('header-version');
+  const langDropdown = document.getElementById('lang-dropdown');
   const langSelect = document.getElementById('lang-select');
+  const langOptions = document.querySelectorAll('.lang-option');
   const accessText = document.getElementById('access-text');
   const grantAccessBtn = document.getElementById('grant-access-btn');
   const footerPrivacy = document.getElementById('footer-privacy');
@@ -67,9 +69,8 @@ document.addEventListener('DOMContentLoaded', async () => {
             // ignore
           }
           const sel = document.getElementById('iu-lang-select');
-          if (sel instanceof HTMLSelectElement && sel.value !== value) {
-            sel.value = value;
-            sel.dispatchEvent(new Event('change'));
+          if (sel) {
+            sel.dispatchEvent(new CustomEvent('iu-lang-sync', { detail: value }));
           }
         },
       });
@@ -78,10 +79,21 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   }
 
+  const setLangMenuOpen = (open) => {
+    if (!langDropdown || !langSelect) return;
+    langDropdown.classList.toggle('open', open);
+    langSelect.setAttribute('aria-expanded', String(open));
+  };
+
   const applyStaticTranslations = () => {
     const strings = tr();
     document.documentElement.lang = currentLang;
-    if (langSelect) langSelect.value = currentLang;
+    if (langSelect) langSelect.textContent = currentLang.toUpperCase();
+    langOptions.forEach((opt) => {
+      const active = opt.dataset.lang === currentLang;
+      opt.classList.toggle('active', active);
+      opt.setAttribute('aria-selected', String(active));
+    });
     if (accessText) accessText.textContent = strings.accessText;
     if (grantAccessBtn) grantAccessBtn.textContent = strings.accessBtn;
     if (launchBtn) launchBtn.textContent = strings.launchBtn;
@@ -91,21 +103,41 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   applyStaticTranslations();
 
-  if (langSelect) {
-    langSelect.addEventListener('change', async () => {
-      if (!Object.hasOwn(POPUP_I18N, langSelect.value)) return;
-      currentLang = langSelect.value;
-      userPickedInPopup = true;
-      try {
-        localStorage.setItem(LANG_STORAGE_KEY, currentLang);
-      } catch {
-        // ignore
+  if (langSelect && langDropdown) {
+    langSelect.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setLangMenuOpen(!langDropdown.classList.contains('open'));
+    });
+
+    langOptions.forEach((opt) => {
+      opt.addEventListener('click', async () => {
+        const next = opt.dataset.lang;
+        if (!next || !Object.hasOwn(POPUP_I18N, next)) return;
+        currentLang = next;
+        userPickedInPopup = true;
+        try {
+          localStorage.setItem(LANG_STORAGE_KEY, currentLang);
+        } catch {
+          // ignore
+        }
+        setLangMenuOpen(false);
+        applyStaticTranslations();
+        if (activeTab?.id && isInstagramUrl(activeTab.url)) {
+          await syncLangToInstagramTab(activeTab.id, currentLang);
+        }
+        checkTabStatus();
+      });
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!langDropdown.contains(e.target)) setLangMenuOpen(false);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && langDropdown.classList.contains('open')) {
+        setLangMenuOpen(false);
+        langSelect.focus();
       }
-      applyStaticTranslations();
-      if (activeTab?.id && isInstagramUrl(activeTab.url)) {
-        await syncLangToInstagramTab(activeTab.id, currentLang);
-      }
-      checkTabStatus();
     });
   }
 

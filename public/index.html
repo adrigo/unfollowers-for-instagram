@@ -138,31 +138,75 @@
       gap: 0.6rem;
     }
 
+    .nav-lang-dropdown {
+      position: relative;
+    }
+
     .nav-lang {
-      appearance: none;
-      -webkit-appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       background: rgba(255, 255, 255, 0.04);
       color: var(--text-main);
       border: 1px solid rgba(255, 255, 255, 0.1);
       border-radius: 9px;
       padding: 0.45rem 0.7rem;
+      font-family: inherit;
       font-size: 0.82rem;
       font-weight: 600;
-      text-align: center;
-      text-align-last: center;
       cursor: pointer;
       outline: none;
       transition: background 0.2s, border-color 0.2s;
     }
 
-    .nav-lang:hover {
+    .nav-lang:hover,
+    .nav-lang-dropdown.open .nav-lang {
       background: rgba(255, 255, 255, 0.08);
-      border-color: rgba(255, 255, 255, 0.2);
+      border-color: rgba(255, 255, 255, 0.22);
     }
 
-    .nav-lang option {
+    .nav-lang-menu {
+      display: none;
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      min-width: 100%;
+      padding: 0.25rem;
       background: #161412;
-      color: #f7f1e8;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      z-index: 60;
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+
+    .nav-lang-dropdown.open .nav-lang-menu {
+      display: flex;
+    }
+
+    .nav-lang-option {
+      background: transparent;
+      border: none;
+      border-radius: 7px;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.4rem 0.75rem;
+      text-align: center;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .nav-lang-option:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+    }
+
+    .nav-lang-option.active {
+      background: rgba(236, 72, 153, 0.16);
+      color: #f9a8d4;
     }
 
     .nav-github {
@@ -1388,14 +1432,19 @@
       </div>
 
       <div class="nav-actions">
-        <select id="lang-select" class="nav-lang" aria-label="Language">
-          <option value="en">EN</option>
-          <option value="es">ES</option>
-          <option value="pt">PT</option>
-          <option value="fr">FR</option>
-          <option value="de">DE</option>
-          <option value="it">IT</option>
-        </select>
+        <div class="nav-lang-dropdown" id="lang-dropdown">
+          <button type="button" id="lang-select" class="nav-lang" aria-haspopup="listbox" aria-expanded="false" aria-label="Language">
+            <span id="lang-select-label">EN</span>
+          </button>
+          <div class="nav-lang-menu" id="lang-menu" role="listbox" aria-label="Language">
+            <button type="button" class="nav-lang-option" role="option" data-lang="en">EN</button>
+            <button type="button" class="nav-lang-option" role="option" data-lang="es">ES</button>
+            <button type="button" class="nav-lang-option" role="option" data-lang="pt">PT</button>
+            <button type="button" class="nav-lang-option" role="option" data-lang="fr">FR</button>
+            <button type="button" class="nav-lang-option" role="option" data-lang="de">DE</button>
+            <button type="button" class="nav-lang-option" role="option" data-lang="it">IT</button>
+          </div>
+        </div>
 
         <a class="nav-github" href="https://github.com/adrigo/unfollowers-for-instagram" target="_blank"
           rel="noopener noreferrer">
@@ -2364,10 +2413,25 @@
       let currentLang = detectLang();
       const tr = (key) => (LANDING_I18N[currentLang] || LANDING_I18N.en)[key] || LANDING_I18N.en[key];
 
+      const langDropdown = document.getElementById('lang-dropdown');
       const langSelect = document.getElementById('lang-select');
+      const langSelectLabel = document.getElementById('lang-select-label');
+      const langOptions = document.querySelectorAll('.nav-lang-option');
+
+      const setLangMenuOpen = (open) => {
+        if (!langDropdown || !langSelect) return;
+        langDropdown.classList.toggle('open', open);
+        langSelect.setAttribute('aria-expanded', String(open));
+      };
+
       const applyTranslations = () => {
         document.documentElement.lang = currentLang;
-        if (langSelect) langSelect.value = currentLang;
+        if (langSelectLabel) langSelectLabel.textContent = currentLang.toUpperCase();
+        langOptions.forEach((opt) => {
+          const active = opt.dataset.lang === currentLang;
+          opt.classList.toggle('active', active);
+          opt.setAttribute('aria-selected', String(active));
+        });
         document.querySelectorAll('[data-i18n]').forEach((el) => {
           el.textContent = tr(el.dataset.i18n);
         });
@@ -2380,16 +2444,36 @@
         syncMockupState();
       };
 
-      if (langSelect) {
-        langSelect.addEventListener('change', () => {
-          if (!Object.prototype.hasOwnProperty.call(LANDING_I18N, langSelect.value)) return;
-          currentLang = langSelect.value;
-          try {
-            localStorage.setItem(LANG_KEY, currentLang);
-          } catch {
-            // ignore
+      if (langSelect && langDropdown) {
+        langSelect.addEventListener('click', (e) => {
+          e.stopPropagation();
+          setLangMenuOpen(!langDropdown.classList.contains('open'));
+        });
+
+        langOptions.forEach((opt) => {
+          opt.addEventListener('click', () => {
+            const next = opt.dataset.lang;
+            if (!next || !Object.prototype.hasOwnProperty.call(LANDING_I18N, next)) return;
+            currentLang = next;
+            try {
+              localStorage.setItem(LANG_KEY, currentLang);
+            } catch {
+              // ignore
+            }
+            setLangMenuOpen(false);
+            applyTranslations();
+          });
+        });
+
+        document.addEventListener('click', (e) => {
+          if (!langDropdown.contains(e.target)) setLangMenuOpen(false);
+        });
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && langDropdown.classList.contains('open')) {
+            setLangMenuOpen(false);
+            langSelect.focus();
           }
-          applyTranslations();
         });
       }
 

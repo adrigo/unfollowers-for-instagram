@@ -5,9 +5,23 @@ import { ICONS } from '../icons';
 const langSwitcherHtml = () => {
   const current = getLocale();
   return html`
-    <select id="iu-lang-select" class="iu-lang-select" aria-label="${t('app.language')}" title="${t('app.language')}">
-      ${LOCALES.map((code) => html`<option value="${code}" ${code === current && 'selected'}>${code.toUpperCase()}</option>`)}
-    </select>
+    <div class="iu-lang-dropdown" id="iu-lang-dropdown">
+      <button
+        type="button"
+        id="iu-lang-select"
+        class="iu-lang-select"
+        aria-haspopup="listbox"
+        aria-expanded="false"
+        aria-label="${t('app.language')}"
+        title="${t('app.language')}"
+      >${current.toUpperCase()}</button>
+      <div class="iu-lang-menu" role="listbox" aria-label="${t('app.language')}">
+        ${LOCALES.map(
+          (code) =>
+            html`<button type="button" class="iu-lang-option ${code === current && 'active'}" role="option" aria-selected="${String(code === current)}" data-lang="${code}">${code.toUpperCase()}</button>`
+        )}
+      </div>
+    </div>
   `;
 };
 
@@ -30,16 +44,59 @@ const cardHtml = (appVersion: string, content: SafeHtml, compact = false) => htm
 `;
 
 const bindLangSwitcher = (overlayEl: HTMLElement, onLocaleChange?: () => void) => {
-  const select = query<HTMLSelectElement>(overlayEl, '#iu-lang-select');
-  select.addEventListener('change', () => {
-    if (!isLocale(select.value)) return;
-    setLocale(select.value);
-    overlayEl.querySelector('.iu-card')?.setAttribute('data-lang', select.value);
+  const dropdown = query(overlayEl, '#iu-lang-dropdown');
+  const trigger = query<HTMLButtonElement>(overlayEl, '#iu-lang-select');
+  const options = dropdown.querySelectorAll<HTMLButtonElement>('.iu-lang-option');
+
+  const setOpen = (open: boolean) => {
+    dropdown.classList.toggle('open', open);
+    trigger.setAttribute('aria-expanded', String(open));
+  };
+
+  const applyLocale = (next: string) => {
+    if (!isLocale(next) || next === getLocale()) return;
+    setLocale(next);
+    trigger.textContent = next.toUpperCase();
+    options.forEach((opt) => {
+      const active = opt.dataset.lang === next;
+      opt.classList.toggle('active', active);
+      opt.setAttribute('aria-selected', String(active));
+    });
+    overlayEl.querySelector('.iu-card')?.setAttribute('data-lang', next);
     query(overlayEl, '#iu-close-btn').setAttribute('aria-label', t('app.close'));
-    select.setAttribute('aria-label', t('app.language'));
-    select.setAttribute('title', t('app.language'));
+    trigger.setAttribute('aria-label', t('app.language'));
+    trigger.setAttribute('title', t('app.language'));
     onLocaleChange?.();
+  };
+
+  trigger.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (trigger.disabled) return;
+    setOpen(!dropdown.classList.contains('open'));
   });
+
+  // Popup -> overlay live sync
+  trigger.addEventListener('iu-lang-sync', (e) => {
+    if (trigger.disabled) return;
+    setOpen(false);
+    applyLocale(String((e as CustomEvent).detail ?? ''));
+  });
+
+  options.forEach((opt) => {
+    opt.addEventListener('click', () => {
+      setOpen(false);
+      applyLocale(opt.dataset.lang ?? '');
+    });
+  });
+
+  const closeOnOutsideClick = (e: MouseEvent) => {
+    if (!dropdown.isConnected) {
+      document.removeEventListener('click', closeOnOutsideClick);
+      return;
+    }
+    if (!dropdown.contains(e.target as Node)) setOpen(false);
+  };
+  document.addEventListener('click', closeOnOutsideClick);
 };
 
 // Render the main card into the overlay and return its body, where views are rendered

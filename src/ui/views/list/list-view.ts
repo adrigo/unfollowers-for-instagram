@@ -214,8 +214,14 @@ export function renderList(
     for (const el of [selectAllCheck, searchInput, ...filterInputs, historyBtn, importBtn, exportBtn]) {
       el.disabled = disabled;
     }
-    const langSelect = document.getElementById('iu-lang-select') as HTMLSelectElement | null;
-    if (langSelect) langSelect.disabled = disabled;
+    const langSelect = document.getElementById('iu-lang-select') as HTMLButtonElement | null;
+    if (langSelect) {
+      langSelect.disabled = disabled;
+      if (disabled) {
+        document.getElementById('iu-lang-dropdown')?.classList.remove('open');
+        langSelect.setAttribute('aria-expanded', 'false');
+      }
+    }
     sortDropdown.setDisabled(disabled);
   };
 
