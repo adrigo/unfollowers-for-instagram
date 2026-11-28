@@ -1,3 +1,4 @@
+import { t } from './i18n';
 import { createScanPacer, randomBetween, SCAN_PHASE_PAUSE_MS } from './pacing';
 import type {
   RawV1FriendshipUser,
@@ -356,9 +357,9 @@ export const fetchFollowings = async (
   // A partial followers list would wrongly flag real followers as non-followers.
   let warning: string | undefined;
   if (followersTruncated) {
-    warning = `The followers list stopped early after ${rawFollowers.length} accounts. Some accounts marked as non-followers may actually follow you, so double-check before unfollowing.`;
+    warning = t('scan.followersTruncated', { count: rawFollowers.length });
   } else if (followingTruncated) {
-    warning = `The following list stopped early after ${rawFollowing.length} accounts. The list may be missing some accounts.`;
+    warning = t('scan.followingTruncated', { count: rawFollowing.length });
   }
 
   return { users: followedUsers, warning };

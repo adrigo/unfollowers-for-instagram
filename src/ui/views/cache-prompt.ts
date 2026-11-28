@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { formatCacheAge } from '../../storage';
 import type { CacheData } from '../../types';
 import { promptHtml } from '../components/prompt';
@@ -11,24 +12,27 @@ export function renderCachePrompt(
   onImportCache: () => void,
   onScanFresh: () => void
 ) {
+  const newScan = t('cache.newScan');
+  const useCache = t('cache.useCache');
+  const importLabel = t('cache.import');
   setElementHTML(
     bodyEl,
     promptHtml({
       icon: ICONS.cacheSync,
-      title: 'Found Cached Data',
+      title: t('cache.title'),
       text: html`
-        A cached list of <strong>${cachedData.users.length} users</strong> was found (loaded ${formatCacheAge(cachedData.timestamp)}).
+        ${t('cache.foundPrefix')} <strong>${t('cache.usersCount', { count: cachedData.users.length })}</strong> ${t('cache.foundSuffix', { age: formatCacheAge(cachedData.timestamp) })}
         <br>
-        Select <strong>New Scan</strong> to check for recent changes, <strong>Use Cache</strong> to view the saved list, or <strong>Import</strong> a JSON backup.
+        ${t('cache.instructions', { newScan, useCache, import: importLabel })}
       `,
       actions: html`
-        <button id="iu-use-cache-btn" class="iu-btn-export iu-btn-primary">Use Cache</button>
-        <button id="iu-import-cache-btn" class="iu-btn-export">Import</button>
-        <button id="iu-scan-fresh-btn" class="iu-btn-export">New Scan</button>
+        <button id="iu-use-cache-btn" class="iu-btn-export iu-btn-primary">${useCache}</button>
+        <button id="iu-import-cache-btn" class="iu-btn-export">${importLabel}</button>
+        <button id="iu-scan-fresh-btn" class="iu-btn-export">${newScan}</button>
       `,
       footer: html`
         <div class="iu-callout iu-callout-note">
-          <strong>Note:</strong> To detect new unfollowers, we will use the cache but we need to do a fresh scan.
+          <strong>${t('cache.noteLabel')}</strong> ${t('cache.noteText')}
         </div>
       `,
     })

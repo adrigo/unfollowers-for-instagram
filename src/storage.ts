@@ -1,3 +1,4 @@
+import { t } from './i18n';
 import type { CacheData, UserNode } from './types';
 
 // Get cached followings list from LocalStorage
@@ -165,7 +166,7 @@ export const formatCacheAge = (timestamp: number): string => {
   const totalSeconds = Math.floor(diffMs / 1000);
 
   if (totalSeconds < 1) {
-    return 'just now';
+    return t('time.justNow');
   }
 
   const days = Math.floor(totalSeconds / 86400);
@@ -176,30 +177,31 @@ export const formatCacheAge = (timestamp: number): string => {
   const parts: string[] = [];
 
   if (days > 0) {
-    parts.push(`${days} ${days === 1 ? 'day' : 'days'}`);
+    parts.push(`${days} ${t(days === 1 ? 'time.day' : 'time.days')}`);
   }
   if (hours > 0) {
-    parts.push(`${hours} ${hours === 1 ? 'hour' : 'hours'}`);
+    parts.push(`${hours} ${t(hours === 1 ? 'time.hour' : 'time.hours')}`);
   }
   if (mins > 0) {
-    parts.push(`${mins} ${mins === 1 ? 'min' : 'mins'}`);
+    parts.push(`${mins} ${t(mins === 1 ? 'time.min' : 'time.mins')}`);
   }
   if (seconds > 0) {
-    parts.push(`${seconds} ${seconds === 1 ? 'second' : 'seconds'}`);
+    parts.push(`${seconds} ${t(seconds === 1 ? 'time.second' : 'time.seconds')}`);
   }
 
   if (parts.length === 0) {
-    return 'just now';
+    return t('time.justNow');
   }
 
+  const andWord = t('time.and');
   const ageText =
     parts.length === 1
       ? parts[0]
       : parts.length === 2
-        ? `${parts[0]} and ${parts[1]}`
-        : `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`;
+        ? `${parts[0]} ${andWord} ${parts[1]}`
+        : `${parts.slice(0, -1).join(', ')} ${andWord} ${parts[parts.length - 1]}`;
 
-  return `${ageText} ago`;
+  return t('time.ago', { age: ageText });
 };
 
 // Frequent scans are what get web sessions flagged by Instagram, so New Scan asks for

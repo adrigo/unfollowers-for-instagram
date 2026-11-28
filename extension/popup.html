@@ -53,15 +53,42 @@
     }
 
     .version-badge {
-      margin-left: auto;
       font-size: 0.7rem;
       font-weight: 600;
-      padding: 0.25rem 0.6rem;
+      padding: 0.25rem 0.5rem;
       border-radius: 4px;
       background: rgba(255, 255, 255, 0.08);
       color: #ada79d;
       border: 1px solid rgba(255, 255, 255, 0.1);
       line-height: 1;
+    }
+
+    .header-meta {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .lang-select {
+      appearance: none;
+      -webkit-appearance: none;
+      background: rgba(255, 255, 255, 0.06);
+      color: #f7f1e8;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 5px;
+      padding: 0.22rem 0.45rem;
+      font-size: 0.68rem;
+      font-weight: 600;
+      text-align: center;
+      text-align-last: center;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .lang-select option {
+      background: #161412;
+      color: #f7f1e8;
     }
 
     .status-card {
@@ -175,7 +202,17 @@
   <div class="header">
     <img src="icon48.png" width="20" height="20" alt="Unfollowers for Instagram" style="display: block;" />
     <span class="title">Unfollowers for Instagram</span>
-    <span id="header-version" class="version-badge"></span>
+    <div class="header-meta">
+      <select id="lang-select" class="lang-select" aria-label="Language">
+        <option value="en">EN</option>
+        <option value="es">ES</option>
+        <option value="pt">PT</option>
+        <option value="fr">FR</option>
+        <option value="de">DE</option>
+        <option value="it">IT</option>
+      </select>
+      <span id="header-version" class="version-badge"></span>
+    </div>
   </div>
 
   <div id="status-card" class="status-card">
@@ -183,18 +220,18 @@
   </div>
 
   <div id="access-card" class="access-card" hidden>
-    Allow access to instagram.com so the toolbar icon can light up when you're on Instagram.
+    <span id="access-text">Allow access to instagram.com so the toolbar icon can light up when you're on Instagram.</span>
     <button id="grant-access-btn" class="btn-access">Allow access to instagram.com</button>
   </div>
 
   <button id="launch-btn" class="btn-launch" disabled>Launch Scanner</button>
 
   <div class="footer-note">
-    100% Client-Side &amp; Private • No Login Required
-    <span class="disclaimer-note">Unfollowers for Instagram is an independent tool and is not affiliated with or endorsed by Instagram™ or Meta Platforms, Inc. Instagram™ is a trademark of Meta Platforms, Inc.</span>
+    <span id="footer-privacy">100% Client-Side &amp; Private • No Login Required</span>
+    <span id="footer-disclaimer" class="disclaimer-note">Unfollowers for Instagram is an independent tool and is not affiliated with or endorsed by Instagram™ or Meta Platforms, Inc. Instagram™ is a trademark of Meta Platforms, Inc.</span>
   </div>
 
-  <script src="popup.js"></script>
+  <script type="module" src="popup.js"></script>
 </body>
 
 </html>

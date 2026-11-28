@@ -132,6 +132,39 @@
       color: #fff;
     }
 
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .nav-lang {
+      appearance: none;
+      -webkit-appearance: none;
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-main);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 9px;
+      padding: 0.45rem 0.7rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-align: center;
+      text-align-last: center;
+      cursor: pointer;
+      outline: none;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .nav-lang:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .nav-lang option {
+      background: #161412;
+      color: #f7f1e8;
+    }
+
     .nav-github {
       display: inline-flex;
       align-items: center;
@@ -211,8 +244,25 @@
 
     @media (min-width: 920px) {
       .hero-section {
-        grid-template-columns: 1.08fr 1fr;
-        gap: 3.25rem;
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+        gap: 3rem;
+        min-height: 460px;
+      }
+
+      .hero-text h1 {
+        min-height: 2.25em;
+      }
+
+      .hero-desc {
+        min-height: 4.95em;
+      }
+
+      .section-subtitle {
+        min-height: 3.2em;
+      }
+
+      .cta-box p {
+        min-height: 3.2em;
       }
     }
 
@@ -221,6 +271,7 @@
       flex-direction: column;
       align-items: flex-start;
       gap: 1.35rem;
+      min-width: 0;
     }
 
     .hero-pill {
@@ -333,6 +384,7 @@
     .ui-mockup-wrapper {
       position: relative;
       width: 100%;
+      min-width: 0;
     }
 
     .ui-mockup-glow {
@@ -391,6 +443,8 @@
       margin-top: 0.65rem;
       text-align: center;
       font-size: 0.76rem;
+      line-height: 1.4;
+      min-height: 1.4em;
       color: rgba(173, 167, 157, 0.75);
     }
 
@@ -539,11 +593,13 @@
 
     .mockup-content {
       flex: 1;
+      min-width: 0;
       padding: 0.85rem 0.95rem;
       display: flex;
       flex-direction: column;
       gap: 0.7rem;
       overflow-y: auto;
+      overflow-x: hidden;
     }
 
     .mockup-content-header {
@@ -556,6 +612,13 @@
       color: var(--text-muted);
       border-bottom: 1px solid rgba(255, 255, 255, 0.05);
       padding-bottom: 0.5rem;
+      min-width: 0;
+    }
+
+    .mockup-content-header > span:last-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
     }
 
     .mockup-select-all {
@@ -685,16 +748,41 @@
       white-space: nowrap;
     }
 
+    :root {
+      --mockup-action-w: 68px;
+    }
+
+    html[lang="de"] {
+      --mockup-action-w: 74px;
+    }
+
+    html[lang="it"] {
+      --mockup-action-w: 82px;
+    }
+
+    html[lang="fr"] {
+      --mockup-action-w: 94px;
+    }
+
+    html[lang="es"] {
+      --mockup-action-w: 98px;
+    }
+
+    html[lang="pt"] {
+      --mockup-action-w: 102px;
+    }
+
     .mockup-unfollow-btn {
       background: #ef4444;
       border: none;
       color: #fff;
-      font-size: 0.68rem;
+      font-size: 0.66rem;
       font-weight: 600;
-      padding: 0.3rem 0;
-      width: 66px;
+      padding: 0.3rem 0.4rem;
+      width: var(--mockup-action-w);
       text-align: center;
       border-radius: 5px;
+      white-space: nowrap;
       cursor: pointer;
       transition: background 0.15s;
     }
@@ -744,7 +832,7 @@
     }
 
     .mockup-protected-tag {
-      width: 66px;
+      width: var(--mockup-action-w);
       text-align: center;
       font-size: 0.64rem;
       font-weight: 600;
@@ -752,7 +840,7 @@
       background: rgba(251, 191, 36, 0.12);
       border: 1px solid rgba(251, 191, 36, 0.35);
       border-radius: 5px;
-      padding: 0.25rem 0;
+      padding: 0.25rem 0.4rem;
       white-space: nowrap;
     }
 
@@ -802,13 +890,17 @@
 
     @media (min-width: 640px) {
       .features-grid {
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .feature-card {
+        min-height: 196px;
       }
     }
 
     @media (min-width: 920px) {
       .features-grid {
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: repeat(3, minmax(0, 1fr));
       }
     }
 
@@ -933,7 +1025,11 @@
 
     @media (min-width: 768px) {
       .steps-grid {
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .step-card {
+        min-height: 158px;
       }
     }
 
@@ -1286,19 +1382,30 @@
       </a>
 
       <div class="nav-links">
-        <a href="#features">Features</a>
-        <a href="#how-it-works">How it works</a>
-        <a href="#faq">Safety &amp; FAQ</a>
+        <a href="#features" data-i18n="nav.features">Features</a>
+        <a href="#how-it-works" data-i18n="nav.howItWorks">How it works</a>
+        <a href="#faq" data-i18n="nav.faq">Safety &amp; FAQ</a>
       </div>
 
-      <a class="nav-github" href="https://github.com/adrigo/unfollowers-for-instagram" target="_blank"
-        rel="noopener noreferrer">
-        <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" aria-hidden="true">
-          <path fill="currentColor"
-            d="M12.026 2a9.975 9.975 0 0 0-3.153 19.439c.5.09.679-.217.679-.481c0-.237-.008-.865-.011-1.7c-2.775.6-3.361-1.338-3.361-1.338a2.635 2.635 0 0 0-1.107-1.459c-.9-.619.069-.605.069-.605c.64.088 1.205.467 1.527 1.028a2.124 2.124 0 0 0 2.9.829c.046-.506.272-.979.635-1.334c-2.214-.251-4.542-1.107-4.542-4.93a3.865 3.865 0 0 1 1.026-2.671a3.588 3.588 0 0 1 .1-2.64s.837-.269 2.742 1.021a9.439 9.439 0 0 1 4.992 0c1.906-1.291 2.742-1.021 2.742-1.021c.37.835.405 1.78.1 2.64a3.84 3.84 0 0 1 1.024 2.675c0 3.833-2.33 4.675-4.552 4.922c.48.49.725 1.162.675 1.846c0 1.334-.012 2.41-.012 2.737c0 .267.178.577.687.479A9.975 9.975 0 0 0 12.026 2Z" />
-        </svg>
-        <span>GitHub</span>
-      </a>
+      <div class="nav-actions">
+        <select id="lang-select" class="nav-lang" aria-label="Language">
+          <option value="en">EN</option>
+          <option value="es">ES</option>
+          <option value="pt">PT</option>
+          <option value="fr">FR</option>
+          <option value="de">DE</option>
+          <option value="it">IT</option>
+        </select>
+
+        <a class="nav-github" href="https://github.com/adrigo/unfollowers-for-instagram" target="_blank"
+          rel="noopener noreferrer">
+          <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="currentColor"
+              d="M12.026 2a9.975 9.975 0 0 0-3.153 19.439c.5.09.679-.217.679-.481c0-.237-.008-.865-.011-1.7c-2.775.6-3.361-1.338-3.361-1.338a2.635 2.635 0 0 0-1.107-1.459c-.9-.619.069-.605.069-.605c.64.088 1.205.467 1.527 1.028a2.124 2.124 0 0 0 2.9.829c.046-.506.272-.979.635-1.334c-2.214-.251-4.542-1.107-4.542-4.93a3.865 3.865 0 0 1 1.026-2.671a3.588 3.588 0 0 1 .1-2.64s.837-.269 2.742 1.021a9.439 9.439 0 0 1 4.992 0c1.906-1.291 2.742-1.021 2.742-1.021c.37.835.405 1.78.1 2.64a3.84 3.84 0 0 1 1.024 2.675c0 3.833-2.33 4.675-4.552 4.922c.48.49.725 1.162.675 1.846c0 1.334-.012 2.41-.012 2.737c0 .267.178.577.687.479A9.975 9.975 0 0 0 12.026 2Z" />
+          </svg>
+          <span>GitHub</span>
+        </a>
+      </div>
     </div>
   </nav>
 
@@ -1308,12 +1415,12 @@
       <div class="hero-text">
         <div class="hero-pill">
           <span class="hero-pill-dot" aria-hidden="true"></span>
-          <span>100% Free &amp; Open Source · Chrome &amp; Firefox</span>
+          <span data-i18n="hero.pill">100% Free &amp; Open Source · Chrome &amp; Firefox</span>
         </div>
 
-        <h1>Instantly See Who Doesn't Follow You Back</h1>
+        <h1 data-i18n="hero.title">See Who Doesn't Follow You Back</h1>
 
-        <p class="hero-desc">
+        <p class="hero-desc" data-i18n="hero.desc">
           A private browser overlay that analyzes your Instagram followers right inside your logged-in tab. No
           passwords, no sign-ups, and no third-party servers.
         </p>
@@ -1329,7 +1436,7 @@
                 <path stroke-linecap="round" d="m8.534 14l-4.5-8M11.5 21.5l4-7.5M12 8h9" />
               </g>
             </svg>
-            <span>Add to Chrome</span>
+            <span data-i18n="cta.chrome">Add to Chrome</span>
           </a>
 
           <a class="btn btn-secondary" data-store="firefox"
@@ -1339,7 +1446,7 @@
               <path fill="currentColor"
                 d="M14.906 1.149c-1.865 1.293-3.077 3.465-3.275 5.717a4.58 4.58 0 0 1 3.874 1.423c.298.313 1.763 1.68.58.969c-.428-.264-1.907-.462-1.77-.184c2.481 1.311 2.858 5.05.913 6.984c-1.923 1.97-5.52 1.676-7.169-.507c-.492-.694-1.104-1.641-.79-2.502c.704-1.28 2.272-1.545 3.596-1.609c.545-.3 1.78-1.285.512-1.499c-1.014-.45-1.933-1.078-2.684-1.896c-.954-.543-.194-2.49-.532-2.79c-.96.323-1.837 1.538-2.508 1.791c-.589-.66-.043-2.24-.471-2.495c-2.456 1.626-3.848 4.54-3.954 7.444c-.007-.42.237-1.711.044-.633c-.44 3.838 1.493 7.805 4.705 9.93c3.627 2.513 8.803 2.43 12.342-.21c3.097-2.193 4.885-6.117 4.389-9.897c-.249-2.101-1.036-4.364-2.88-5.576c.53 1.035.877 2.156 1.096 3.295c-.866-2.9-3.901-5.144-5.076-7.18c-.3-.434-.324-1.28-.942-.575m.356.068c.446 1.833 4.066 4.606 5.286 7.46c.53 1.302.188 2.67-.387 3.897c-.366.773-1.346 2.119-1.76 2.228c.528-1.837.006-4.063-1.39-5.243c-.365-1.087-1.606-1.816-2.258-2.932a5.02 5.02 0 0 1 .509-5.41" />
             </svg>
-            <span>Add to Firefox</span>
+            <span data-i18n="cta.firefox">Add to Firefox</span>
           </a>
         </div>
 
@@ -1349,21 +1456,21 @@
               <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4"
                 d="m5 12l5 5L20 7" />
             </svg>
-            No password required
+            <span data-i18n="trust.noPassword">No password required</span>
           </span>
           <span class="trust-item">
             <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
               <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4"
                 d="m5 12l5 5L20 7" />
             </svg>
-            Runs 100% locally
+            <span data-i18n="trust.local">Runs 100% locally</span>
           </span>
           <span class="trust-item">
             <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
               <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4"
                 d="m5 12l5 5L20 7" />
             </svg>
-            Safe anti-block pacing
+            <span data-i18n="trust.pacing">Safe anti-block pacing</span>
           </span>
         </div>
       </div>
@@ -1398,29 +1505,29 @@
           <div class="mockup-body">
             <div class="mockup-sidebar">
               <div class="mockup-sb-section">
-                <span class="mockup-label">Search</span>
-                <div class="mockup-search-input">Username...</div>
+                <span class="mockup-label" data-i18n="mockup.search">Search</span>
+                <div class="mockup-search-input" data-i18n="mockup.searchPlaceholder">Username...</div>
               </div>
               <div class="mockup-sb-section">
                 <button type="button" class="mockup-action-btn unfollow" id="demo-bulk-btn">Unfollow (0)</button>
               </div>
               <button type="button" class="mockup-drawer-toggle" id="demo-drawer-toggle" aria-expanded="false">
-                <span>Filters &amp; Options</span>
+                <span data-i18n="mockup.filtersAndOptions">Filters &amp; Options</span>
                 <span style="font-size: 0.55rem; opacity: 0.7;">▼</span>
               </button>
               <div class="mockup-drawer-container" id="demo-drawer">
                 <div class="mockup-sb-section">
                   <div style="display: flex; gap: 0.25rem;">
-                    <div class="mockup-action-btn" style="flex: 1; padding: 0.3rem 0.1rem;">Grid View</div>
-                    <div class="mockup-action-btn" style="flex: 1; padding: 0.3rem 0.1rem;">New Scan</div>
+                    <div class="mockup-action-btn" style="flex: 1; padding: 0.3rem 0.1rem;" data-i18n="mockup.gridView">Grid View</div>
+                    <div class="mockup-action-btn" style="flex: 1; padding: 0.3rem 0.1rem;" data-i18n="mockup.newScan">New Scan</div>
                   </div>
                   <div style="display: flex; gap: 0.25rem; margin-top: 0.2rem;">
-                    <div class="mockup-action-btn" style="flex: 1; padding: 0.3rem 0.1rem;">Import</div>
-                    <div class="mockup-action-btn" style="flex: 1; padding: 0.3rem 0.1rem;">Export</div>
+                    <div class="mockup-action-btn" style="flex: 1; padding: 0.3rem 0.1rem;" data-i18n="mockup.import">Import</div>
+                    <div class="mockup-action-btn" style="flex: 1; padding: 0.3rem 0.1rem;" data-i18n="mockup.export">Export</div>
                   </div>
                 </div>
                 <div class="mockup-sb-section">
-                  <span class="mockup-label">Sort By</span>
+                  <span class="mockup-label" data-i18n="mockup.sortBy">Sort By</span>
                   <div class="mockup-action-btn"
                     style="display: flex; align-items: center; justify-content: space-between; padding: 0.25rem 0.3rem; text-align: left; font-size: 0.54rem; background: rgba(0,0,0,0.25);">
                     <span style="display: flex; align-items: center; gap: 0.2rem; overflow: hidden; text-overflow: ellipsis;">
@@ -1429,13 +1536,13 @@
                         <path fill="currentColor"
                           d="M11 2a5 5 0 1 0 0 10a5 5 0 0 0 0-10M8 7a3 3 0 1 1 6 0a3 3 0 0 1-6 0M4 18.5c0-.18.09-.489.413-.899c.316-.4.804-.828 1.451-1.222C7.157 15.589 8.977 15 11 15q.563 0 1.105.059a1 1 0 1 0 .211-1.99A13 13 0 0 0 11 13c-2.395 0-4.575.694-6.178 1.672c-.8.488-1.484 1.064-1.978 1.69C2.358 16.976 2 17.713 2 18.5c0 .845.411 1.511 1.003 1.986c.56.45 1.299.748 2.084.956C6.665 21.859 8.771 22 11 22l.685-.005a1 1 0 1 0-.027-2L11 20c-2.19 0-4.083-.143-5.4-.492c-.663-.175-1.096-.382-1.345-.582C4.037 18.751 4 18.622 4 18.5M18 14a1 1 0 0 1 1 1v3a1 1 0 1 1-2 0v-3a1 1 0 0 1 1-1m0 6a1 1 0 0 0-.117 1.993l.119.007a1 1 0 0 0 .117-1.993z" />
                       </svg>
-                      Recently Unfollowed
+                      <span data-i18n="mockup.sortRecent">Recently Unfollowed</span>
                     </span>
                     <span style="font-size: 0.5rem; opacity: 0.7; margin-left: 0.15rem;">▼</span>
                   </div>
                 </div>
                 <div class="mockup-sb-section">
-                  <span class="mockup-label">Filters</span>
+                  <span class="mockup-label" data-i18n="mockup.filters">Filters</span>
                   <div style="display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.54rem; color: var(--text-muted);">
                     <div style="display: flex; align-items: center; gap: 0.2rem; white-space: nowrap;"><input
                         type="checkbox" disabled style="transform: scale(0.85);" /> <svg
@@ -1443,21 +1550,21 @@
                         style="color: #f472b6; flex-shrink: 0;">
                         <path fill="currentColor"
                           d="M11 2a5 5 0 1 0 0 10a5 5 0 0 0 0-10M8 7a3 3 0 1 1 6 0a3 3 0 0 1-6 0M4 18.5c0-.18.09-.489.413-.899c.316-.4.804-.828 1.451-1.222C7.157 15.589 8.977 15 11 15q.563 0 1.105.059a1 1 0 1 0 .211-1.99A13 13 0 0 0 11 13c-2.395 0-4.575.694-6.178 1.672c-.8.488-1.484 1.064-1.978 1.69C2.358 16.976 2 17.713 2 18.5c0 .845.411 1.511 1.003 1.986c.56.45 1.299.748 2.084.956C6.665 21.859 8.771 22 11 22l.685-.005a1 1 0 1 0-.027-2L11 20c-2.19 0-4.083-.143-5.4-.492c-.663-.175-1.096-.382-1.345-.582C4.037 18.751 4 18.622 4 18.5M18 14a1 1 0 0 1 1 1v3a1 1 0 1 1-2 0v-3a1 1 0 0 1 1-1m0 6a1 1 0 0 0-.117 1.993l.119.007a1 1 0 0 0 .117-1.993z" />
-                      </svg> New Unfollowers Only</div>
+                      </svg> <span data-i18n="mockup.fNewUnf">New Unfollowers Only</span></div>
                     <div style="display: flex; align-items: center; gap: 0.2rem; white-space: nowrap;"><input
                         type="checkbox" checked disabled style="transform: scale(0.85);" /> <svg
                         xmlns="http://www.w3.org/2000/svg" width="9" height="9" viewBox="0 0 24 24"
                         style="color: #ef4444; flex-shrink: 0;">
                         <path fill="currentColor"
                           d="M11 4a3 3 0 1 0 0 6a3 3 0 0 0 0-6M6 7a5 5 0 1 1 10 0 A5 5 0 0 1 6 7M4.413 17.601c-.323.41-.413.72-.413.899c0 .122.037.251.255.426c.249.2.682.407 1.344.582C6.917 19.858 8.811 20 11 20q.333 0 .658-.005a1 1 0 0 1 .027 2Q11.345 22 11 22c-2.229 0-4.335-.14-5.913-.558c-.785-.208-1.524-.506-2.084-.956C2.41 20.01 2 19.345 2 18.5c0-.787.358-1.523.844-2.139c.494-.625 1.177-1.2 1.978-1.69C6.425 13.695 8.605 13 11 13q.671 0 1.316.07a1 1 0 0 1-.211 1.989Q11.564 15 11 15c-2.023 0-3.843.59-5.136 1.379c-.647.394-1.135.822-1.45 1.222Zm12.173-2.43a1 1 0 0 0-1.414 1.415L16.586 18l-1.414 1.414a1 1 0 1 0 1.414 1.414L18 19.414l1.414 1.414a1 1 0 1 0 1.414-1.414L19.414 18l1.414-1.414a1 1 0 0 0-1.414-1.414L18 16.586z" />
-                      </svg> Non-followers</div>
+                      </svg> <span data-i18n="mockup.fNonFollowers">Non-followers</span></div>
                     <div style="display: flex; align-items: center; gap: 0.2rem; white-space: nowrap;"><input
                         type="checkbox" checked disabled style="transform: scale(0.85);" /> <svg
                         xmlns="http://www.w3.org/2000/svg" width="9" height="9" viewBox="0 0 24 24"
                         style="color: #34d399; flex-shrink: 0;">
                         <path fill="currentColor"
                           d="M11 2a5 5 0 1 0 0 10a5 5 0 0 0 0-10M8 7a3 3 0 1 1 6 0a3 3 0 0 1-6 0M4 18.5c0-.18.09-.489.413-.899c.316-.4.804-.828 1.451-1.222C7.157 15.589 8.977 15 11 15q.563 0 1.105.059a1 1 0 1 0 .211-1.99A13 13 0 0 0 11 13c-2.395 0-4.575.694-6.178 1.672c-.8.488-1.484 1.064-1.978 1.69C2.358 16.976 2 17.713 2 18.5c0 .845.411 1.511 1.003 1.986c.56.45 1.299.748 2.084.956C6.665 21.859 8.771 22 11 22l.685-.005a1 1 0 1 0-.027-2L11 20c-2.19 0-4.083-.143-5.4-.492c-.663-.175-1.096-.382-1.345-.582C4.037 18.751 4 18.622 4 18.5M18 14a1 1 0 0 1 1 1v2h2a1 1 0 1 1 0 2h-2v2a1 1 0 1 1-2 0v-2h-2a1 1 0 1 1 0-2h2v-2a1 1 0 0 1 1-1" />
-                      </svg> Followers</div>
+                      </svg> <span data-i18n="mockup.fFollowers">Followers</span></div>
                     <div style="display: flex; align-items: center; gap: 0.2rem; white-space: nowrap;"><input
                         type="checkbox" disabled style="transform: scale(0.85);" /> <svg
                         xmlns="http://www.w3.org/2000/svg" width="9" height="9" viewBox="0 0 24 24"
@@ -1468,7 +1575,7 @@
                             d="M22 17.28a2.28 2.28 0 0 1-.662 1.606c-.976.984-1.923 2.01-2.936 2.958a.597.597 0 0 1-.823-.017l-2.918-2.94a2.28 2.28 0 0 1 0-3.214a2.277 2.277 0 0 1 3.233 0l.106.107l.106-.107A2.277 2.277 0 0 1 22 17.28Z" />
                           <path stroke-linecap="round" d="M5 20v-1a7 7 0 0 1 10-6.326" />
                         </g>
-                      </svg> Fans</div>
+                      </svg> <span data-i18n="mockup.fFans">Fans</span></div>
                     <div style="display: flex; align-items: center; gap: 0.2rem; white-space: nowrap;"><input
                         type="checkbox" checked disabled style="transform: scale(0.85);" /> <svg
                         xmlns="http://www.w3.org/2000/svg" width="9" height="9" viewBox="0 0 24 24"
@@ -1476,7 +1583,7 @@
                         <path fill="none" stroke="#fbbf24" stroke-linecap="round" stroke-linejoin="round"
                           stroke-width="2"
                           d="M12 3l2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 16.9 6.6 19.8l1-6.1-4.4-4.3 6.1-.9z" />
-                      </svg> Whitelisted</div>
+                      </svg> <span data-i18n="mockup.fWhitelisted">Whitelisted</span></div>
                     <div style="display: flex; align-items: center; gap: 0.2rem; white-space: nowrap;"><input
                         type="checkbox" checked disabled style="transform: scale(0.85);" /> <svg
                         xmlns="http://www.w3.org/2000/svg" height="9" viewBox="0 0 24 24" width="9"
@@ -1486,7 +1593,7 @@
                             d="M11.528 1.6a.6.6 0 0 1 .944 0l1.809 2.3a.6.6 0 0 0 .635.207l2.815-.798a.6.6 0 0 1 .764.554l.11 2.925a.6.6 0 0 0 .393.54l2.747 1.01a.6.6 0 0 1 .292.897l-1.63 2.431a.6.6 0 0 0 0 .668l1.63 2.431a.6.6 0 0 1-.292.897l-2.747 1.01a.6.6 0 0 0-.392.54l-.111 2.925a.6.6 0 0 1-.764.554l-2.815-.798a.6.6 0 0 0-.636.206L12.473 22.4a.6.6 0 0 1-.944 0L9.72 20.1a.6.6 0 0 0-.635-.207l-2.815.798a.6.6 0 0 1-.764-.554l-.11-2.925a.6.6 0 0 0-.393-.54l-2.747-1.01a.6.6 0 0 1-.292-.897l1.63-2.431a.6.6 0 0 0 0-.668l-1.63-2.431a.6.6 0 0 1 .292-.897l2.747-1.01a.6.6 0 0 0 .392-.54l.111-2.925a.6.6 0 0 1 .764-.554l2.815.798A.6.6 0 0 0 9.72 3.9l1.81-2.3Z" />
                           <path stroke-linecap="round" stroke-linejoin="round" d="m9 12l2 2l4-4" />
                         </g>
-                      </svg> Show Verified</div>
+                      </svg> <span data-i18n="mockup.fShowVerified">Show Verified</span></div>
                     <div style="display: flex; align-items: center; gap: 0.2rem; white-space: nowrap;"><input
                         type="checkbox" checked disabled style="transform: scale(0.85);" /> <svg
                         xmlns="http://www.w3.org/2000/svg" height="9" viewBox="0 0 1024 1024" width="9"
@@ -1495,32 +1602,32 @@
                           d="M224 448a32 32 0 0 0-32 32v384a32 32 0 0 0 32 32h576a32 32 0 0 0 32-32V480a32 32 0 0 0-32-32zm0-64h576a96 96 0 0 1 96 96v384a96 96 0 0 1-96 96H224a96 96 0 0 1-96-96V480a96 96 0 0 1 96-96" />
                         <path fill="currentColor"
                           d="M512 544a32 32 0 0 1 32 32v192a32 32 0 1 1-64 0V576a32 32 0 0 1 32-32m192-160v-64a192 192 0 1 0-384 0v64zM512 64a256 256 0 0 1 256 256v128H256V320A256 256 0 0 1 512 64" />
-                      </svg> Show Private</div>
+                      </svg> <span data-i18n="mockup.fShowPrivate">Show Private</span></div>
                   </div>
                 </div>
                 <div class="mockup-sb-section">
-                  <span class="mockup-label">Statistics</span>
+                  <span class="mockup-label" data-i18n="mockup.stats">Statistics</span>
                   <div style="display: flex; flex-direction: column; gap: 0.35rem; margin-top: 0.15rem;">
                     <div class="mockup-stat-row" style="color: #f472b6; font-size: 0.54rem;">
-                      <span>New Unfollowers</span><span style="font-weight: 700;">2</span>
+                      <span data-i18n="mockup.sNewUnf">New Unfollowers</span><span style="font-weight: 700;">2</span>
                     </div>
                     <div class="mockup-stat-row" style="color: #ef4444; font-size: 0.54rem;">
-                      <span>Non-followers</span><span style="font-weight: 700;">5</span>
+                      <span data-i18n="mockup.fNonFollowers">Non-followers</span><span style="font-weight: 700;">5</span>
                     </div>
                     <div class="mockup-stat-row" style="color: #34d399; font-size: 0.54rem;">
-                      <span>Followers</span><span style="font-weight: 700;">2</span>
+                      <span data-i18n="mockup.fFollowers">Followers</span><span style="font-weight: 700;">2</span>
                     </div>
                     <div class="mockup-stat-row" style="color: #f97316; font-size: 0.54rem;">
-                      <span>Fans</span><span style="font-weight: 700;">3</span>
+                      <span data-i18n="mockup.fFans">Fans</span><span style="font-weight: 700;">3</span>
                     </div>
                     <div class="mockup-stat-row" style="color: #fbbf24; font-size: 0.54rem;">
-                      <span>Whitelisted</span><span style="font-weight: 700;" id="demo-wl-count">1</span>
+                      <span data-i18n="mockup.fWhitelisted">Whitelisted</span><span style="font-weight: 700;" id="demo-wl-count">1</span>
                     </div>
                     <div class="mockup-stat-row" style="color: #0095f6; font-size: 0.54rem;">
-                      <span>Verified</span><span style="font-weight: 700;">2</span>
+                      <span data-i18n="mockup.sVerified">Verified</span><span style="font-weight: 700;">2</span>
                     </div>
                     <div class="mockup-stat-row" style="color: #ffd082; font-size: 0.54rem;">
-                      <span>Private</span><span style="font-weight: 700;">3</span>
+                      <span data-i18n="mockup.sPrivate">Private</span><span style="font-weight: 700;">3</span>
                     </div>
                   </div>
                 </div>
@@ -1532,9 +1639,9 @@
                 <span class="mockup-select-all" id="demo-select-all">
                   <button type="button" class="mockup-checkbox" id="demo-select-all-box"
                     aria-label="Select all visible"></button>
-                  Select All Visible
+                  <span data-i18n="mockup.selectAll">Select All Visible</span>
                 </span>
-                <span>Showing 7 of 10 (7 following + 3 fans)</span>
+                <span data-i18n="mockup.showing">Showing 7 of 10 (7 following + 3 fans)</span>
               </div>
 
               <div class="mockup-list">
@@ -1849,16 +1956,16 @@
 
           <div class="mockup-toast" id="demo-toast" role="status" aria-live="polite"></div>
         </div>
-        <p class="mockup-caption">Interactive preview — try selecting accounts or starring one to protect it.</p>
+        <p class="mockup-caption" data-i18n="mockup.caption">Interactive preview — select accounts or star one to protect.</p>
       </div>
     </section>
 
     <!-- Features Section (6 balanced cards) -->
     <section class="section" id="features">
       <div class="section-header centered">
-        <span class="eyebrow">Features</span>
-        <h2 class="section-title">Everything you need, nothing shady</h2>
-        <p class="section-subtitle">
+        <span class="eyebrow" data-i18n="features.eyebrow">Features</span>
+        <h2 class="section-title" data-i18n="features.title">Everything you need, nothing shady</h2>
+        <p class="section-subtitle" data-i18n="features.subtitle">
           Built to audit and clean up your Instagram following list safely—without ever handing over your password.
         </p>
       </div>
@@ -1874,9 +1981,9 @@
                   d="M512 544a32 32 0 0 1 32 32v192a32 32 0 1 1-64 0V576a32 32 0 0 1 32-32m192-160v-64a192 192 0 1 0-384 0v64zM512 64a256 256 0 0 1 256 256v128H256V320A256 256 0 0 1 512 64" />
               </svg>
             </div>
-            <h3 class="feature-title">100% Private &amp; Local</h3>
+            <h3 class="feature-title" data-i18n="feat.1.title">100% Private &amp; Local</h3>
           </div>
-          <p class="feature-desc">
+          <p class="feature-desc" data-i18n="feat.1.desc">
             Runs directly inside your logged-in Instagram tab. No sign-ups, no passwords, and zero data ever sent to
             external servers.
           </p>
@@ -1890,9 +1997,9 @@
                   d="M14 14.252v2.09A6 6 0 0 0 6 22H4a8 8 0 0 1 10-7.749M12 13c-3.315 0-6-2.685-6-6s2.685-6 6-6s6 2.685 6 6s-2.685 6-6 6m0-2c2.21 0 4-1.79 4-4s-1.79-4-4-4s-4 1.79-4 4s1.79 4 4 4m7 6.586l2.121-2.121l1.415 1.414L20.414 19l2.121 2.121l-1.414 1.415L19 20.414l-2.121 2.121l-1.415-1.414L17.587 19l-2.121-2.121l1.414-1.415z" />
               </svg>
             </div>
-            <h3 class="feature-title">Safe Bulk Unfollow</h3>
+            <h3 class="feature-title" data-i18n="feat.2.title">Safe Bulk Unfollow</h3>
           </div>
-          <p class="feature-desc">
+          <p class="feature-desc" data-i18n="feat.2.desc">
             Unfollows accounts one by one with randomized 4–7s delays, 3–5 minute breaks every 10, daily unfollow
             warnings, post-block cooldowns, and pause/cancel controls.
           </p>
@@ -1906,9 +2013,9 @@
                   d="M11 2a5 5 0 1 0 0 10a5 5 0 0 0 0-10M8 7a3 3 0 1 1 6 0a3 3 0 0 1-6 0M4 18.5c0-.18.09-.489.413-.899c.316-.4.804-.828 1.451-1.222C7.157 15.589 8.977 15 11 15q.563 0 1.105.059a1 1 0 1 0 .211-1.99A13 13 0 0 0 11 13c-2.395 0-4.575.694-6.178 1.672c-.8.488-1.484 1.064-1.978 1.69C2.358 16.976 2 17.713 2 18.5c0 .845.411 1.511 1.003 1.986c.56.45 1.299.748 2.084.956C6.665 21.859 8.771 22 11 22l.685-.005a1 1 0 1 0-.027-2L11 20c-2.19 0-4.083-.143-5.4-.492c-.663-.175-1.096-.382-1.345-.582C4.037 18.751 4 18.622 4 18.5M18 14a1 1 0 0 1 1 1v3a1 1 0 1 1-2 0v-3a1 1 0 0 1 1-1m0 6a1 1 0 0 0-.117 1.993l.119.007a1 1 0 0 0 .117-1.993z" />
               </svg>
             </div>
-            <h3 class="feature-title">New Unfollower Alerts</h3>
+            <h3 class="feature-title" data-i18n="feat.3.title">New Unfollower Alerts</h3>
           </div>
-          <p class="feature-desc">
+          <p class="feature-desc" data-i18n="feat.3.desc">
             Automatically compares each scan against your saved baseline to highlight everyone who unfollowed you since
             your last check—with incomplete-scan safeguards.
           </p>
@@ -1922,9 +2029,9 @@
                   d="M12 3l2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 16.9 6.6 19.8l1-6.1-4.4-4.3 6.1-.9z" />
               </svg>
             </div>
-            <h3 class="feature-title">Whitelist Protection</h3>
+            <h3 class="feature-title" data-i18n="feat.4.title">Whitelist Protection</h3>
           </div>
-          <p class="feature-desc">
+          <p class="feature-desc" data-i18n="feat.4.desc">
             Star friends or favorite creators to protect them from accidental unfollowing. Whitelisted accounts stay
             hidden by default, persist across scans, and travel with backups.
           </p>
@@ -1942,9 +2049,9 @@
                 </g>
               </svg>
             </div>
-            <h3 class="feature-title">Fans, Filters &amp; Layouts</h3>
+            <h3 class="feature-title" data-i18n="feat.5.title">Fans, Filters &amp; Layouts</h3>
           </div>
-          <p class="feature-desc">
+          <p class="feature-desc" data-i18n="feat.5.desc">
             See fans who follow you back without extra requests, filter by verified or private accounts, search
             instantly, and toggle between List or compact Grid view.
           </p>
@@ -1961,9 +2068,9 @@
                 </g>
               </svg>
             </div>
-            <h3 class="feature-title">Instant Cache &amp; Backups</h3>
+            <h3 class="feature-title" data-i18n="feat.6.title">Instant Cache &amp; Backups</h3>
           </div>
-          <p class="feature-desc">
+          <p class="feature-desc" data-i18n="feat.6.desc">
             Results save locally so re-opening the overlay is instant. Export your list and whitelist as a backup file
             anytime to move between browsers or devices.
           </p>
@@ -1976,8 +2083,8 @@
       <div class="steps-wrapper">
         <div class="steps-top">
           <div class="section-header">
-            <span class="eyebrow">How it works</span>
-            <h2 class="section-title">Up and running in 30 seconds</h2>
+            <span class="eyebrow" data-i18n="steps.eyebrow">How it works</span>
+            <h2 class="section-title" data-i18n="steps.title">Up and running in 30 seconds</h2>
           </div>
 
           <div class="platform-tabs" role="tablist" aria-label="Platform instructions">
@@ -1987,7 +2094,7 @@
                 <path fill="currentColor"
                   d="M20 3H4c-1.103 0-2 .897-2 2v11c0 1.103.897 2 2 2h7v2H8v2h8v-2h-3v-2h7c1.103 0 2-.897 2-2V5c0-1.103-.897-2-2-2M4 14V5h16l.002 9z" />
               </svg>
-              Desktop
+              <span data-i18n="steps.tabDesktop">Desktop</span>
             </button>
             <button type="button" class="platform-tab" role="tab" aria-selected="false" data-tab="mobile">
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
@@ -1996,7 +2103,7 @@
                   <path d="M13 17a1 1 0 1 1-2 0a1 1 0 0 1 2 0" />
                 </g>
               </svg>
-              Mobile (Android)
+              <span data-i18n="steps.tabMobile">Mobile (Android)</span>
             </button>
           </div>
         </div>
@@ -2004,29 +2111,29 @@
         <div class="steps-panel active" id="panel-desktop" role="tabpanel">
           <div class="steps-grid">
             <div class="step-card">
-              <span class="step-num">STEP 01</span>
-              <h3 class="step-title">Install the Extension</h3>
+              <span class="step-num" data-i18n="steps.s1">STEP 01</span>
+              <h3 class="step-title" data-i18n="steps.d1.title">Install the Extension</h3>
               <p class="step-desc">
-                Add the official extension from the
+                <span data-i18n="steps.d1.prefix">Add the official extension from the</span>
                 <a href="https://chromewebstore.google.com/detail/unfollowers-for-instagram/lejidbigpihdfpeomhfjlgnhjjeicdkk"
                   target="_blank" rel="noopener noreferrer">Chrome Web Store</a>
-                or
+                <span data-i18n="steps.d1.or">or</span>
                 <a href="https://addons.mozilla.org/en-US/firefox/addon/unfollowers-for-instagram/" target="_blank"
                   rel="noopener noreferrer">Firefox Add-ons</a>.
               </p>
             </div>
             <div class="step-card">
-              <span class="step-num">STEP 02</span>
-              <h3 class="step-title">Open Instagram</h3>
+              <span class="step-num" data-i18n="steps.s2">STEP 02</span>
+              <h3 class="step-title" data-i18n="steps.d2.title">Open Instagram</h3>
               <p class="step-desc">
-                Visit <a href="https://www.instagram.com" target="_blank" rel="noopener noreferrer">instagram.com</a>
-                in your desktop browser and sign in to your account as usual.
+                <span data-i18n="steps.d2.prefix">Visit</span> <a href="https://www.instagram.com" target="_blank" rel="noopener noreferrer">instagram.com</a>
+                <span data-i18n="steps.d2.suffix">in your desktop browser and sign in to your account as usual.</span>
               </p>
             </div>
             <div class="step-card">
-              <span class="step-num">STEP 03</span>
-              <h3 class="step-title">Launch &amp; Analyze</h3>
-              <p class="step-desc">
+              <span class="step-num" data-i18n="steps.s3">STEP 03</span>
+              <h3 class="step-title" data-i18n="steps.d3.title">Launch &amp; Analyze</h3>
+              <p class="step-desc" data-i18n="steps.d3.desc">
                 Click the UIG icon in your browser toolbar to open the overlay, scan your followers, and manage
                 non-followers safely.
               </p>
@@ -2037,38 +2144,38 @@
         <div class="steps-panel" id="panel-mobile" role="tabpanel">
           <div class="steps-grid">
             <div class="step-card">
-              <span class="step-num">STEP 01</span>
-              <h3 class="step-title">Use Firefox Mobile</h3>
-              <p class="step-desc">
-                Open <strong>Firefox Mobile</strong> on Android, which supports browser extensions natively.
+              <span class="step-num" data-i18n="steps.s1">STEP 01</span>
+              <h3 class="step-title" data-i18n="steps.m1.title">Use Firefox Mobile</h3>
+              <p class="step-desc" data-i18n="steps.m1.desc">
+                Open Firefox Mobile on Android, which supports browser extensions natively.
               </p>
             </div>
             <div class="step-card">
-              <span class="step-num">STEP 02</span>
-              <h3 class="step-title">Install the Add-on</h3>
+              <span class="step-num" data-i18n="steps.s2">STEP 02</span>
+              <h3 class="step-title" data-i18n="steps.m2.title">Install the Add-on</h3>
               <p class="step-desc">
-                Install the official
+                <span data-i18n="steps.m2.prefix">Install the official</span>
                 <a href="https://addons.mozilla.org/en-US/firefox/addon/unfollowers-for-instagram/" target="_blank"
-                  rel="noopener noreferrer">Firefox add-on</a>
-                directly inside Firefox Mobile.
+                  rel="noopener noreferrer">Firefox Add-on</a>
+                <span data-i18n="steps.m2.suffix">directly inside Firefox Mobile.</span>
               </p>
             </div>
             <div class="step-card">
-              <span class="step-num">STEP 03</span>
-              <h3 class="step-title">Run on Instagram</h3>
+              <span class="step-num" data-i18n="steps.s3">STEP 03</span>
+              <h3 class="step-title" data-i18n="steps.m3.title">Run on Instagram</h3>
               <p class="step-desc">
-                Log in at <a href="https://www.instagram.com" target="_blank" rel="noopener noreferrer">instagram.com</a>,
-                then open the browser menu and tap the UIG extension.
+                <span data-i18n="steps.m3.prefix">Log in at</span> <a href="https://www.instagram.com" target="_blank" rel="noopener noreferrer">instagram.com</a>,
+                <span data-i18n="steps.m3.suffix">then open the browser menu and tap the UIG extension.</span>
               </p>
             </div>
           </div>
 
           <div class="mobile-notes">
-            <div class="inline-note danger">
-              <strong>Note:</strong> Chrome Mobile (iOS &amp; Android) does not support browser extensions.
+            <div class="inline-note danger" data-i18n="steps.noteChrome">
+              Note: Chrome Mobile (iOS &amp; Android) does not support browser extensions.
             </div>
-            <div class="inline-note warn">
-              <strong>Heads up:</strong> This extension has not been tested on Safari (iOS).
+            <div class="inline-note warn" data-i18n="steps.noteSafari">
+              Heads up: This extension has not been tested on Safari (iOS).
             </div>
           </div>
         </div>
@@ -2078,8 +2185,8 @@
     <!-- Safety & FAQ Section -->
     <section class="section" id="faq">
       <div class="section-header">
-        <span class="eyebrow">Safety &amp; FAQ</span>
-        <h2 class="section-title">Built with honesty &amp; guardrails</h2>
+        <span class="eyebrow" data-i18n="faq.eyebrow">Safety &amp; FAQ</span>
+        <h2 class="section-title" data-i18n="faq.title">Built with honesty &amp; guardrails</h2>
       </div>
 
       <div class="safety-banner">
@@ -2094,8 +2201,8 @@
           </svg>
         </div>
         <div>
-          <h3>Use Moderately: Your Account Can Be Flagged</h3>
-          <p>
+          <h3 data-i18n="safety.title">Use Moderately: Your Account Can Be Flagged</h3>
+          <p data-i18n="safety.body">
             Instagram may treat frequent scans or unfollows as automated behavior and show a warning, temporarily
             restrict actions, or in severe cases disable the account. Scan occasionally (at least an hour apart),
             unfollow in moderation, and pause if Instagram warns you. UIG paces its requests and warns before rescanning
@@ -2107,7 +2214,7 @@
       <div class="faq-list">
         <details class="faq-item">
           <summary>
-            <span>How does it work without my Instagram password?</span>
+            <span data-i18n="faq.q1">How does it work without my Instagram password?</span>
             <svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
               aria-hidden="true">
               <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -2115,9 +2222,7 @@
             </svg>
           </summary>
           <div class="faq-body">
-            UIG runs as a local overlay inside your already logged-in <code>instagram.com</code> tab. It talks directly
-            to Instagram using your browser's own session—there is no backend server, no analytics, and no login form.
-            You can inspect every line of code on
+            <span data-i18n="faq.a1">UIG runs as a local overlay inside your already logged-in instagram.com tab. It talks directly to Instagram using your browser's own session—there is no backend server, no analytics, and no login form. You can inspect every line of code on</span>
             <a href="https://github.com/adrigo/unfollowers-for-instagram" target="_blank"
               rel="noopener noreferrer">GitHub</a>.
           </div>
@@ -2125,14 +2230,14 @@
 
         <details class="faq-item">
           <summary>
-            <span>Why does a full scan take a minute or more?</span>
+            <span data-i18n="faq.q2">Why does a full scan take a minute or more?</span>
             <svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
               aria-hidden="true">
               <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                 d="m6 9l6 6l6-6" />
             </svg>
           </summary>
-          <div class="faq-body">
+          <div class="faq-body" data-i18n="faq.a2">
             Scans run in two stages—reading the accounts you follow in a stable follow-date order first, then your
             followers—with randomized pauses and short breaks to mimic human browsing and keep your account safe. If
             Instagram returns an incomplete followers list, UIG warns you before you unfollow anyone. Once finished,
@@ -2142,35 +2247,49 @@
 
         <details class="faq-item">
           <summary>
-            <span>How do I move my scan history and whitelist to another browser or device?</span>
+            <span data-i18n="faq.q3">How do I move my scan history and whitelist to another browser or device?</span>
             <svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
               aria-hidden="true">
               <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                 d="m6 9l6 6l6-6" />
             </svg>
           </summary>
-          <div class="faq-body">
-            Click <strong>Export</strong> in the overlay sidebar to download a <code>.json</code> backup of your cached
-            list and whitelisted accounts. On your other browser or computer (e.g. moving from Chrome to Firefox), click
-            <strong>Import</strong> and pick that file to restore everything without running a fresh scan. Only backup
-            files exported by UIG are accepted.
+          <div class="faq-body" data-i18n="faq.a3">
+            Click Export in the overlay sidebar to download a .json backup of your cached list and whitelisted accounts.
+            On your other browser or computer (e.g. moving from Chrome to Firefox), click Import and pick that file to
+            restore everything without running a fresh scan. Only backup files exported by UIG are accepted.
           </div>
         </details>
 
         <details class="faq-item">
           <summary>
-            <span>Why do I see warnings in the browser DevTools console on Instagram?</span>
+            <span data-i18n="faq.q4">Why do I see warnings in the browser DevTools console on Instagram?</span>
             <svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
               aria-hidden="true">
               <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                 d="m6 9l6 6l6-6" />
             </svg>
           </summary>
-          <div class="faq-body">
-            If you open DevTools on <code>instagram.com</code>, you may notice messages like
-            <code>"ignoring invalid endpoint URL '/security/coop_report/'"</code> or rejected Meta cookies such as
-            <code>"th_eu_pref"</code>. These are generated natively by Instagram's own website even before UIG runs, and
-            are completely safe to ignore.
+          <div class="faq-body" data-i18n="faq.a4">
+            If you open DevTools on instagram.com, you may notice messages like "ignoring invalid endpoint URL
+            '/security/coop_report/'" or rejected Meta cookies such as "th_eu_pref". These are generated natively by
+            Instagram's own website even before UIG runs, and are completely safe to ignore.
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>
+            <span data-i18n="faq.q5">Which languages are supported?</span>
+            <svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+              aria-hidden="true">
+              <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="m6 9l6 6l6-6" />
+            </svg>
+          </summary>
+          <div class="faq-body" data-i18n="faq.a5">
+            UIG is available in English, Spanish, Portuguese, French, German, and Italian. It automatically detects your
+            browser language and remembers any manual switch—synced between the extension popup and the Instagram
+            overlay without resetting your active filters or selection.
           </div>
         </details>
       </div>
@@ -2178,8 +2297,8 @@
 
     <!-- Final CTA -->
     <section class="cta-box">
-      <h2>Ready to check who unfollowed you?</h2>
-      <p>Install the extension in seconds—free, open-source, and completely private in your browser.</p>
+      <h2 data-i18n="ctaBox.title">Ready to check who unfollowed you?</h2>
+      <p data-i18n="ctaBox.desc">Install the extension in seconds—free, open-source, and completely private in your browser.</p>
       <div class="buttons-row">
         <a class="btn btn-primary" data-store="chrome"
           href="https://chromewebstore.google.com/detail/unfollowers-for-instagram/lejidbigpihdfpeomhfjlgnhjjeicdkk"
@@ -2191,7 +2310,7 @@
               <path stroke-linecap="round" d="m8.534 14l-4.5-8M11.5 21.5l4-7.5M12 8h9" />
             </g>
           </svg>
-          <span>Add to Chrome</span>
+          <span data-i18n="cta.chrome">Add to Chrome</span>
         </a>
         <a class="btn btn-secondary" data-store="firefox"
           href="https://addons.mozilla.org/en-US/firefox/addon/unfollowers-for-instagram/" target="_blank"
@@ -2200,28 +2319,80 @@
             <path fill="currentColor"
               d="M14.906 1.149c-1.865 1.293-3.077 3.465-3.275 5.717a4.58 4.58 0 0 1 3.874 1.423c.298.313 1.763 1.68.58.969c-.428-.264-1.907-.462-1.77-.184c2.481 1.311 2.858 5.05.913 6.984c-1.923 1.97-5.52 1.676-7.169-.507c-.492-.694-1.104-1.641-.79-2.502c.704-1.28 2.272-1.545 3.596-1.609c.545-.3 1.78-1.285.512-1.499c-1.014-.45-1.933-1.078-2.684-1.896c-.954-.543-.194-2.49-.532-2.79c-.96.323-1.837 1.538-2.508 1.791c-.589-.66-.043-2.24-.471-2.495c-2.456 1.626-3.848 4.54-3.954 7.444c-.007-.42.237-1.711.044-.633c-.44 3.838 1.493 7.805 4.705 9.93c3.627 2.513 8.803 2.43 12.342-.21c3.097-2.193 4.885-6.117 4.389-9.897c-.249-2.101-1.036-4.364-2.88-5.576c.53 1.035.877 2.156 1.096 3.295c-.866-2.9-3.901-5.144-5.076-7.18c-.3-.434-.324-1.28-.942-.575m.356.068c.446 1.833 4.066 4.606 5.286 7.46c.53 1.302.188 2.67-.387 3.897c-.366.773-1.346 2.119-1.76 2.228c.528-1.837.006-4.063-1.39-5.243c-.365-1.087-1.606-1.816-2.258-2.932a5.02 5.02 0 0 1 .509-5.41" />
           </svg>
-          <span>Add to Firefox</span>
+          <span data-i18n="cta.firefox">Add to Firefox</span>
         </a>
       </div>
     </section>
 
     <!-- Footer -->
     <footer>
-      <p>Created by <a href="https://adrigo.dev" target="_blank" rel="noopener noreferrer">adrigo</a>.</p>
-      <p>This utility is open-source and respects your privacy. No data is sent to external servers.</p>
+      <p><span data-i18n="footer.createdBy">Created by</span> <a href="https://adrigo.dev" target="_blank" rel="noopener noreferrer">adrigo</a>.</p>
+      <p data-i18n="footer.privacy">This utility is open-source and respects your privacy. No data is sent to external servers.</p>
       <p class="footer-meta">
-        Based on <a href="https://github.com/davidarroyo1234/InstagramUnfollowers" target="_blank"
+        <span data-i18n="footer.basedOn">Based on</span> <a href="https://github.com/davidarroyo1234/InstagramUnfollowers" target="_blank"
           rel="noopener noreferrer">InstagramUnfollowers</a> by davidarroyo1234 (MIT).
       </p>
-      <p class="footer-meta">
+      <p class="footer-meta" data-i18n="footer.disclaimer">
         Unfollowers for Instagram is an independent project and is not affiliated with, endorsed by, or associated with
         Instagram™ or Meta Platforms, Inc. Instagram™ is a trademark of Meta Platforms, Inc.
       </p>
     </footer>
   </div>
 
+  <script src="./locales/en.js"></script>
+  <script src="./locales/es.js"></script>
+  <script src="./locales/pt.js"></script>
+  <script src="./locales/fr.js"></script>
+  <script src="./locales/de.js"></script>
+  <script src="./locales/it.js"></script>
   <script>
     (() => {
+      const LANG_KEY = 'iu_lang';
+      const LANDING_I18N = window.UIG_LANDING_I18N || {};
+
+      const detectLang = () => {
+        try {
+          const saved = localStorage.getItem(LANG_KEY);
+          if (saved && Object.prototype.hasOwnProperty.call(LANDING_I18N, saved)) return saved;
+        } catch {
+          // ignore
+        }
+        const code = (navigator.language || 'en').toLowerCase().slice(0, 2);
+        return Object.prototype.hasOwnProperty.call(LANDING_I18N, code) ? code : 'en';
+      };
+
+      let currentLang = detectLang();
+      const tr = (key) => (LANDING_I18N[currentLang] || LANDING_I18N.en)[key] || LANDING_I18N.en[key];
+
+      const langSelect = document.getElementById('lang-select');
+      const applyTranslations = () => {
+        document.documentElement.lang = currentLang;
+        if (langSelect) langSelect.value = currentLang;
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          el.textContent = tr(el.dataset.i18n);
+        });
+        document.querySelectorAll('.mockup-unfollow-btn').forEach((btn) => {
+          btn.textContent = tr('mockup.unfollow');
+        });
+        document.querySelectorAll('.mockup-protected-tag').forEach((tag) => {
+          tag.textContent = tr('mockup.protected');
+        });
+        syncMockupState();
+      };
+
+      if (langSelect) {
+        langSelect.addEventListener('change', () => {
+          if (!Object.prototype.hasOwnProperty.call(LANDING_I18N, langSelect.value)) return;
+          currentLang = langSelect.value;
+          try {
+            localStorage.setItem(LANG_KEY, currentLang);
+          } catch {
+            // ignore
+          }
+          applyTranslations();
+        });
+      }
+
       // Highlight Firefox CTA if visitor is on Firefox
       if (/firefox/i.test(navigator.userAgent)) {
         document.querySelectorAll('[data-store="chrome"]').forEach((el) => {
@@ -2269,17 +2440,17 @@
         toastTimer = setTimeout(() => toastEl.classList.remove('visible'), 2400);
       };
 
-      const syncMockupState = () => {
+      function syncMockupState() {
         const cards = [...mockup.querySelectorAll('.mockup-card')];
         const selectable = cards.filter((c) => c.dataset.whitelisted !== 'true');
         const selected = selectable.filter((c) => c.classList.contains('selected'));
         const whitelisted = cards.filter((c) => c.dataset.whitelisted === 'true');
-        if (bulkBtn) bulkBtn.textContent = `Unfollow (${selected.length})`;
+        if (bulkBtn) bulkBtn.textContent = `${tr('mockup.unfollow')} (${selected.length})`;
         if (wlCountEl) wlCountEl.textContent = String(whitelisted.length);
         if (selectAllBox) {
           selectAllBox.classList.toggle('checked', selectable.length > 0 && selected.length === selectable.length);
         }
-      };
+      }
 
       if (drawerToggle && drawer) {
         drawerToggle.addEventListener('click', () => {
@@ -2311,7 +2482,7 @@
             card.querySelector('.mockup-checkbox')?.classList.remove('checked');
           }
           syncMockupState();
-          showToast(next ? 'Added to whitelist' : 'Removed from whitelist');
+          showToast(tr(next ? 'mockup.addedWl' : 'mockup.removedWl'));
           return;
         }
         if (e.target.closest('.mockup-checkbox') && card && card.dataset.whitelisted !== 'true') {
@@ -2321,9 +2492,11 @@
           return;
         }
         if (e.target.closest('.mockup-unfollow-btn') || e.target.closest('#demo-bulk-btn')) {
-          showToast('Interactive preview — install the extension to run on Instagram');
+          showToast(tr('mockup.demoToast'));
         }
       });
+
+      applyTranslations();
     })();
   </script>
 </body>

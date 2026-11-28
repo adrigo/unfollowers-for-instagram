@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { html, query, type SafeHtml, setElementHTML } from '../html';
 import { promptHtml } from './prompt';
 
@@ -37,7 +38,7 @@ export function showDialog(root: HTMLElement, options: DialogOptions): Promise<b
           actions: html`
             ${options.cancelLabel && html`<button class="iu-btn-export" data-dialog-cancel>${options.cancelLabel}</button>`}
             <button class="iu-btn-export ${options.danger ? 'iu-btn-danger' : 'iu-btn-primary'}" data-dialog-confirm>
-              ${options.confirmLabel ?? 'OK'}
+              ${options.confirmLabel ?? t('app.ok')}
             </button>
           `,
         })}

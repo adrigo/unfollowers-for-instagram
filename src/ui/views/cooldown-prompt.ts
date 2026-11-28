@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { DAILY_SCAN_LIMIT, formatCacheAge, SCAN_COOLDOWN_MS, type ScanWarning } from '../../storage';
 import { promptHtml } from '../components/prompt';
 import { html, query, setElementHTML } from '../html';
@@ -17,24 +18,26 @@ export function renderScanCooldownPrompt(
 
   const title =
     warning.reason === 'blocked'
-      ? 'Instagram recently restricted requests'
+      ? t('cooldown.blockedTitle')
       : warning.reason === 'recent'
-        ? 'You scanned recently'
-        : 'Many scans today';
+        ? t('cooldown.recentTitle')
+        : t('cooldown.dailyTitle');
 
   const text =
     warning.reason === 'blocked'
-      ? html`Instagram recently blocked a ${warning.source} request on this account.
-          Scanning again too soon can trigger an automated-behavior challenge or temporary restriction.
-          We recommend waiting at least <strong>${remainingMinutes} more minute${remainingMinutes === 1 ? '' : 's'}</strong>.`
+      ? html`${t('cooldown.blockedText', {
+          source: t(warning.source === 'scan' ? 'cooldown.source.scan' : 'cooldown.source.unfollow'),
+        })} <strong>${t(remainingMinutes === 1 ? 'cooldown.moreMinutes' : 'cooldown.moreMinutesPlural', {
+          count: remainingMinutes,
+        })}</strong>.`
       : warning.reason === 'recent'
-        ? html`Your last scan started <strong>${formatCacheAge(warning.lastScanTime)}</strong>.
-            Scanning again this soon can get your account flagged for automated behavior by Instagram.
-            We recommend waiting at least ${cooldownHours} hour between scans.`
-        : html`You've already scanned <strong>${warning.scansToday} times</strong> in the last 24 hours
-            (last one <strong>${formatCacheAge(warning.lastScanTime)}</strong>).
-            Frequent scans can get your account flagged for automated behavior by Instagram.
-            We recommend no more than ${DAILY_SCAN_LIMIT} scans a day, at least ${cooldownHours} hour apart.`;
+        ? html`${t('cooldown.recentTextStart')} <strong>${formatCacheAge(warning.lastScanTime)}</strong>.
+            ${t('cooldown.recentTextEnd', { hours: cooldownHours })}`
+        : html`${t('cooldown.dailyTextStart')} <strong>${t('cooldown.dailyTimes', { count: warning.scansToday })}</strong> ${t('cooldown.dailyTextMid')}
+            <strong>${formatCacheAge(warning.lastScanTime)}</strong>${t('cooldown.dailyTextEnd', {
+              limit: DAILY_SCAN_LIMIT,
+              hours: cooldownHours,
+            })}`;
 
   setElementHTML(
     bodyEl,
@@ -45,10 +48,10 @@ export function renderScanCooldownPrompt(
       actions: html`
         ${
           onUseCache
-            ? html`<button id="iu-cooldown-cache-btn" class="iu-btn-export iu-btn-primary">Use Cache</button>`
-            : html`<button id="iu-cooldown-close-btn" class="iu-btn-export">Close</button>`
+            ? html`<button id="iu-cooldown-cache-btn" class="iu-btn-export iu-btn-primary">${t('cache.useCache')}</button>`
+            : html`<button id="iu-cooldown-close-btn" class="iu-btn-export">${t('app.close')}</button>`
         }
-        <button id="iu-cooldown-scan-btn" class="iu-btn-export">Scan Anyway</button>
+        <button id="iu-cooldown-scan-btn" class="iu-btn-export">${t('cooldown.scanAnyway')}</button>
       `,
     })
   );

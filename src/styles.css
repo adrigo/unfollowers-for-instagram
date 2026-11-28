@@ -757,6 +757,7 @@
 .iu-list-container {
   flex: 1;
   overflow-y: auto;
+  overflow-x: hidden;
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
@@ -787,6 +788,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 0.5rem;
   transition: border-color 0.2s;
   position: relative;
 }
@@ -801,6 +803,8 @@
   display: flex;
   align-items: center;
   gap: 0.75rem;
+  flex: 1;
+  min-width: 0;
 }
 
 .iu-user-checkbox {
@@ -822,12 +826,15 @@
   border-radius: 50%;
   object-fit: cover;
   border: 1px solid rgba(255, 255, 255, 0.1);
+  flex-shrink: 0;
 }
 
 .iu-names {
   display: flex;
   flex-direction: column;
   gap: 0.15rem;
+  min-width: 0;
+  flex: 1;
 }
 
 .iu-username,
@@ -839,6 +846,9 @@
   color: #fff !important;
   text-decoration: none !important;
   font-size: 0.95rem !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .iu-username:hover {
@@ -848,6 +858,9 @@
 .iu-fullname {
   font-size: 0.8rem;
   color: #ada79d;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .iu-username-wrapper {
@@ -855,6 +868,7 @@
   flex-direction: row;
   align-items: center;
   gap: 0.25rem;
+  min-width: 0;
 }
 
 .iu-card-badges {
@@ -862,6 +876,7 @@
   flex-direction: row;
   align-items: center;
   gap: 0.25rem;
+  flex-shrink: 0;
 }
 
 .iu-unfollow-btn {
@@ -1189,6 +1204,30 @@
   box-sizing: border-box;
 }
 
+.iu-card {
+  --iu-action-w: 88px;
+}
+
+.iu-card[data-lang="de"] {
+  --iu-action-w: 96px;
+}
+
+.iu-card[data-lang="it"] {
+  --iu-action-w: 110px;
+}
+
+.iu-card[data-lang="fr"] {
+  --iu-action-w: 126px;
+}
+
+.iu-card[data-lang="es"] {
+  --iu-action-w: 132px;
+}
+
+.iu-card[data-lang="pt"] {
+  --iu-action-w: 138px;
+}
+
 .iu-user-card.selected {
   background: rgba(236, 72, 153, 0.08);
   border-color: rgba(236, 72, 153, 0.28);
@@ -1215,6 +1254,15 @@
   background: rgba(251, 191, 36, 0.12);
   border: 1px solid rgba(251, 191, 36, 0.35);
   border-radius: 8px;
+}
+
+.iu-list-container:not(.grid-view) .iu-unfollow-btn,
+.iu-list-container:not(.grid-view) .iu-protected-tag {
+  width: var(--iu-action-w);
+  min-width: var(--iu-action-w);
+  white-space: nowrap;
+  padding-left: 0.45rem;
+  padding-right: 0.45rem;
 }
 
 .iu-card-actions {
@@ -1318,4 +1366,45 @@
 .iu-toast.visible {
   opacity: 1;
   transform: translateX(-50%) translateY(0);
+}
+
+.iu-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-shrink: 0;
+}
+
+.iu-lang-select {
+  appearance: none;
+  -webkit-appearance: none;
+  background: rgba(255, 255, 255, 0.06);
+  color: #f7f1e8;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  padding: 0.3rem 0.6rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+  text-align: center;
+  text-align-last: center;
+  cursor: pointer;
+  outline: none;
+  transition:
+    background 0.2s,
+    border-color 0.2s;
+}
+
+.iu-lang-select:hover:where(:not(:disabled)) {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+.iu-lang-select:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.iu-lang-select option {
+  background: #161412;
+  color: #f7f1e8;
 }

@@ -1,4 +1,5 @@
 import { filterUsers, sortUsers } from '../../../filters';
+import { t } from '../../../i18n';
 import { estimateBulkUnfollowMs, formatCountdown, UNFOLLOW_BREAK_EVERY, UNFOLLOW_BREAK_MS } from '../../../pacing';
 import {
   DAILY_UNFOLLOW_LIMIT,
@@ -29,28 +30,39 @@ export interface ListActions {
   onImport: () => void;
 }
 
+export interface ListViewState {
+  filterState: UserFilterState;
+  sortBy: SortOption;
+  isGridView: boolean;
+  search: string;
+  selectedUserIds: Set<string>;
+}
+
 export function renderList(
   bodyEl: HTMLElement,
   initialUsers: UserNode[],
   dsUserId: string,
   actions: ListActions,
-  notice?: string
-): { cancelBulk: () => void } {
+  notice?: string,
+  initialState?: ListViewState
+): { cancelBulk: () => void; getState: () => ListViewState } {
   let activeUsers = [...initialUsers];
-  const filterState: UserFilterState = {
-    showNonFollowers: true,
-    showFollowers: false,
-    showFans: false,
-    showWhitelisted: false,
-    showVerified: true,
-    showPrivate: true,
-    showNewUnfollowersOnly: false,
-  };
-  let currentSortBy: SortOption = 'unfollowed-recent';
-  let isGridView = false;
+  const filterState: UserFilterState = initialState
+    ? { ...initialState.filterState }
+    : {
+        showNonFollowers: true,
+        showFollowers: false,
+        showFans: false,
+        showWhitelisted: false,
+        showVerified: true,
+        showPrivate: true,
+        showNewUnfollowersOnly: false,
+      };
+  let currentSortBy: SortOption = initialState?.sortBy ?? 'unfollowed-recent';
+  let isGridView = initialState?.isGridView ?? false;
 
   const bulk = createBulkUnfollow();
-  const selectedUserIds = new Set<string>();
+  const selectedUserIds = new Set<string>(initialState?.selectedUserIds);
 
   setElementHTML(
     bodyEl,
@@ -60,18 +72,18 @@ export function renderList(
       <div class="iu-sidebar">
         <!-- Full-Width Search Bar -->
         <div class="iu-sidebar-section iu-search-section">
-          <div class="iu-sidebar-title">Search:</div>
-          <input type="text" class="iu-search-input" id="iu-search" placeholder="Username or name..." />
+          <div class="iu-sidebar-title">${t('list.searchTitle')}</div>
+          <input type="text" class="iu-search-input" id="iu-search" placeholder="${t('list.searchPlaceholder')}" />
         </div>
 
         <!-- Full-Width Unfollow Action Button -->
         <div class="iu-sidebar-section iu-unfollow-section">
-          <button class="iu-btn-export" id="iu-bulk-unfollow-btn" disabled>Unfollow (0)</button>
+          <button class="iu-btn-export" id="iu-bulk-unfollow-btn" disabled>${t('list.unfollowCount', { count: 0 })}</button>
         </div>
 
         <!-- Mobile Drawer Toggle Button (Visible on mobile screens) -->
         <button class="iu-btn-export iu-drawer-toggle-btn" id="iu-drawer-toggle" aria-expanded="false" aria-controls="iu-sidebar-drawer">
-          <span>Filters & Options</span>
+          <span>${t('list.filtersAndOptions')}</span>
           <span class="iu-arrow" id="iu-drawer-arrow">▼</span>
         </button>
 
@@ -80,27 +92,27 @@ export function renderList(
           <!-- Quick Controls (Grid View, New Scan, Import, Export) -->
           <div class="iu-sidebar-section iu-sidebar-actions">
             <div class="iu-btn-group">
-              <button class="iu-btn-export" id="iu-layout-btn">Grid View</button>
-              <button class="iu-btn-export" id="iu-sidebar-scan-btn">New Scan</button>
+              <button class="iu-btn-export" id="iu-layout-btn">${isGridView ? t('list.listView') : t('list.gridView')}</button>
+              <button class="iu-btn-export" id="iu-sidebar-scan-btn">${t('list.newScan')}</button>
             </div>
             <div class="iu-btn-group">
-              <button class="iu-btn-export" id="iu-import-btn">Import</button>
-              <button class="iu-btn-export" id="iu-export-btn">Export</button>
+              <button class="iu-btn-export" id="iu-import-btn">${t('list.import')}</button>
+              <button class="iu-btn-export" id="iu-export-btn">${t('list.export')}</button>
             </div>
           </div>
 
           <div class="iu-sidebar-section">
-            <div class="iu-sidebar-title">Sort By:</div>
+            <div class="iu-sidebar-title">${t('list.sortByTitle')}</div>
             ${sortDropdownHtml(currentSortBy)}
           </div>
 
           <div class="iu-sidebar-section">
-            <div class="iu-sidebar-title">Filters:</div>
+            <div class="iu-sidebar-title">${t('list.filtersTitle')}</div>
             ${filterPanelHtml(filterState)}
           </div>
 
           <div class="iu-sidebar-section iu-stats-section">
-            <div class="iu-sidebar-title">Statistics:</div>
+            <div class="iu-sidebar-title">${t('list.statsTitle')}</div>
             ${statsPanelHtml()}
           </div>
         </div>
@@ -109,15 +121,15 @@ export function renderList(
       <div class="iu-content-area">
         ${bulkBannerHtml()}
 
-        ${notice && html`<div class="iu-scan-warning"><strong>Warning:</strong> ${notice}</div>`}
+        ${notice && html`<div class="iu-scan-warning"><strong>${t('list.warningLabel')}</strong> ${notice}</div>`}
 
         <!-- Selection controller & counter -->
         <div class="iu-content-header">
           <label class="iu-filter-label">
             <input type="checkbox" id="iu-select-all" />
-            <span class="iu-select-all-text">Select All Visible</span>
+            <span class="iu-select-all-text">${t('list.selectAllVisible')}</span>
           </label>
-          <span class="iu-count-text" id="iu-count-text">Loading list...</span>
+          <span class="iu-count-text" id="iu-count-text">${t('list.loading')}</span>
         </div>
 
         <!-- The scrollable list view, rendered by updateUIList -->
@@ -132,6 +144,8 @@ export function renderList(
   const listEl = query(bodyEl, '#iu-list');
   const toastEl = query(bodyEl, '#iu-toast');
   const searchInput = query<HTMLInputElement>(bodyEl, '#iu-search');
+  if (initialState?.search) searchInput.value = initialState.search;
+  if (isGridView) listEl.classList.add('grid-view');
   const countTextEl = query(bodyEl, '#iu-count-text');
   const importBtn = query<HTMLButtonElement>(bodyEl, '#iu-import-btn');
   const exportBtn = query<HTMLButtonElement>(bodyEl, '#iu-export-btn');
@@ -165,13 +179,15 @@ export function renderList(
 
   const updateBulkButton = () => {
     bulkUnfollowBtn.disabled = selectedUserIds.size === 0;
-    bulkUnfollowBtn.textContent = `Unfollow (${selectedUserIds.size})`;
+    bulkUnfollowBtn.textContent = t('list.unfollowCount', { count: selectedUserIds.size });
   };
 
   const setBulkInputsDisabled = (disabled: boolean) => {
     for (const el of [selectAllCheck, searchInput, ...filterInputs, layoutBtn, importBtn, exportBtn]) {
       el.disabled = disabled;
     }
+    const langSelect = document.getElementById('iu-lang-select') as HTMLSelectElement | null;
+    if (langSelect) langSelect.disabled = disabled;
     sortDropdown.setDisabled(disabled);
   };
 
@@ -198,15 +214,21 @@ export function renderList(
     const fanCount = activeUsers.filter((u) => u.isFan).length;
     const followingCount = activeUsers.length - fanCount;
     countTextEl.textContent =
-      `Showing ${currentFilteredList.length} of ${activeUsers.length}` +
-      (fanCount > 0 ? ` (${followingCount} following + ${fanCount} fans)` : '');
+      fanCount > 0
+        ? t('list.showingWithFans', {
+            shown: currentFilteredList.length,
+            total: activeUsers.length,
+            following: followingCount,
+            fans: fanCount,
+          })
+        : t('list.showing', { shown: currentFilteredList.length, total: activeUsers.length });
 
     if (currentFilteredList.length === 0) {
       setElementHTML(
         listEl,
         html`
         <div class="iu-empty-list">
-          No users match your criteria.
+          ${t('list.empty')}
         </div>
       `
       );
@@ -250,14 +272,17 @@ export function renderList(
     const cooldown = getBlockCooldown(dsUserId);
     if (cooldown) {
       const mins = Math.max(1, Math.ceil((cooldown.until - Date.now()) / 60_000));
+      const reason = t(cooldown.reason === 'scan' ? 'cooldown.source.scan' : 'cooldown.source.unfollow');
+      const minsLabel = t(mins === 1 ? 'cooldown.moreMinutes' : 'cooldown.moreMinutesPlural', { count: mins });
       warnings.push(
-        html`<br><br><strong>Cooldown active:</strong> Instagram recently restricted a ${cooldown.reason} request. We recommend waiting about <strong>${mins} more minute${mins === 1 ? '' : 's'}</strong> before unfollowing.`
+        html`<br><br><strong>${t('dialog.cooldownActive')}</strong> ${t('dialog.cooldownBody', { reason })} <strong>${minsLabel}</strong> ${t('dialog.cooldownEnd')}`
       );
     }
     const recent = getRecentUnfollowCount(getUnfollowHistory(dsUserId));
     if (recent >= DAILY_UNFOLLOW_LIMIT || recent + plannedCount > DAILY_UNFOLLOW_LIMIT) {
+      const acctWord = t(recent === 1 ? 'dialog.dailyLimitAccount' : 'dialog.dailyLimitAccounts');
       warnings.push(
-        html`<br><br><strong>Daily limit heads up:</strong> You've unfollowed <strong>${recent}</strong> account${recent === 1 ? '' : 's'} in the last 24 hours. Going above <strong>${DAILY_UNFOLLOW_LIMIT}/day</strong> increases the risk of Instagram flagging your account.`
+        html`<br><br><strong>${t('dialog.dailyLimitTitle')}</strong> ${t('dialog.dailyLimitBody')} <strong>${recent}</strong> ${acctWord} ${t('dialog.dailyLimitMid')} <strong>${t('dialog.perDay', { limit: DAILY_UNFOLLOW_LIMIT })}</strong> ${t('dialog.dailyLimitEnd')}`
       );
     }
     return warnings.length > 0 ? html`${warnings}` : null;
@@ -281,16 +306,15 @@ export function renderList(
         if (res.status === 429) {
           showDialog(bodyEl, {
             icon: ICONS.warning,
-            title: 'Instagram rate limit reached',
-            message: 'Instagram is limiting requests (HTTP 429). Wait a few minutes before trying to unfollow again.',
+            title: t('dialog.rateLimitTitle'),
+            message: t('dialog.rateLimitBody'),
           });
         } else if (res.blocked) {
           recordBlockCooldown(dsUserId, 'unfollow');
           showDialog(bodyEl, {
             icon: ICONS.warning,
-            title: 'Instagram is restricting unfollows',
-            message:
-              'Instagram is temporarily blocking unfollow actions on this account (spam/feedback protection). Wait a few hours before trying again.',
+            title: t('dialog.restrictTitle'),
+            message: t('dialog.restrictBody'),
           });
         }
         throw new Error('API Error');
@@ -301,8 +325,8 @@ export function renderList(
       if (!(err instanceof Error) || err.message !== 'API Error') {
         showDialog(bodyEl, {
           icon: ICONS.warning,
-          title: 'Unfollow failed',
-          message: `Failed to unfollow @${user.username}. Try again later.`,
+          title: t('dialog.unfollowFailedTitle'),
+          message: t('dialog.unfollowFailedBody', { username: user.username }),
         });
       }
     }
@@ -361,8 +385,8 @@ export function renderList(
       cards.delete(id);
       setCachedFollowings(dsUserId, activeUsers);
       refresh();
-      const label = user ? `@${user.username}` : 'Account';
-      showToast(willWhitelist ? `${label} added to whitelist` : `${label} removed from whitelist`);
+      const label = user ? `@${user.username}` : t('toast.accountFallback');
+      showToast(t(willWhitelist ? 'toast.whitelisted' : 'toast.unwhitelisted', { label }));
       return;
     }
 
@@ -371,10 +395,10 @@ export function renderList(
       if (!user || user.isWhitelisted) return;
       const guardNotice = buildUnfollowWarnings(1);
       const confirmed = await showDialog(bodyEl, {
-        title: `Unfollow @${user.username}?`,
-        message: html`They will be removed from the accounts you follow.${guardNotice}`,
-        confirmLabel: 'Unfollow',
-        cancelLabel: 'Cancel',
+        title: t('dialog.unfollowSingleTitle', { username: user.username }),
+        message: html`${t('dialog.unfollowSingleBody')}${guardNotice}`,
+        confirmLabel: t('card.unfollow'),
+        cancelLabel: t('app.cancel'),
         danger: true,
       });
       // A bulk run may have started, or the list re-rendered, while the dialog was open
@@ -410,14 +434,19 @@ export function renderList(
     const minutes = Math.max(1, Math.round(estimateBulkUnfollowMs(users.length) / 60_000));
     const guardNotice = buildUnfollowWarnings(users.length);
     const confirmed = await showDialog(bodyEl, {
-      title: `Unfollow ${users.length} selected account${users.length === 1 ? '' : 's'}?`,
+      title: t(users.length === 1 ? 'dialog.unfollowBulkTitle' : 'dialog.unfollowBulkTitlePlural', {
+        count: users.length,
+      }),
       message: html`
-        To avoid Instagram flagging your account, they are unfollowed one by one with a few seconds between each
-        and a ${Math.round(UNFOLLOW_BREAK_MS.min / 60_000)}–${Math.round(UNFOLLOW_BREAK_MS.max / 60_000)} minute break every ${UNFOLLOW_BREAK_EVERY}.
-        This will take about <strong>${minutes} minute${minutes === 1 ? '' : 's'}</strong>. Keep this tab open.${guardNotice}
+        ${t('dialog.unfollowBulkBodyStart', {
+          min: Math.round(UNFOLLOW_BREAK_MS.min / 60_000),
+          max: Math.round(UNFOLLOW_BREAK_MS.max / 60_000),
+          every: UNFOLLOW_BREAK_EVERY,
+        })}
+        <strong>${t(minutes === 1 ? 'dialog.minute' : 'dialog.minutes', { count: minutes })}</strong>. ${t('dialog.keepTabOpen')}${guardNotice}
       `,
-      confirmLabel: 'Unfollow',
-      cancelLabel: 'Cancel',
+      confirmLabel: t('card.unfollow'),
+      cancelLabel: t('app.cancel'),
       danger: true,
     });
     if (!confirmed || bulk.isRunning) return;
@@ -442,7 +471,9 @@ export function renderList(
       result = await bulk.run(users, {
         unfollow: unfollowUser,
         onAttempt: (user, index) => {
-          banner.setText(`Unfollowing: ${index + 1} / ${users.length} (@${user.username})`);
+          banner.setText(
+            t('bulk.unfollowingProgress', { current: index + 1, total: users.length, username: user.username })
+          );
           const cardBtn = findCardButton(user.id);
           if (cardBtn) {
             cardBtn.disabled = true;
@@ -466,9 +497,8 @@ export function renderList(
           if (cardBtn) setUnfollowButtonState(cardBtn, 'ready');
           showDialog(bodyEl, {
             icon: ICONS.warning,
-            title: 'Paused: Instagram rate limit',
-            message:
-              'Instagram is limiting requests (HTTP 429), so the bulk unfollow has been paused. Wait a few minutes, then press Resume to avoid account restrictions.',
+            title: t('dialog.bulkPausedTitle'),
+            message: t('dialog.bulkPausedBody'),
           });
         },
         onBlocked: (user) => {
@@ -478,7 +508,7 @@ export function renderList(
         },
         onBreak: (remainingMs, done) => {
           banner.setText(
-            `Taking a break to avoid Instagram limits: ${formatCountdown(remainingMs)} (${done} / ${users.length} done)`
+            t('bulk.breakProgress', { countdown: formatCountdown(remainingMs), done, total: users.length })
           );
         },
       });
@@ -493,21 +523,21 @@ export function renderList(
     setBulkInputsDisabled(false);
 
     refresh();
-    const counts = html`Successfully unfollowed: <strong>${result.successCount}</strong><br>Failed: <strong>${result.failCount}</strong>`;
-    let title = 'Bulk unfollow complete';
+    const counts = html`${t('dialog.bulkSucceeded')} <strong>${result.successCount}</strong><br>${t('dialog.bulkFailed')} <strong>${result.failCount}</strong>`;
+    let title = t('dialog.bulkCompleteTitle');
     let message: SafeHtml = counts;
     if (result.cancelled) {
-      title = 'Bulk unfollow cancelled';
+      title = t('dialog.bulkCancelledTitle');
     } else if (result.blocked) {
-      title = 'Bulk unfollow stopped';
-      message = html`${counts}<br><br>Instagram is temporarily restricting unfollows, so the run was stopped. Wait a few hours before continuing.`;
+      title = t('dialog.bulkStoppedTitle');
+      message = html`${counts}<br><br>${t('dialog.bulkStoppedBody')}`;
     }
     showDialog(bodyEl, { title, message });
   });
 
   layoutBtn.addEventListener('click', () => {
     isGridView = !isGridView;
-    layoutBtn.textContent = isGridView ? 'List View' : 'Grid View';
+    layoutBtn.textContent = isGridView ? t('list.listView') : t('list.gridView');
     listEl.classList.toggle('grid-view', isGridView);
   });
 
@@ -539,5 +569,14 @@ export function renderList(
 
   refresh();
 
-  return { cancelBulk: () => bulk.cancel() };
+  return {
+    cancelBulk: () => bulk.cancel(),
+    getState: () => ({
+      filterState: { ...filterState },
+      sortBy: currentSortBy,
+      isGridView,
+      search: searchInput.value,
+      selectedUserIds: new Set(selectedUserIds),
+    }),
+  };
 }

@@ -1,12 +1,13 @@
+import { t } from '../../i18n';
 import { html, query, type SafeHtml } from '../html';
 
 // Progress banner shown while a bulk unfollow runs
 export const bulkBannerHtml = (): SafeHtml => html`
   <div id="iu-bulk-progress-banner">
-    <span id="iu-bulk-progress-text">Unfollowing: 0/0</span>
+    <span id="iu-bulk-progress-text">${t('bulk.unfollowingInit')}</span>
     <div class="iu-btn-group">
-      <button id="iu-bulk-pause-btn" class="iu-btn-export">Pause</button>
-      <button id="iu-bulk-cancel-btn" class="iu-btn-export">Cancel</button>
+      <button id="iu-bulk-pause-btn" class="iu-btn-export">${t('bulk.pause')}</button>
+      <button id="iu-bulk-cancel-btn" class="iu-btn-export">${t('app.cancel')}</button>
     </div>
   </div>
 `;
@@ -27,7 +28,7 @@ export function setupBulkBanner(root: ParentNode, handlers: { onPauseToggle: () 
       text.textContent = value;
     },
     setPaused(paused: boolean) {
-      pauseBtn.textContent = paused ? 'Resume' : 'Pause';
+      pauseBtn.textContent = paused ? t('bulk.resume') : t('bulk.pause');
       pauseBtn.classList.toggle('is-paused', paused);
     },
   };

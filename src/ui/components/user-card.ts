@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import type { UserNode } from '../../types';
 import { html, type SafeHtml } from '../html';
 import { badge, ICONS } from '../icons';
@@ -15,24 +16,24 @@ export const userCardHtml = (user: UserNode): SafeHtml => {
       ${
         user.isFan || user.isWhitelisted
           ? html`<span class="iu-checkbox-spacer"></span>`
-          : html`<input type="checkbox" class="iu-user-checkbox" data-id="${id}" aria-label="Select @${username}" />`
+          : html`<input type="checkbox" class="iu-user-checkbox" data-id="${id}" aria-label="${t('card.selectUser', { username })}" />`
       }
       ${avatar}
       <div class="iu-names">
         <div class="iu-username-wrapper">
           <a class="iu-username" href="https://www.instagram.com/${encodeURIComponent(username)}/" target="_blank" rel="noopener noreferrer">${username}</a>
           <div class="iu-card-badges">
-            ${user.isVerified && badge('verified', 'Verified')}
-            ${user.isPrivate && badge('private', 'Private Account')}
+            ${user.isVerified && badge('verified', t('card.badgeVerified'))}
+            ${user.isPrivate && badge('private', t('card.badgePrivate'))}
             ${
               user.isFan
-                ? badge('fan', "Fan: follows you, you don't follow back")
+                ? badge('fan', t('card.badgeFan'))
                 : user.followsViewer
-                  ? badge('follows-you', 'Follows you')
-                  : badge('non-follower', 'Non-follower')
+                  ? badge('follows-you', t('card.badgeFollowsYou'))
+                  : badge('non-follower', t('card.badgeNonFollower'))
             }
-            ${user.isNew && badge('new-unfollower', 'New Unfollower')}
-            ${user.isWhitelisted && badge('whitelist', 'Whitelisted (protected)')}
+            ${user.isNew && badge('new-unfollower', t('card.badgeNewUnfollower'))}
+            ${user.isWhitelisted && badge('whitelist', t('card.badgeWhitelisted'))}
           </div>
         </div>
         <span class="iu-fullname">${user.fullName}</span>
@@ -40,7 +41,7 @@ export const userCardHtml = (user: UserNode): SafeHtml => {
     </div>
     ${
       user.isFan
-        ? html`<span class="iu-fan-tag">Not following</span>`
+        ? html`<span class="iu-fan-tag">${t('card.notFollowing')}</span>`
         : html`
           <div class="iu-card-actions">
             <button
@@ -48,15 +49,15 @@ export const userCardHtml = (user: UserNode): SafeHtml => {
               class="iu-whitelist-btn"
               data-id="${id}"
               data-whitelisted="${user.isWhitelisted ? 'true' : 'false'}"
-              aria-label="${user.isWhitelisted ? `Remove @${username} from whitelist` : `Whitelist @${username}`}"
-              title="${user.isWhitelisted ? 'Remove from whitelist' : 'Protect from unfollowing'}"
+              aria-label="${user.isWhitelisted ? t('card.whitelistRemoveAria', { username }) : t('card.whitelistAddAria', { username })}"
+              title="${user.isWhitelisted ? t('card.whitelistRemoveTitle') : t('card.whitelistAddTitle')}"
             >
               ${ICONS.whitelist}
             </button>
             ${
               user.isWhitelisted
-                ? html`<span class="iu-protected-tag">Protected</span>`
-                : html`<button class="iu-unfollow-btn" data-id="${id}">Unfollow</button>`
+                ? html`<span class="iu-protected-tag">${t('card.protected')}</span>`
+                : html`<button class="iu-unfollow-btn" data-id="${id}">${t('card.unfollow')}</button>`
             }
           </div>
         `
@@ -93,16 +94,22 @@ export function createCardCache() {
 }
 
 type UnfollowButtonState = 'ready' | 'pending' | 'done' | 'failed';
-const BUTTON_LABELS: Record<UnfollowButtonState, string> = {
-  ready: 'Unfollow',
-  pending: '...',
-  done: 'Unfollowed',
-  failed: 'Failed',
+const buttonLabel = (state: UnfollowButtonState): string => {
+  switch (state) {
+    case 'ready':
+      return t('card.unfollow');
+    case 'pending':
+      return '...';
+    case 'done':
+      return t('card.unfollowed');
+    case 'failed':
+      return t('card.failed');
+  }
 };
 
 // Label of a card's Unfollow button; data-state also styles it. Callers manage `disabled`.
 export function setUnfollowButtonState(button: HTMLButtonElement, state: UnfollowButtonState) {
-  button.textContent = BUTTON_LABELS[state];
+  button.textContent = buttonLabel(state);
   button.dataset.state = state;
 }
 

@@ -41,7 +41,7 @@ npm run package:extension
 
 * **`npm run package:extension`**: Executes `npm run build`, runs `scripts/create-extension-icons.js` to render PNG icons, bundles `source-code.zip` for Firefox source code review, and packages store-ready `extension.zip` in the root folder.
 * **`npm run typecheck`** / **`npm run lint`**: Type-check with `tsc` and check linting, formatting, and import order with [Biome](https://biomejs.dev). Both run automatically before every `npm run build`.
-* **`npm test`**: Run the [Vitest](https://vitest.dev) unit tests in `tests/` (cache merging, import validation, scan warnings, ID normalization, unfollow classification and verification, pacing, progress estimates, filtering, sorting, statistics, HTML escaping, and the bulk unfollow loop's pausing, cancelling, and rate-limit handling). Also runs before every `npm run build`.
+* **`npm test`**: Run the [Vitest](https://vitest.dev) unit tests in `tests/` (cache merging, import validation, scan warnings, ID normalization, unfollow classification and verification, pacing, progress estimates, filtering, sorting, statistics, HTML escaping, i18n locale detection/placeholder parity/localized timestamps, and the bulk unfollow loop's pausing, cancelling, and rate-limit handling). Also runs before every `npm run build`.
 * **`npm run dev`**: Serve an unminified build at `http://localhost:3000/index.js` for debugging, rebuilt on every request.
 * **`npm run format`**: Apply Biome lint fixes, formatting, and import sorting.
 * **`npm run package:source`**: Generates `source-code.zip` containing all original TypeScript source files and build configurations (excluding `node_modules` and compiled assets) required for store source code reviews.
@@ -52,14 +52,14 @@ npm run package:extension
 Open the generated landing page directly in your browser:
 *   [public/index.html](./public/index.html)
 
-This page features a modern glassmorphic look, including a CSS-only visual mockup of the modal overlay and direct links to Chrome Web Store and Firefox Add-ons.
+This page features a modern glassmorphic look, including an interactive preview mockup of the modal overlay, a 6-language switcher, and direct links to Chrome Web Store and Firefox Add-ons.
 
 ### 3. Run on Instagram
 Use either option below; neither needs the landing page.
 
 #### Option A: Official Extension (Chrome, Edge, Brave, Firefox)
-- **Chrome / Edge / Brave / Kiwi Browser (Android):** Install from the [Chrome Web Store](https://chromewebstore.google.com/detail/unfollowers-for-instagram/lejidbigpihdfpeomhfjlgnhjjeicdkk) or load unpacked extension from [`extension/`](./extension).
-- **Firefox:** Install from [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/unfollowers-for-instagram/) or load temporary add-on via `about:debugging`.
+- **Chrome / Edge / Brave:** Install from the [Chrome Web Store](https://chromewebstore.google.com/detail/unfollowers-for-instagram/lejidbigpihdfpeomhfjlgnhjjeicdkk) or load unpacked extension from [`extension/`](./extension).
+- **Firefox (Desktop & Android):** Install from [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/unfollowers-for-instagram/) or load temporary add-on via `about:debugging`.
 
 > [!NOTE]
 > **Firefox site access:** Firefox lets users turn off an extension's access to `www.instagram.com` (`about:addons` → extension → Permissions). The scanner still launches without it, but the toolbar icon can't detect Instagram tabs. The popup shows an **Allow access to instagram.com** button when access is missing.
@@ -102,11 +102,12 @@ When you run `npm run package:extension`, the build pipeline automatically:
 * **New Unfollower Detection:** Accounts that followed you in the previous scan but no longer do are flagged with a badge and can be filtered.
 * **Fans List:** See the accounts that follow you but you don't follow back, built from the already-scanned followers list with no extra requests. Fans are hidden by default, can't be selected for unfollowing, and accounts you unfollow that still follow you move into this list.
 * **Whitelist / Protected Accounts:** Star accounts to protect them from accidental single or bulk unfollowing. Whitelisted accounts are hidden by default (toggle the **Whitelisted** filter to view or manage them), excluded from **Select All Visible**, stored per-account in `localStorage` across fresh scans, and included in JSON Export/Import backups.
+* **Multi-Language Support (i18n):** Available in 6 languages (**EN, ES, PT, FR, DE, IT**) across the overlay, extension popup, and landing page. Automatically detects the browser language, remembers manual overrides in `localStorage` (`iu_lang`), syncs two-way between the popup and the Instagram overlay, and re-renders live without resetting active filters, search, or selection. Translations live in per-language files (`src/locales/`, `extension/locales/`, `public/locales/`).
 * **Network Scan Abort Safety:** Closing the modal immediately calls `abort()` on an active `AbortController`, halting background API calls and avoiding rate limits.
 * **Page Exit Protection:** Warns the user if they try to close or refresh the tab during an active bulk unfollow process to prevent accidental progress loss.
 * **Custom Layouts:** Toggle between a detailed List View or a compact Grid View.
-* **Detailed Statistics Bar:** View live counts of New Unfollowers, Non-followers, Followers, Fans, Verified profiles, and Private accounts at a glance.
-* **Sorting & Filtering:** Sort by Recently Unfollowed, Username (A-Z/Z-A), Private First, or Verified First. Filter list by New Unfollowers, Non-followers, Followers, Fans, Verified, and Private tags.
+* **Detailed Statistics Bar:** View live counts of New Unfollowers, Non-followers, Followers, Fans, Whitelisted, Verified profiles, and Private accounts at a glance.
+* **Sorting & Filtering:** Sort by Recently Unfollowed, Username (A-Z/Z-A), Private First, or Verified First. Filter list by New Unfollowers, Non-followers, Followers, Fans, Whitelisted, Verified, and Private tags.
 * **Safe Rendering:** All markup is built with an auto-escaping `html` template ([`src/ui/html.ts`](./src/ui/html.ts)), so Instagram profile data and imported values are always HTML-escaped unless explicitly marked as trusted, and imported backups are strictly validated (numeric IDs, valid usernames, `https://` avatar URLs).
 
 ---
@@ -131,13 +132,16 @@ When you run `npm run package:extension`, the build pipeline automatically:
 
 ```
 ├── extension/             # Unpacked Chrome/Firefox browser extension files
+│   ├── locales/           # Per-language popup translation modules (en, es, pt, fr, de, it)
 │   ├── background.js      # Background service worker for dynamic toolbar icon state
 │   ├── manifest.json      # Cross-browser Manifest V3 configuration
 │   ├── popup.html         # Extension popup interface
-│   └── popup.js           # Extension controller & live tab navigation listener
+│   └── popup.js           # Extension controller, two-way i18n sync & live tab listener
 ├── public/
+│   ├── locales/           # Per-language landing page scripts (file:// and https:// safe)
 │   ├── favicon.svg        # Synced automatically from src/assets/icon.svg
-│   └── index.html         # Redesigned glassmorphic landing page template
+│   ├── og-image.png       # 1200x630 Open Graph / social share preview card
+│   └── index.html         # Redesigned glassmorphic landing page with interactive preview
 ├── scripts/
 │   ├── build.js           # esbuild bundle (minifies the embedded CSS); --dev serves an unminified build on :3000
 │   ├── create-extension-icons.js # Syncs master SVG and generates active/dark PNGs
@@ -145,10 +149,12 @@ When you run `npm run package:extension`, the build pipeline automatically:
 │   └── update-html.js     # Post-build script: syncs version and copies bundle to extension/
 ├── src/
 │   ├── assets/            # Master SVG vector assets (icon, badges, filters)
+│   ├── locales/           # Per-language typed overlay dictionaries (en, es, pt, fr, de, it)
 │   ├── api.ts             # REST API scan with retries, cookie readers, shared request headers
 │   ├── unfollow.ts        # Unfollow requests: destroy endpoint, session tokens, result verification
 │   ├── css.d.ts           # TypeScript module declarations for CSS imports
 │   ├── filters.ts         # Pure list filtering, sorting and statistics helpers
+│   ├── i18n.ts            # Locale detection, localStorage persistence and typed t() helper
 │   ├── index.ts           # Entry point: mounts the overlay, scroll lock, scan/import flow
 │   ├── pacing.ts          # Request delays and breaks for scans and bulk unfollows
 │   ├── progress.ts        # Scan progress estimates from the previous scan
@@ -165,7 +171,7 @@ When you run `npm run package:extension`, the build pipeline automatically:
 │       └── views/         # Screens: overlay and login card, cache and cooldown prompts,
 │           │              # scanning, import, error
 │           └── list/      # List view, bulk unfollow loop (DOM-free), JSON export
-├── tests/                 # Vitest unit tests (storage, API, unfollow, filters, pacing, progress, html, bulk unfollow)
+├── tests/                 # Vitest unit tests (storage, API, unfollow, filters, pacing, progress, html, i18n, bulk unfollow)
 ├── tsconfig.json          # TypeScript configuration options
 └── package.json           # Dev scripts & dependencies (esbuild, typescript, biome, vitest, resvg)
 ```

@@ -1,5 +1,6 @@
 import { version as PKG_VERSION } from '../package.json';
 import { fetchFollowings, getCookie, ScanBlockedError } from './api';
+import { t } from './i18n';
 import { estimatePhaseShare, expectedTotalsFromCache, overallProgressPercent } from './progress';
 import {
   applyWhitelist,
@@ -60,7 +61,7 @@ const mountOverlay = () => {
 
 (async () => {
   if (location.hostname !== 'www.instagram.com') {
-    alert('This script must be executed on www.instagram.com!');
+    alert(t('app.wrongHost'));
     return;
   }
 
@@ -73,10 +74,16 @@ const mountOverlay = () => {
   }
 
   let scanAbortController: AbortController | null = null;
-  let currentListController: { cancelBulk: () => void } | null = null;
+  let currentListController: ReturnType<typeof renderList> | null = null;
+  let rerenderView: (() => void) | null = null;
 
   const { overlayEl, unmount } = mountOverlay();
-  const bodyEl = renderOverlayCard(overlayEl, appVersion, () => cleanup());
+  const bodyEl = renderOverlayCard(
+    overlayEl,
+    appVersion,
+    () => cleanup(),
+    () => rerenderView?.()
+  );
 
   // Prevent scroll chaining when interacting with overlay backdrop
   overlayEl.addEventListener(
@@ -137,9 +144,11 @@ const mountOverlay = () => {
   overlayEl.addEventListener('iu-unmount', cleanup, { once: true });
 
   // Render the list view, cancelling any bulk run owned by a previous list
-  const showList = (users: UserNode[], notice?: string) => {
+  const showList = (users: UserNode[], notice?: string, preserveState = false) => {
+    const savedState = preserveState ? currentListController?.getState() : undefined;
     currentListController?.cancelBulk();
     const hydrated = applyWhitelist(users, new Set(getWhitelist(ds_user_id)));
+    rerenderView = () => showList(getCachedFollowings(ds_user_id)?.users ?? hydrated, notice, true);
     currentListController = renderList(
       bodyEl,
       hydrated,
@@ -148,7 +157,8 @@ const mountOverlay = () => {
         onScanFresh: requestScan,
         onImport: () => handleImport(() => showList(getCachedFollowings(ds_user_id)?.users ?? hydrated)),
       },
-      notice
+      notice,
+      savedState
     );
   };
 
@@ -161,12 +171,15 @@ const mountOverlay = () => {
     }
     const cache = getCachedFollowings(ds_user_id);
     currentListController?.cancelBulk();
-    renderScanCooldownPrompt(bodyEl, warning, cache ? () => showList(cache.users) : null, startScanning, cleanup);
+    rerenderView = () =>
+      renderScanCooldownPrompt(bodyEl, warning, cache ? () => showList(cache.users) : null, startScanning, cleanup);
+    rerenderView();
   };
 
   const startScanning = async () => {
     currentListController?.cancelBulk();
     currentListController = null;
+    rerenderView = null;
     if (scanAbortController) {
       scanAbortController.abort();
     }
@@ -187,20 +200,18 @@ const mountOverlay = () => {
         ds_user_id,
         (scanned, phase, done) => {
           const isFollowers = phase === 'followers';
-          const label = isFollowers ? 'Scanning followers list' : 'Scanning following list';
+          const label = isFollowers ? t('scan.followers') : t('scan.following');
 
           // Following takes one request, followers ~25 accounts per request (see progress.ts)
           const phaseShare = estimatePhaseShare(scanned, expected[phase], done);
           progress.setPercent(overallProgressPercent(phase, phaseShare));
-          progress.setStatus(`${label}: ${scanned.toLocaleString()} accounts...`);
+          progress.setStatus(t('scan.accountsStatus', { label, count: scanned.toLocaleString() }));
         },
         (waitMs, attempt, maxAttempts) => {
-          progress.setStatus(
-            `Instagram is limiting requests. Pausing ${Math.round(waitMs / 1000)}s before retrying (attempt ${attempt} of ${maxAttempts})...`
-          );
+          progress.setStatus(t('scan.rateLimit', { seconds: Math.round(waitMs / 1000), attempt, max: maxAttempts }));
         },
         (waitMs) => {
-          progress.setStatus(`Taking a short ${Math.round(waitMs / 1000)}s break so the scan looks less automated...`);
+          progress.setStatus(t('scan.shortBreak', { seconds: Math.round(waitMs / 1000) }));
         },
         signal
       );
@@ -223,17 +234,27 @@ const mountOverlay = () => {
       if (err instanceof ScanBlockedError) {
         recordBlockCooldown(ds_user_id, 'scan');
         const cache = getCachedFollowings(ds_user_id);
-        renderError(
-          bodyEl,
-          'Instagram is temporarily blocking scans',
-          `Instagram refused the ${err.list} list request. This usually happens after several scans in a short time. Wait a few hours before scanning again${cache ? '. Your saved results are still available.' : '.'}`,
-          cache ? { label: 'Use Cache', onClick: () => showList(cache.users) } : { label: 'Close', onClick: cleanup }
-        );
+        const renderBlocked = () => {
+          const listName = t(err.list === 'followers' ? 'scan.list.followers' : 'scan.list.following');
+          renderError(
+            bodyEl,
+            t('scan.blockedTitle'),
+            t(cache ? 'scan.blockedWithCache' : 'scan.blockedMessage', { list: listName }),
+            cache
+              ? { label: t('cache.useCache'), onClick: () => showList(cache.users) }
+              : { label: t('app.close'), onClick: cleanup }
+          );
+        };
+        rerenderView = renderBlocked;
+        renderBlocked();
         return;
       }
 
-      const errMsg = err instanceof Error ? err.message : 'An error occurred while loading followings from Instagram.';
-      renderError(bodyEl, 'Scan Failed', errMsg, { label: 'Try Again', onClick: startScanning });
+      const errMsg = err instanceof Error ? err.message : t('scan.failedDefault');
+      const renderScanErr = () =>
+        renderError(bodyEl, t('scan.failedTitle'), errMsg, { label: t('scan.tryAgain'), onClick: startScanning });
+      rerenderView = renderScanErr;
+      renderScanErr();
     }
   };
 
@@ -255,6 +276,7 @@ const mountOverlay = () => {
 
       currentListController?.cancelBulk();
       currentListController = null;
+      rerenderView = null;
       loadCacheWithScanAnimation(file, bodyEl, ds_user_id, (users) => showList(users), onBack);
       fileInput.value = '';
     };
@@ -264,6 +286,7 @@ const mountOverlay = () => {
 
   // Check cache data
   const showCachePrompt = (cachedData: CacheData) => {
+    rerenderView = () => showCachePrompt(cachedData);
     renderCachePrompt(
       bodyEl,
       cachedData,

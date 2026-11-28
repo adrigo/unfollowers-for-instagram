@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import {
   applyWhitelist,
   getWhitelist,
@@ -19,7 +20,7 @@ export function loadCacheWithScanAnimation(
 ) {
   setElementHTML(
     bodyEl,
-    progressViewHtml({ title: 'Importing cached data...', status: 'Reading backup file...', initialPercent: 25 })
+    progressViewHtml({ title: t('import.title'), status: t('import.reading'), initialPercent: 25 })
   );
   const progress = setupProgressView(bodyEl);
 
@@ -30,7 +31,10 @@ export function loadCacheWithScanAnimation(
     const result = validateAndParseCacheData(content);
 
     if (result.error || !result.data) {
-      renderError(bodyEl, 'Import Failed', result.error ?? 'Unknown error.', { label: 'Back', onClick: onBack });
+      renderError(bodyEl, t('import.failedTitle'), result.error ?? t('import.unknownError'), {
+        label: t('app.back'),
+        onClick: onBack,
+      });
       return;
     }
     const mergedWhitelist = new Set<string>(getWhitelist(dsUserId));
@@ -41,14 +45,14 @@ export function loadCacheWithScanAnimation(
     const importedUsers = applyWhitelist(result.data.users, mergedWhitelist);
 
     progress.setPercent(70);
-    progress.setStatus(`Loading ${importedUsers.length} users from cache...`);
+    progress.setStatus(t('import.loading', { count: importedUsers.length }));
 
     setCachedFollowings(dsUserId, importedUsers, result.data.timestamp);
 
     setTimeout(() => {
       if (!bodyEl.isConnected) return;
       progress.setPercent(100);
-      progress.setStatus('Finalizing list view...');
+      progress.setStatus(t('import.finalizing'));
 
       setTimeout(() => {
         if (!bodyEl.isConnected) return;
@@ -59,7 +63,7 @@ export function loadCacheWithScanAnimation(
 
   reader.onerror = () => {
     if (!bodyEl.isConnected) return;
-    renderError(bodyEl, 'Import Failed', 'Unable to read the selected file.', { label: 'Back', onClick: onBack });
+    renderError(bodyEl, t('import.failedTitle'), t('import.readError'), { label: t('app.back'), onClick: onBack });
   };
 
   reader.readAsText(file);

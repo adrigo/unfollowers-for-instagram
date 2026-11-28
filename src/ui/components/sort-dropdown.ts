@@ -1,18 +1,22 @@
+import { type TranslationKey, t } from '../../i18n';
 import type { SortOption } from '../../types';
 import { html, query, type SafeHtml, setElementHTML } from '../html';
 import { ICONS } from '../icons';
 
 const letters = (text: string) => html`<span class="iu-sort-glyph">${text}</span>`;
 
-const SORT_OPTIONS: { value: SortOption; label: SafeHtml }[] = [
-  { value: 'unfollowed-recent', label: html`${ICONS.newUnfollower} Recently Unfollowed` },
-  { value: 'name-asc', label: html`${letters('AZ')} A-Z (Username)` },
-  { value: 'name-desc', label: html`${letters('ZA')} Z-A (Username)` },
-  { value: 'private-first', label: html`${ICONS.private} Private First` },
-  { value: 'verified-first', label: html`${ICONS.verified} Verified First` },
+const SORT_OPTIONS: { value: SortOption; icon: SafeHtml; labelKey: TranslationKey }[] = [
+  { value: 'unfollowed-recent', icon: ICONS.newUnfollower, labelKey: 'sort.recent' },
+  { value: 'name-asc', icon: letters('AZ'), labelKey: 'sort.nameAsc' },
+  { value: 'name-desc', icon: letters('ZA'), labelKey: 'sort.nameDesc' },
+  { value: 'private-first', icon: ICONS.private, labelKey: 'sort.privateFirst' },
+  { value: 'verified-first', icon: ICONS.verified, labelKey: 'sort.verifiedFirst' },
 ];
 
-const labelFor = (value: SortOption) => SORT_OPTIONS.find((o) => o.value === value)!.label;
+const labelFor = (value: SortOption) => {
+  const opt = SORT_OPTIONS.find((o) => o.value === value)!;
+  return html`${opt.icon} ${t(opt.labelKey)}`;
+};
 
 export const sortDropdownHtml = (selected: SortOption): SafeHtml => html`
   <div class="iu-custom-dropdown" id="iu-sort-dropdown">
@@ -21,7 +25,7 @@ export const sortDropdownHtml = (selected: SortOption): SafeHtml => html`
       <span class="iu-arrow" id="iu-sort-arrow">▼</span>
     </div>
     <div class="iu-dropdown-options" id="iu-sort-options" role="listbox">
-      ${SORT_OPTIONS.map((o) => html`<div class="iu-dropdown-option" role="option" tabindex="0" data-value="${o.value}">${o.label}</div>`)}
+      ${SORT_OPTIONS.map((o) => html`<div class="iu-dropdown-option" role="option" tabindex="0" data-value="${o.value}">${o.icon} ${t(o.labelKey)}</div>`)}
     </div>
   </div>
 `;
