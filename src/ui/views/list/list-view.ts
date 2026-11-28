@@ -24,6 +24,7 @@ import { html, query, type SafeHtml, setElementHTML } from '../../html';
 import { BADGE_SPRITE, ICONS } from '../../icons';
 import { type BulkUnfollowResult, createBulkUnfollow } from './bulk-unfollow';
 import { downloadCacheExport } from './export';
+import { computeVirtualRange } from './virtual-window';
 
 export interface ListActions {
   onScanFresh: () => void;
@@ -166,6 +167,104 @@ export function renderList(
 
   // Filtered reference for exports and bulk actions
   let currentFilteredList: UserNode[] = [];
+  const OVERSCAN_PX = 250;
+  let lastRangeStart = -1;
+  let lastRangeEnd = -1;
+  let measuredRowHeight = 0;
+
+  const topSpacer = document.createElement('div');
+  topSpacer.className = 'iu-virtual-spacer';
+  topSpacer.setAttribute('aria-hidden', 'true');
+
+  const bottomSpacer = document.createElement('div');
+  bottomSpacer.className = 'iu-virtual-spacer';
+  bottomSpacer.setAttribute('aria-hidden', 'true');
+
+  const getLayoutMetrics = () => {
+    const style = getComputedStyle(listEl);
+    const gap = Number.parseFloat(style.rowGap || style.gap) || 12;
+    let columns = 1;
+    if (isGridView) {
+      const cols = style.gridTemplateColumns.split(' ').filter((s) => s.endsWith('px')).length;
+      columns = Math.max(1, cols);
+    }
+    const rowHeight = measuredRowHeight || (isGridView ? 150 : 58);
+    return { columns, rowHeight, gap };
+  };
+
+  const renderVirtualWindow = (force = false) => {
+    if (currentFilteredList.length === 0) return;
+
+    const { columns, rowHeight, gap } = getLayoutMetrics();
+    const range = computeVirtualRange({
+      scrollTop: listEl.scrollTop,
+      viewportHeight: listEl.clientHeight || 500,
+      totalItems: currentFilteredList.length,
+      columns,
+      rowHeight,
+      gap,
+      overscanPx: OVERSCAN_PX,
+    });
+
+    if (!force && range.startIndex === lastRangeStart && range.endIndex === lastRangeEnd) {
+      return;
+    }
+    lastRangeStart = range.startIndex;
+    lastRangeEnd = range.endIndex;
+
+    const slice = currentFilteredList.slice(range.startIndex, range.endIndex);
+    const cardEls = cards.getCards(slice);
+    const fragment = document.createDocumentFragment();
+
+    if (range.topHeight > 0) {
+      topSpacer.style.height = `${range.topHeight}px`;
+      fragment.append(topSpacer);
+    }
+    slice.forEach((user, i) => {
+      syncCardState(cardEls[i], selectedUserIds.has(user.id), bulk.isRunning);
+      fragment.append(cardEls[i]);
+    });
+    if (range.bottomHeight > 0) {
+      bottomSpacer.style.height = `${range.bottomHeight}px`;
+      fragment.append(bottomSpacer);
+    }
+
+    listEl.replaceChildren(fragment);
+
+    // Refine row height from the real rendered card once per layout mode
+    if (!measuredRowHeight && cardEls[0]) {
+      const realHeight = cardEls[0].getBoundingClientRect().height;
+      if (realHeight > 0 && Math.abs(realHeight - rowHeight) > 1) {
+        measuredRowHeight = realHeight;
+        renderVirtualWindow(true);
+      }
+    }
+  };
+
+  let scrollRaf = 0;
+  listEl.addEventListener(
+    'scroll',
+    () => {
+      if (scrollRaf) return;
+      scrollRaf = requestAnimationFrame(() => {
+        scrollRaf = 0;
+        if (listEl.isConnected) renderVirtualWindow(false);
+      });
+    },
+    { passive: true }
+  );
+
+  if (typeof ResizeObserver !== 'undefined') {
+    const resizeObserver = new ResizeObserver(() => {
+      if (!listEl.isConnected) {
+        resizeObserver.disconnect();
+        return;
+      }
+      measuredRowHeight = 0;
+      renderVirtualWindow(true);
+    });
+    resizeObserver.observe(listEl);
+  }
 
   let toastTimer: ReturnType<typeof setTimeout> | undefined;
   const showToast = (message: string) => {
@@ -199,17 +298,7 @@ export function renderList(
     selectAllCheck.checked = selectable.length > 0 && selectable.every((u) => selectedUserIds.has(u.id));
   };
 
-  const updateUIList = () => {
-    currentFilteredList = sortUsers(filterUsers(activeUsers, filterState, searchInput.value), currentSortBy);
-
-    // Unselect accounts hidden by a sidebar filter, so bulk unfollow only acts on what the
-    // filters show. Search is ignored here: it only hides cards while typing.
-    const matchingFilters = new Set(filterUsers(activeUsers, filterState, '').map((u) => u.id));
-    for (const id of selectedUserIds) {
-      if (!matchingFilters.has(id)) selectedUserIds.delete(id);
-    }
-    updateBulkButton();
-
+  const updateCountText = () => {
     // The list mixes accounts you follow with fans, so report both totals separately
     const fanCount = activeUsers.filter((u) => u.isFan).length;
     const followingCount = activeUsers.length - fanCount;
@@ -222,6 +311,27 @@ export function renderList(
             fans: fanCount,
           })
         : t('list.showing', { shown: currentFilteredList.length, total: activeUsers.length });
+  };
+
+  const updateUIList = () => {
+    const searchVal = searchInput.value;
+    currentFilteredList = sortUsers(filterUsers(activeUsers, filterState, searchVal), currentSortBy);
+
+    // Unselect accounts hidden by a sidebar filter, so bulk unfollow only acts on what the
+    // filters show. Search is ignored here: it only hides cards while typing.
+    if (selectedUserIds.size > 0) {
+      const filterOnlyUsers = searchVal.trim() ? filterUsers(activeUsers, filterState, '') : currentFilteredList;
+      const matchingFilters = new Set(filterOnlyUsers.map((u) => u.id));
+      for (const id of selectedUserIds) {
+        if (!matchingFilters.has(id)) selectedUserIds.delete(id);
+      }
+    }
+    updateBulkButton();
+    updateCountText();
+
+    lastRangeStart = -1;
+    lastRangeEnd = -1;
+    listEl.scrollTop = 0;
 
     if (currentFilteredList.length === 0) {
       setElementHTML(
@@ -236,15 +346,7 @@ export function renderList(
       return;
     }
 
-    // Reuse card elements across renders; only new or changed users are built
-    const cardEls = cards.getCards(currentFilteredList);
-    const fragment = document.createDocumentFragment();
-    currentFilteredList.forEach((user, i) => {
-      syncCardState(cardEls[i], selectedUserIds.has(user.id), bulk.isRunning);
-      fragment.append(cardEls[i]);
-    });
-    listEl.replaceChildren(fragment);
-
+    renderVirtualWindow(true);
     syncSelectAllState();
   };
 
@@ -381,10 +483,41 @@ export function renderList(
         whitelist.delete(id);
       }
       setWhitelist(dsUserId, whitelist);
-      activeUsers = activeUsers.map((u) => (u.id === id ? { ...u, isWhitelisted: willWhitelist } : u));
+      let updatedUser: UserNode | undefined;
+      activeUsers = activeUsers.map((u) => {
+        if (u.id !== id) return u;
+        updatedUser = { ...u, isWhitelisted: willWhitelist };
+        return updatedUser;
+      });
       cards.delete(id);
-      setCachedFollowings(dsUserId, activeUsers);
-      refresh();
+
+      const oldCard = whitelistBtn.closest<HTMLElement>('.iu-user-card');
+      const idx = currentFilteredList.findIndex((u) => u.id === id);
+      const stillMatches = updatedUser ? filterUsers([updatedUser], filterState, searchInput.value).length > 0 : false;
+
+      if (updatedUser && stillMatches && idx !== -1 && oldCard) {
+        currentFilteredList[idx] = updatedUser;
+        const [newCard] = cards.getCards([updatedUser]);
+        syncCardState(newCard, selectedUserIds.has(id), bulk.isRunning);
+        oldCard.replaceWith(newCard);
+        updateBulkButton();
+        syncSelectAllState();
+        updateStatsPanel(bodyEl, activeUsers);
+      } else if (!stillMatches && idx !== -1 && oldCard) {
+        currentFilteredList.splice(idx, 1);
+        updateBulkButton();
+        updateCountText();
+        syncSelectAllState();
+        updateStatsPanel(bodyEl, activeUsers);
+        if (currentFilteredList.length === 0) {
+          updateUIList();
+        } else {
+          renderVirtualWindow(true);
+        }
+      } else {
+        refresh();
+      }
+
       const label = user ? `@${user.username}` : t('toast.accountFallback');
       showToast(t(willWhitelist ? 'toast.whitelisted' : 'toast.unwhitelisted', { label }));
       return;
@@ -539,6 +672,9 @@ export function renderList(
     isGridView = !isGridView;
     layoutBtn.textContent = isGridView ? t('list.listView') : t('list.gridView');
     listEl.classList.toggle('grid-view', isGridView);
+    measuredRowHeight = 0;
+    listEl.scrollTop = 0;
+    renderVirtualWindow(true);
   });
 
   // Debounced so typing doesn't re-render the list on every keystroke

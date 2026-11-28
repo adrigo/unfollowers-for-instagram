@@ -41,7 +41,7 @@ npm run package:extension
 
 * **`npm run package:extension`**: Executes `npm run build`, runs `scripts/create-extension-icons.js` to render PNG icons, bundles `source-code.zip` for Firefox source code review, and packages store-ready `extension.zip` in the root folder.
 * **`npm run typecheck`** / **`npm run lint`**: Type-check with `tsc` and check linting, formatting, and import order with [Biome](https://biomejs.dev). Both run automatically before every `npm run build`.
-* **`npm test`**: Run the [Vitest](https://vitest.dev) unit tests in `tests/` (cache merging, import validation, scan warnings, ID normalization, unfollow classification and verification, pacing, progress estimates, filtering, sorting, statistics, HTML escaping, i18n locale detection/placeholder parity/localized timestamps, and the bulk unfollow loop's pausing, cancelling, and rate-limit handling). Also runs before every `npm run build`.
+* **`npm test`**: Run the [Vitest](https://vitest.dev) unit tests in `tests/` (cache merging, import validation, scan warnings, ID normalization, unfollow classification and verification, pacing, progress estimates, filtering, sorting, statistics, HTML escaping, i18n locale detection/placeholder parity/localized timestamps, virtual window math, and the bulk unfollow loop's pausing, cancelling, and rate-limit handling). Also runs before every `npm run build`.
 * **`npm run dev`**: Serve an unminified build at `http://localhost:3000/index.js` for debugging, rebuilt on every request.
 * **`npm run format`**: Apply Biome lint fixes, formatting, and import sorting.
 * **`npm run package:source`**: Generates `source-code.zip` containing all original TypeScript source files and build configurations (excluding `node_modules` and compiled assets) required for store source code reviews.
@@ -106,6 +106,7 @@ When you run `npm run package:extension`, the build pipeline automatically:
 * **Network Scan Abort Safety:** Closing the modal immediately calls `abort()` on an active `AbortController`, halting background API calls and avoiding rate limits.
 * **Page Exit Protection:** Warns the user if they try to close or refresh the tab during an active bulk unfollow process to prevent accidental progress loss.
 * **Custom Layouts:** Toggle between a detailed List View or a compact Grid View.
+* **Virtualized List & Grid Rendering:** Uses windowed virtual scrolling (mounting only visible cards plus a `250px` overscan buffer and unmounting off-screen cards) so large accounts with thousands of followers stay smooth during scrolling, searching, filtering, and language switches.
 * **Detailed Statistics Bar:** View live counts of New Unfollowers, Non-followers, Followers, Fans, Whitelisted, Verified profiles, and Private accounts at a glance.
 * **Sorting & Filtering:** Sort by Recently Unfollowed, Username (A-Z/Z-A), Private First, or Verified First. Filter list by New Unfollowers, Non-followers, Followers, Fans, Whitelisted, Verified, and Private tags.
 * **Safe Rendering:** All markup is built with an auto-escaping `html` template ([`src/ui/html.ts`](./src/ui/html.ts)), so Instagram profile data and imported values are always HTML-escaped unless explicitly marked as trusted, and imported backups are strictly validated (numeric IDs, valid usernames, `https://` avatar URLs).
@@ -170,8 +171,8 @@ When you run `npm run package:extension`, the build pipeline automatically:
 │       │                  # bulk progress banner, prompt, dialog, progress view
 │       └── views/         # Screens: overlay and login card, cache and cooldown prompts,
 │           │              # scanning, import, error
-│           └── list/      # List view, bulk unfollow loop (DOM-free), JSON export
-├── tests/                 # Vitest unit tests (storage, API, unfollow, filters, pacing, progress, html, i18n, bulk unfollow)
+│           └── list/      # List view, virtual window math, bulk unfollow loop (DOM-free), JSON export
+├── tests/                 # Vitest unit tests (storage, API, unfollow, filters, pacing, progress, html, i18n, virtual window, bulk unfollow)
 ├── tsconfig.json          # TypeScript configuration options
 └── package.json           # Dev scripts & dependencies (esbuild, typescript, biome, vitest, resvg)
 ```

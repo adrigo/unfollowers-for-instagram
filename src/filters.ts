@@ -6,8 +6,9 @@ export const filterUsers = (users: UserNode[], filterState: UserFilterState, sea
 
   return users.filter((u) => {
     // Search filter
-    const matchesSearch = u.username.toLowerCase().includes(term) || u.fullName.toLowerCase().includes(term);
-    if (!matchesSearch) return false;
+    if (term && !u.username.toLowerCase().includes(term) && !u.fullName.toLowerCase().includes(term)) {
+      return false;
+    }
 
     // Follower filter: fans and whitelisted accounts each have their own independent toggle
     const matchesStatus = u.isFan
@@ -28,7 +29,8 @@ export const filterUsers = (users: UserNode[], filterState: UserFilterState, sea
   });
 };
 
-const byUsername = (a: UserNode, b: UserNode) => a.username.localeCompare(b.username);
+const usernameCollator = new Intl.Collator(undefined, { sensitivity: 'base' });
+const byUsername = (a: UserNode, b: UserNode) => usernameCollator.compare(a.username, b.username);
 
 // Put accounts with the flag first, then sort alphabetically
 const flagFirst =

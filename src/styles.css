@@ -763,6 +763,17 @@
   gap: 0.75rem;
   padding-right: 0.25rem;
   overscroll-behavior: contain;
+  contain: layout paint;
+}
+
+.iu-virtual-spacer {
+  width: 100%;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+.iu-list-container.grid-view .iu-virtual-spacer {
+  grid-column: 1 / -1;
 }
 
 .iu-list-container::-webkit-scrollbar {
@@ -791,6 +802,7 @@
   gap: 0.5rem;
   transition: border-color 0.2s;
   position: relative;
+  contain: layout style;
 }
 
 .iu-user-card:hover {
