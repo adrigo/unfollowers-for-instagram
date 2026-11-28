@@ -34,7 +34,7 @@ export function renderList(
   actions: ListActions,
   notice?: string,
   initialState?: ListViewState
-): { cancelBulk: () => void; getState: () => ListViewState } {
+): { cancelBulk: () => void; isBulkRunning: () => boolean; getState: () => ListViewState } {
   let activeUsers = [...initialUsers];
   const filterState: UserFilterState = initialState
     ? { ...initialState.filterState }
@@ -424,6 +424,7 @@ export function renderList(
 
   return {
     cancelBulk: () => bulk.cancel(),
+    isBulkRunning: () => bulk.isRunning,
     getState: () => ({
       filterState: { ...filterState },
       sortBy: currentSortBy,

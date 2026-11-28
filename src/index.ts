@@ -26,6 +26,7 @@ import {
   renderScanCooldownPrompt,
   renderScanning,
 } from './ui';
+import { closeActiveDialog } from './ui/components/dialog';
 
 const appVersion =
   typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.getManifest
@@ -119,8 +120,65 @@ const mountOverlay = () => {
   document.body.style.overflow = 'hidden';
   document.documentElement.style.overflow = 'hidden';
 
+  const isTextEntryTarget = (target: EventTarget | null): boolean => {
+    if (!(target instanceof HTMLElement)) return false;
+    if (target.isContentEditable) return true;
+    if (target.tagName === 'TEXTAREA' || target.tagName === 'SELECT') return true;
+    if (target instanceof HTMLInputElement) {
+      return !['checkbox', 'radio', 'button', 'submit', 'reset', 'file'].includes(target.type);
+    }
+    return false;
+  };
+
+  // Keyboard shortcuts (capture phase on window so instagram.com's own handlers don't swallow / or Esc)
+  const onKeyDown = (e: KeyboardEvent) => {
+    if (e.key === 'Escape') {
+      if (closeActiveDialog(bodyEl)) {
+        e.stopPropagation();
+        return;
+      }
+      const historyClose = overlayEl.querySelector<HTMLButtonElement>('[data-history-close]');
+      if (historyClose) {
+        e.stopPropagation();
+        historyClose.click();
+        return;
+      }
+      if (overlayEl.querySelector('#iu-sort-options.show')) {
+        e.stopPropagation();
+        overlayEl.querySelector<HTMLElement>('#iu-sort-trigger')?.click();
+        return;
+      }
+      const active = document.activeElement;
+      if (active instanceof HTMLElement && overlayEl.contains(active) && isTextEntryTarget(active)) {
+        e.stopPropagation();
+        active.blur();
+        return;
+      }
+      if (!currentListController?.isBulkRunning()) {
+        e.stopPropagation();
+        cleanup();
+      }
+      return;
+    }
+
+    if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      if (isTextEntryTarget(e.target)) return;
+      if (overlayEl.querySelector('.iu-dialog')) return;
+      const searchInput = overlayEl.querySelector<HTMLInputElement>('#iu-search');
+      if (searchInput && !searchInput.disabled) {
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+        searchInput.focus();
+        searchInput.select();
+      }
+    }
+  };
+  window.addEventListener('keydown', onKeyDown, true);
+
   // Close functionality
   const cleanup = () => {
+    window.removeEventListener('keydown', onKeyDown, true);
     if (scanAbortController) {
       scanAbortController.abort();
       scanAbortController = null;

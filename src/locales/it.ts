@@ -80,7 +80,7 @@ export const it: Dictionary = {
   'import.readError': 'Impossibile leggere il file selezionato.',
 
   'list.searchTitle': 'Cerca:',
-  'list.searchPlaceholder': 'Username o nome...',
+  'list.searchPlaceholder': 'Username o nome (/)',
   'list.unfollowCount': 'Smetti di seguire ({count})',
   'list.filtersAndOptions': 'Filtri e opzioni',
   'list.newScan': 'Scansiona',

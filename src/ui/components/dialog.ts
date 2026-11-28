@@ -16,6 +16,14 @@ export interface DialogOptions {
 // Close function of the dialog open in each view, so a new one replaces it
 const openDialogs = new WeakMap<HTMLElement, (confirmed: boolean) => void>();
 
+// Close whichever dialog is currently open in `root`, if any
+export function closeActiveDialog(root: HTMLElement): boolean {
+  const close = openDialogs.get(root);
+  if (!close) return false;
+  close(false);
+  return true;
+}
+
 // Show a dialog over the view rendered in `root` (the overlay body) without blocking the page.
 // Resolves true when confirmed, false when cancelled or replaced by another dialog. It goes away
 // with the view, since rendering the next view replaces everything in `root`.
@@ -71,6 +79,7 @@ export function showDialog(root: HTMLElement, options: DialogOptions): Promise<b
     }
     dialog.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
+        e.stopPropagation();
         close(false);
       } else if (e.key === 'Tab') {
         e.preventDefault();

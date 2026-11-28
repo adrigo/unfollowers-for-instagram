@@ -85,7 +85,7 @@ export const en = {
 
   // List view & sidebar
   'list.searchTitle': 'Search:',
-  'list.searchPlaceholder': 'Username or name...',
+  'list.searchPlaceholder': 'Username or name (/)',
   'list.unfollowCount': 'Unfollow ({count})',
   'list.filtersAndOptions': 'Filters & Options',
   'list.newScan': 'New Scan',
