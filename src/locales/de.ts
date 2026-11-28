@@ -84,6 +84,7 @@ export const de: Dictionary = {
   'list.unfollowCount': 'Entfolgen ({count})',
   'list.filtersAndOptions': 'Filter & Optionen',
   'list.newScan': 'Neuer Scan',
+  'list.history': 'Verlauf',
   'list.import': 'Import',
   'list.export': 'Export',
   'list.sortByTitle': 'Sortieren:',
@@ -136,6 +137,7 @@ export const de: Dictionary = {
   'toast.accountFallback': 'Konto',
   'toast.whitelisted': '{label} zur Whitelist hinzugefügt',
   'toast.unwhitelisted': '{label} von der Whitelist entfernt',
+  'toast.unfollowed': '{label} entfolgt',
 
   'bulk.unfollowingInit': 'Entfolgen: 0/0',
   'bulk.unfollowingProgress': 'Entfolgen: {current} / {total} (@{username})',
@@ -191,4 +193,11 @@ export const de: Dictionary = {
   'time.mins': 'Min.',
   'time.second': 'Sekunde',
   'time.seconds': 'Sekunden',
+
+  'history.title': 'Entfolgen-Verlauf',
+  'history.count': '{count} gespeichert',
+  'history.empty':
+    'Noch keine Entfolgungen aufgezeichnet. Entfolgte Konten erscheinen hier, damit du sie leicht wiederfindest.',
+  'history.clear': 'Verlauf löschen',
+  'history.cleared': 'Entfolgen-Verlauf gelöscht',
 };

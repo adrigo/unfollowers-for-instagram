@@ -4,6 +4,7 @@ import { getWhitelist, setWhitelist } from '../../../storage';
 import type { SortOption, UserFilterState, UserNode } from '../../../types';
 import { bulkBannerHtml, setupBulkBanner } from '../../components/bulk-banner';
 import { filterPanelHtml, setupFilterPanel } from '../../components/filter-panel';
+import { showHistoryModal } from '../../components/history-modal';
 import { setupSortDropdown, sortDropdownHtml } from '../../components/sort-dropdown';
 import { statsPanelHtml, updateStatsPanel } from '../../components/stats-panel';
 import { createCardCache, syncCardState } from '../../components/user-card';
@@ -76,10 +77,11 @@ export function renderList(
 
         <!-- Collapsible Drawer Container (Always visible on desktop, collapsed by default on mobile) -->
         <div class="iu-sidebar-drawer" id="iu-sidebar-drawer">
-          <!-- Quick Controls (New Scan, Import, Export) -->
+          <!-- Quick Controls (New Scan, History, Import, Export) -->
           <div class="iu-sidebar-section iu-sidebar-actions">
             <div class="iu-btn-group">
               <button class="iu-btn-export" id="iu-sidebar-scan-btn">${t('list.newScan')}</button>
+              <button class="iu-btn-export" id="iu-history-btn">${t('list.history')}</button>
             </div>
             <div class="iu-btn-group">
               <button class="iu-btn-export" id="iu-import-btn">${t('list.import')}</button>
@@ -132,6 +134,7 @@ export function renderList(
   const searchInput = query<HTMLInputElement>(bodyEl, '#iu-search');
   if (initialState?.search) searchInput.value = initialState.search;
   const countTextEl = query(bodyEl, '#iu-count-text');
+  const historyBtn = query<HTMLButtonElement>(bodyEl, '#iu-history-btn');
   const importBtn = query<HTMLButtonElement>(bodyEl, '#iu-import-btn');
   const exportBtn = query<HTMLButtonElement>(bodyEl, '#iu-export-btn');
   const bulkUnfollowBtn = query<HTMLButtonElement>(bodyEl, '#iu-bulk-unfollow-btn');
@@ -174,7 +177,7 @@ export function renderList(
   };
 
   const setBulkInputsDisabled = (disabled: boolean) => {
-    for (const el of [selectAllCheck, searchInput, ...filterInputs, importBtn, exportBtn]) {
+    for (const el of [selectAllCheck, searchInput, ...filterInputs, historyBtn, importBtn, exportBtn]) {
       el.disabled = disabled;
     }
     const langSelect = document.getElementById('iu-lang-select') as HTMLSelectElement | null;
@@ -264,6 +267,7 @@ export function renderList(
     getActiveUsers: () => activeUsers,
     applyUnfollow,
     setBulkInputsDisabled,
+    showToast,
     refresh,
   };
 
@@ -396,6 +400,9 @@ export function renderList(
     }, 150);
   });
 
+  historyBtn.addEventListener('click', () => {
+    showHistoryModal(bodyEl, dsUserId, () => showToast(t('history.cleared')));
+  });
   exportBtn.addEventListener('click', () => downloadCacheExport(dsUserId, activeUsers, getWhitelist(dsUserId)));
   importBtn.addEventListener('click', actions.onImport);
   query(bodyEl, '#iu-sidebar-scan-btn').addEventListener('click', () => {

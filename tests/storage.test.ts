@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   applyWhitelist,
   BLOCK_COOLDOWN_MS,
+  clearUnfollowLog,
   DAILY_SCAN_LIMIT,
   formatCacheAge,
   getBlockCooldown,
@@ -10,14 +11,17 @@ import {
   getScanHistory,
   getScanWarning,
   getUnfollowHistory,
+  getUnfollowLog,
   getWhitelist,
   mergeCacheWithFreshScan,
   recordBlockCooldown,
   recordScan,
   recordUnfollow,
+  recordUnfollowLog,
   SCAN_COOLDOWN_MS,
   setCachedFollowings,
   setWhitelist,
+  UNFOLLOW_LOG_LIMIT,
   validateAndParseCacheData,
 } from '../src/storage';
 import type { CacheData, UserNode } from '../src/types';
@@ -372,5 +376,53 @@ describe('whitelist storage', () => {
     const users = [user('1'), user('2', { isWhitelisted: true }), user('3', { isFan: true, followsViewer: true })];
     const hydrated = applyWhitelist(users, new Set(['1', '3']));
     expect(hydrated.map((u) => Boolean(u.isWhitelisted))).toEqual([true, false, false]);
+  });
+});
+
+describe('unfollow log storage', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  const mockStorage = () => {
+    const store = new Map<string, string>();
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => store.get(key) ?? null,
+      setItem: (key: string, value: string) => store.set(key, value),
+      removeItem: (key: string) => store.delete(key),
+    });
+    return store;
+  };
+
+  it('records newest-first, deduplicates by id, and clears cleanly', () => {
+    mockStorage();
+    recordUnfollowLog('me', user('1', { username: 'alice', fullName: 'Alice' }), 1000);
+    recordUnfollowLog('me', user('2', { username: 'bob', fullName: 'Bob' }), 2000);
+    recordUnfollowLog('me', user('1', { username: 'alice', fullName: 'Alice A.' }), 3000);
+
+    expect(getUnfollowLog('me')).toEqual([
+      { id: '1', username: 'alice', fullName: 'Alice A.', timestamp: 3000 },
+      { id: '2', username: 'bob', fullName: 'Bob', timestamp: 2000 },
+    ]);
+    expect(getUnfollowLog('other')).toEqual([]);
+
+    clearUnfollowLog('me');
+    expect(getUnfollowLog('me')).toEqual([]);
+  });
+
+  it('caps the log at UNFOLLOW_LOG_LIMIT entries', () => {
+    mockStorage();
+    for (let i = 1; i <= UNFOLLOW_LOG_LIMIT + 15; i++) {
+      recordUnfollowLog('me', user(String(i)), i * 1000);
+    }
+    const entries = getUnfollowLog('me');
+    expect(entries).toHaveLength(UNFOLLOW_LOG_LIMIT);
+    expect(entries[0].id).toBe(String(UNFOLLOW_LOG_LIMIT + 15));
+  });
+
+  it('returns an empty list for corrupted log storage', () => {
+    const store = mockStorage();
+    store.set('iu_unfollow_log_me', '{broken');
+    expect(getUnfollowLog('me')).toEqual([]);
   });
 });

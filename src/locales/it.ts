@@ -84,6 +84,7 @@ export const it: Dictionary = {
   'list.unfollowCount': 'Smetti di seguire ({count})',
   'list.filtersAndOptions': 'Filtri e opzioni',
   'list.newScan': 'Scansiona',
+  'list.history': 'Cronologia',
   'list.import': 'Importa',
   'list.export': 'Esporta',
   'list.sortByTitle': 'Ordina per:',
@@ -136,6 +137,7 @@ export const it: Dictionary = {
   'toast.accountFallback': 'Account',
   'toast.whitelisted': '{label} aggiunto alla whitelist',
   'toast.unwhitelisted': '{label} rimosso dalla whitelist',
+  'toast.unfollowed': 'Non segui più {label}',
 
   'bulk.unfollowingInit': 'Rimozione: 0/0',
   'bulk.unfollowingProgress': 'Rimozione: {current} / {total} (@{username})',
@@ -190,4 +192,11 @@ export const it: Dictionary = {
   'time.mins': 'min',
   'time.second': 'secondo',
   'time.seconds': 'secondi',
+
+  'history.title': 'Cronologia unfollow',
+  'history.count': '{count} salvati',
+  'history.empty':
+    'Nessun unfollow registrato. Gli account che smetti di seguire appariranno qui per ritrovarli facilmente.',
+  'history.clear': 'Cancella cronologia',
+  'history.cleared': 'Cronologia cancellata',
 };

@@ -7,6 +7,7 @@ import {
   getUnfollowHistory,
   recordBlockCooldown,
   recordUnfollow,
+  recordUnfollowLog,
   setCachedFollowings,
 } from '../../../storage';
 import type { UserNode } from '../../../types';
@@ -29,6 +30,7 @@ export interface UnfollowFlowContext {
   getActiveUsers: () => UserNode[];
   applyUnfollow: (id: string) => void;
   setBulkInputsDisabled: (disabled: boolean) => void;
+  showToast: (message: string) => void;
   refresh: () => void;
 }
 
@@ -60,7 +62,7 @@ export async function confirmSingleUnfollow(
   user: UserNode,
   btn: HTMLButtonElement
 ): Promise<void> {
-  const { bodyEl, listEl, dsUserId, bulk, getActiveUsers, applyUnfollow, refresh } = ctx;
+  const { bodyEl, listEl, dsUserId, bulk, getActiveUsers, applyUnfollow, showToast, refresh } = ctx;
   const guardNotice = buildUnfollowWarnings(dsUserId, 1);
   const confirmed = await showDialog(bodyEl, {
     title: t('dialog.unfollowSingleTitle', { username: user.username }),
@@ -79,8 +81,10 @@ export async function confirmSingleUnfollow(
     if (res.ok) {
       setUnfollowButtonState(btn, 'done');
       recordUnfollow(dsUserId);
+      recordUnfollowLog(dsUserId, user);
       applyUnfollow(user.id);
       setCachedFollowings(dsUserId, getActiveUsers());
+      showToast(t('toast.unfollowed', { label: `@${user.username}` }));
       setTimeout(() => {
         if (listEl.isConnected && !bulk.isRunning) refresh();
       }, 800);
@@ -187,6 +191,7 @@ export async function confirmBulkUnfollow(ctx: UnfollowFlowContext, users: UserN
         const cardBtn = findCardButton(user.id);
         if (ok) {
           recordUnfollow(dsUserId);
+          recordUnfollowLog(dsUserId, user);
           applyUnfollow(user.id);
         }
         if (cardBtn) setUnfollowButtonState(cardBtn, ok ? 'done' : 'failed');

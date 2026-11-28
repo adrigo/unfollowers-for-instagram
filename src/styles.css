@@ -1348,3 +1348,96 @@
   background: #161412;
   color: #f7f1e8;
 }
+
+/* Unfollow History Modal */
+.iu-history-panel {
+  width: 100%;
+  max-width: 440px;
+  max-height: min(75vh, 520px);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.1rem 1.25rem;
+}
+
+.iu-history-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.iu-history-title-group {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.iu-history-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #f7f1e8;
+}
+
+.iu-history-count {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #ada79d;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+  padding: 0.12rem 0.5rem;
+  white-space: nowrap;
+}
+
+.iu-history-list {
+  flex: 1;
+  min-height: 120px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding-right: 0.2rem;
+}
+
+.iu-history-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.iu-history-user {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 0.1rem;
+}
+
+.iu-history-time {
+  font-size: 0.74rem;
+  color: #ada79d;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.iu-history-empty {
+  text-align: center;
+  color: #ada79d;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  padding: 2rem 0.75rem;
+}
+
+.iu-history-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding-top: 0.25rem;
+}

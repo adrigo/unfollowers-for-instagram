@@ -84,6 +84,7 @@ export const es: Dictionary = {
   'list.unfollowCount': 'Dejar de seguir ({count})',
   'list.filtersAndOptions': 'Filtros y opciones',
   'list.newScan': 'Escanear',
+  'list.history': 'Historial',
   'list.import': 'Importar',
   'list.export': 'Exportar',
   'list.sortByTitle': 'Ordenar por:',
@@ -136,6 +137,7 @@ export const es: Dictionary = {
   'toast.accountFallback': 'Usuario',
   'toast.whitelisted': '{label} añadido a la lista blanca',
   'toast.unwhitelisted': '{label} quitado de la lista blanca',
+  'toast.unfollowed': 'Dejaste de seguir a {label}',
 
   'bulk.unfollowingInit': 'Dejando de seguir: 0/0',
   'bulk.unfollowingProgress': 'Dejando de seguir: {current} / {total} (@{username})',
@@ -191,4 +193,11 @@ export const es: Dictionary = {
   'time.mins': 'min',
   'time.second': 'segundo',
   'time.seconds': 'segundos',
+
+  'history.title': 'Historial de unfollows',
+  'history.count': '{count} guardados',
+  'history.empty':
+    'Aún no hay unfollows registrados. Las cuentas que dejes de seguir aparecerán aquí para poder volver a visitarlas.',
+  'history.clear': 'Limpiar historial',
+  'history.cleared': 'Historial de unfollows borrado',
 };

@@ -89,6 +89,7 @@ export const en = {
   'list.unfollowCount': 'Unfollow ({count})',
   'list.filtersAndOptions': 'Filters & Options',
   'list.newScan': 'New Scan',
+  'list.history': 'History',
   'list.import': 'Import',
   'list.export': 'Export',
   'list.sortByTitle': 'Sort By:',
@@ -145,6 +146,7 @@ export const en = {
   'toast.accountFallback': 'Account',
   'toast.whitelisted': '{label} added to whitelist',
   'toast.unwhitelisted': '{label} removed from whitelist',
+  'toast.unfollowed': '{label} unfollowed',
 
   // Bulk banner & dialogs
   'bulk.unfollowingInit': 'Unfollowing: 0/0',
@@ -202,6 +204,13 @@ export const en = {
   'time.mins': 'mins',
   'time.second': 'second',
   'time.seconds': 'seconds',
+
+  // Unfollow history modal
+  'history.title': 'Unfollow History',
+  'history.count': '{count} saved',
+  'history.empty': 'No unfollows recorded yet. Accounts you unfollow will appear here so you can easily revisit them.',
+  'history.clear': 'Clear History',
+  'history.cleared': 'Unfollow history cleared',
 } as const;
 
 export type TranslationKey = keyof typeof en;

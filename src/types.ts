@@ -20,6 +20,13 @@ export interface CacheData {
   whitelistedIds?: string[];
 }
 
+export interface UnfollowLogEntry {
+  id: string;
+  username: string;
+  fullName: string;
+  timestamp: number;
+}
+
 // Outcome of one unfollow request. `ok` is true only when the unfollow was actually
 // confirmed: Instagram answers unknown routes with a bare 200 HTML page, so a 2xx
 // alone proves nothing (see unfollow.ts — the response is checked, then verified).

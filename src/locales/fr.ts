@@ -84,6 +84,7 @@ export const fr: Dictionary = {
   'list.unfollowCount': 'Ne plus suivre ({count})',
   'list.filtersAndOptions': 'Filtres et options',
   'list.newScan': 'Nouveau scan',
+  'list.history': 'Historique',
   'list.import': 'Importer',
   'list.export': 'Exporter',
   'list.sortByTitle': 'Trier par :',
@@ -136,6 +137,7 @@ export const fr: Dictionary = {
   'toast.accountFallback': 'Compte',
   'toast.whitelisted': '{label} ajouté à la liste blanche',
   'toast.unwhitelisted': '{label} retiré de la liste blanche',
+  'toast.unfollowed': 'Vous ne suivez plus {label}',
 
   'bulk.unfollowingInit': 'Désabonnement : 0/0',
   'bulk.unfollowingProgress': 'Désabonnement : {current} / {total} (@{username})',
@@ -190,4 +192,11 @@ export const fr: Dictionary = {
   'time.mins': 'min',
   'time.second': 'seconde',
   'time.seconds': 'secondes',
+
+  'history.title': 'Historique des désabonnements',
+  'history.count': '{count} enregistrés',
+  'history.empty':
+    'Aucun désabonnement enregistré. Les comptes que vous ne suivez plus apparaîtront ici pour les retrouver facilement.',
+  'history.clear': 'Effacer l’historique',
+  'history.cleared': 'Historique effacé',
 };

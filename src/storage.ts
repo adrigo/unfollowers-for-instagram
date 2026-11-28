@@ -1,5 +1,5 @@
 import { t } from './i18n';
-import type { CacheData, UserNode } from './types';
+import type { CacheData, UnfollowLogEntry, UserNode } from './types';
 
 // Get cached followings list from LocalStorage
 export const getCachedFollowings = (userId: string): CacheData | null => {
@@ -306,3 +306,51 @@ export const applyWhitelist = (users: UserNode[], whitelistedIds: ReadonlySet<st
     const isWhitelisted = !u.isFan && whitelistedIds.has(u.id);
     return Boolean(u.isWhitelisted) === isWhitelisted ? u : { ...u, isWhitelisted };
   });
+
+export const UNFOLLOW_LOG_LIMIT = 100;
+
+// Local log of recently unfollowed accounts (newest first) so users can revisit profiles if needed
+export const getUnfollowLog = (userId: string): UnfollowLogEntry[] => {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(`iu_unfollow_log_${userId}`) ?? '[]');
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(
+      (entry): entry is UnfollowLogEntry =>
+        Boolean(entry) &&
+        typeof entry === 'object' &&
+        typeof entry.id === 'string' &&
+        typeof entry.username === 'string' &&
+        typeof entry.fullName === 'string' &&
+        typeof entry.timestamp === 'number' &&
+        Number.isFinite(entry.timestamp) &&
+        entry.timestamp > 0
+    );
+  } catch {
+    return [];
+  }
+};
+
+export const recordUnfollowLog = (
+  userId: string,
+  user: Pick<UserNode, 'id' | 'username' | 'fullName'>,
+  time: number = Date.now()
+): void => {
+  try {
+    const prev = getUnfollowLog(userId).filter((e) => e.id !== user.id);
+    const next: UnfollowLogEntry[] = [
+      { id: user.id, username: user.username, fullName: user.fullName, timestamp: time },
+      ...prev,
+    ].slice(0, UNFOLLOW_LOG_LIMIT);
+    localStorage.setItem(`iu_unfollow_log_${userId}`, JSON.stringify(next));
+  } catch {
+    // Non-critical: skip if storage quota is full
+  }
+};
+
+export const clearUnfollowLog = (userId: string): void => {
+  try {
+    localStorage.removeItem(`iu_unfollow_log_${userId}`);
+  } catch {
+    // Non-critical
+  }
+};
