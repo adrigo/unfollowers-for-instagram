@@ -8,23 +8,29 @@
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
     rel="stylesheet">
   <meta name="description"
-    content="Unfollowers for Instagram (UIG) — a secure, client-side browser tool to instantly see who doesn't follow you back on Instagram. No passwords, no servers. Available as a Chrome and Firefox extension.">
+    content="Unfollowers for Instagram (UIG) — a free, open-source, client-side browser extension to see who doesn't follow you back on Instagram. No passwords, no servers. Available for Chrome and Firefox.">
   <meta property="og:title" content="Unfollowers for Instagram (UIG)">
   <meta property="og:description"
     content="Instantly see who doesn't follow you back on Instagram. 100% private, client-side, and open-source. Available on Chrome and Firefox.">
   <meta property="og:type" content="website">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:image" content="./og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Unfollowers for Instagram — private client-side Chrome and Firefox extension">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Unfollowers for Instagram (UIG)">
   <meta name="twitter:description"
     content="Instantly see who doesn't follow you back on Instagram. 100% private, client-side, and open-source.">
+  <meta name="twitter:image" content="./og-image.png">
   <style>
     :root {
       --bg-dark: #0a0908;
-      --panel-bg: rgba(22, 20, 18, 0.65);
+      --panel-bg: rgba(22, 20, 18, 0.68);
       --panel-border: rgba(255, 255, 255, 0.08);
+      --panel-border-hover: rgba(255, 255, 255, 0.16);
       --text-main: #f7f1e8;
       --text-muted: #ada79d;
       --ig-orange: #f97316;
@@ -41,10 +47,14 @@
       font-family: var(--font-family);
     }
 
+    html {
+      scroll-behavior: smooth;
+    }
+
     html,
     body {
       width: 100%;
-      overflow-x: hidden;
+      overflow-x: clip;
     }
 
     body {
@@ -54,21 +64,141 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 4rem 1.5rem;
       position: relative;
       background-image:
-        radial-gradient(circle at 5% 15%, rgba(249, 115, 22, 0.12), transparent 45rem),
-        radial-gradient(circle at 95% 10%, rgba(236, 72, 153, 0.1), transparent 40rem),
-        radial-gradient(circle at 50% 85%, rgba(124, 58, 237, 0.08), transparent 50rem);
+        radial-gradient(circle at 8% 10%, rgba(249, 115, 22, 0.13), transparent 42rem),
+        radial-gradient(circle at 92% 8%, rgba(236, 72, 153, 0.11), transparent 38rem),
+        radial-gradient(circle at 50% 85%, rgba(124, 58, 237, 0.09), transparent 48rem);
+    }
+
+    /* Top Navigation */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      width: 100%;
+      background: rgba(10, 9, 8, 0.78);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .navbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0.9rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.5rem;
+    }
+
+    .nav-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      text-decoration: none;
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: -0.01em;
+    }
+
+    .nav-logo {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1.75rem;
+    }
+
+    .nav-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover {
+      color: #fff;
+    }
+
+    .nav-github {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.45rem 0.85rem;
+      border-radius: 9px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-main);
+      text-decoration: none;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .nav-github:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.2);
     }
 
     .container {
       width: 100%;
-      max-width: 1100px;
+      max-width: 1120px;
+      padding: 3.75rem 1.5rem 4rem;
       display: flex;
       flex-direction: column;
-      gap: 4rem;
+      gap: 5.5rem;
       z-index: 2;
+    }
+
+    /* Section Headers */
+    .section-header {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      max-width: 620px;
+    }
+
+    .section-header.centered {
+      align-items: center;
+      text-align: center;
+      margin: 0 auto;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: #f472b6;
+    }
+
+    .section-title {
+      font-size: clamp(1.65rem, 3.2vw, 2.25rem);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+      color: #fff;
+    }
+
+    .section-subtitle {
+      font-size: 0.98rem;
+      color: var(--text-muted);
+      line-height: 1.6;
     }
 
     /* Hero Section */
@@ -79,40 +209,63 @@
       align-items: center;
     }
 
-    @media (min-width: 900px) {
+    @media (min-width: 920px) {
       .hero-section {
-        grid-template-columns: 1.2fr 1fr;
+        grid-template-columns: 1.08fr 1fr;
+        gap: 3.25rem;
       }
     }
 
     .hero-text {
       display: flex;
       flex-direction: column;
-      gap: 1.5rem;
+      align-items: flex-start;
+      gap: 1.35rem;
+    }
+
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.38rem 0.8rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #e6dfd5;
+    }
+
+    .hero-pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #34d399;
+      box-shadow: 0 0 10px rgba(52, 211, 153, 0.8);
     }
 
     h1 {
-      font-size: clamp(2.2rem, 5vw, 3.5rem);
+      font-size: clamp(2.25rem, 4.8vw, 3.45rem);
       font-weight: 800;
-      line-height: 1.15;
+      line-height: 1.1;
       letter-spacing: -0.03em;
-      background: linear-gradient(135deg, #fff 40%, #c4bdb2 100%);
+      background: linear-gradient(135deg, #fff 45%, #c4bdb2 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
 
     .hero-desc {
-      font-size: clamp(1rem, 2vw, 1.15rem);
+      font-size: clamp(1rem, 1.8vw, 1.12rem);
       color: var(--text-muted);
-      line-height: 1.6;
-      font-weight: 400;
+      line-height: 1.65;
+      max-width: 520px;
     }
 
     .buttons-row {
       display: flex;
-      flex-wrap: nowrap;
-      gap: 0.75rem;
-      margin-top: 0.5rem;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+      margin-top: 0.25rem;
       width: 100%;
     }
 
@@ -120,43 +273,60 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 0.5rem;
-      padding: 0.85rem 1rem;
-      font-size: 0.88rem;
+      gap: 0.55rem;
+      padding: 0.9rem 1.35rem;
+      font-size: 0.92rem;
       font-weight: 700;
       border-radius: 12px;
       border: none;
       cursor: pointer;
-      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, border-color 0.2s ease;
       text-decoration: none;
       white-space: nowrap;
-      flex: 1 1 0%;
-      min-width: 0;
     }
 
     .btn-primary {
       background: var(--ig-gradient);
       color: #fff;
-      box-shadow: 0 8px 30px rgba(236, 72, 153, 0.25);
-      flex: 1.3 1 0%;
+      box-shadow: 0 8px 28px rgba(236, 72, 153, 0.28);
     }
 
     .btn-primary:hover {
       transform: translateY(-2px);
-      box-shadow: 0 12px 35px rgba(236, 72, 153, 0.4);
+      box-shadow: 0 12px 34px rgba(236, 72, 153, 0.42);
     }
 
     .btn-secondary {
-      background: transparent;
+      background: rgba(255, 255, 255, 0.05);
       box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.15);
       color: var(--text-main);
-      flex: 0.7 1 0%;
     }
 
     .btn-secondary:hover {
-      background: rgba(255, 255, 255, 0.04);
-      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.09);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28);
       transform: translateY(-2px);
+    }
+
+    .hero-trust-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem 1.25rem;
+      padding-top: 0.35rem;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      font-weight: 500;
+    }
+
+    .trust-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .trust-item svg {
+      color: #34d399;
+      flex-shrink: 0;
     }
 
     /* App UI Mockup */
@@ -170,40 +340,73 @@
       top: 50%;
       left: 50%;
       transform: translate(-50%, -50%);
-      width: 110%;
-      height: 110%;
-      background: radial-gradient(circle, rgba(236, 72, 153, 0.15) 0%, transparent 60%);
+      width: 108%;
+      height: 108%;
+      background: radial-gradient(circle, rgba(236, 72, 153, 0.16) 0%, transparent 62%);
       z-index: -1;
-      filter: blur(30px);
+      filter: blur(32px);
     }
 
     .ui-mockup {
       width: 100%;
-      height: 400px;
-      background: rgba(20, 18, 16, 0.8);
-      border: 1px solid var(--panel-border);
+      height: 416px;
+      background: rgba(20, 18, 16, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.1);
       border-radius: 20px;
-      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 30px 64px rgba(0, 0, 0, 0.55);
       display: flex;
       flex-direction: column;
       overflow: hidden;
       backdrop-filter: blur(20px);
       -webkit-backdrop-filter: blur(20px);
+      position: relative;
+    }
+
+    .mockup-toast {
+      position: absolute;
+      bottom: 0.85rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(12px);
+      background: rgba(28, 25, 23, 0.96);
+      border: 1px solid rgba(236, 72, 153, 0.45);
+      color: #f7f1e8;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.45rem 0.85rem;
+      border-radius: 999px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 10;
+    }
+
+    .mockup-toast.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .mockup-caption {
+      margin-top: 0.65rem;
+      text-align: center;
+      font-size: 0.76rem;
+      color: rgba(173, 167, 157, 0.75);
     }
 
     .mockup-header {
-      padding: 0.75rem 1.25rem;
+      padding: 0.75rem 1.15rem;
       border-bottom: 1px solid rgba(255, 255, 255, 0.06);
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: rgba(0, 0, 0, 0.2);
+      background: rgba(0, 0, 0, 0.22);
     }
 
     .mockup-title-group {
       display: flex;
       align-items: center;
-      gap: 0.6rem;
+      gap: 0.55rem;
     }
 
     .mockup-logo-icon {
@@ -217,15 +420,15 @@
     }
 
     .mockup-title {
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       font-weight: 700;
       color: #fff;
     }
 
     .mockup-version-tag {
-      font-size: 0.68rem;
+      font-size: 0.66rem;
       font-weight: 600;
-      padding: 0.2rem 0.5rem;
+      padding: 0.2rem 0.48rem;
       border-radius: 4px;
       background: rgba(255, 255, 255, 0.08);
       color: var(--text-muted);
@@ -235,7 +438,7 @@
 
     .mockup-close {
       color: var(--text-muted);
-      font-size: 1.2rem;
+      font-size: 1.15rem;
       cursor: default;
     }
 
@@ -246,24 +449,26 @@
     }
 
     .mockup-sidebar {
-      width: 142px;
+      width: 144px;
       flex-shrink: 0;
       border-right: 1px solid rgba(255, 255, 255, 0.06);
       padding: 0.85rem 0.6rem;
       display: flex;
       flex-direction: column;
-      gap: 0.85rem;
-      background: rgba(0, 0, 0, 0.05);
+      gap: 0.8rem;
+      background: rgba(0, 0, 0, 0.06);
       overflow-y: auto;
       max-height: 100%;
     }
 
-    .mockup-sidebar::-webkit-scrollbar {
+    .mockup-sidebar::-webkit-scrollbar,
+    .mockup-content::-webkit-scrollbar {
       width: 4px;
     }
 
-    .mockup-sidebar::-webkit-scrollbar-thumb {
-      background: rgba(255, 255, 255, 0.15);
+    .mockup-sidebar::-webkit-scrollbar-thumb,
+    .mockup-content::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.14);
       border-radius: 4px;
     }
 
@@ -305,6 +510,12 @@
     .mockup-action-btn.unfollow {
       background: #ef4444;
       border: none;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .mockup-action-btn.unfollow:hover {
+      background: #dc2626;
     }
 
     .mockup-drawer-toggle {
@@ -314,7 +525,7 @@
     .mockup-drawer-container {
       display: flex;
       flex-direction: column;
-      gap: 0.85rem;
+      gap: 0.8rem;
     }
 
     .mockup-stat-row {
@@ -328,10 +539,10 @@
 
     .mockup-content {
       flex: 1;
-      padding: 0.85rem 1rem;
+      padding: 0.85rem 0.95rem;
       display: flex;
       flex-direction: column;
-      gap: 0.75rem;
+      gap: 0.7rem;
       overflow-y: auto;
     }
 
@@ -343,95 +554,134 @@
       gap: 0.5rem;
       white-space: nowrap;
       color: var(--text-muted);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
       padding-bottom: 0.5rem;
+    }
+
+    .mockup-select-all {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      cursor: pointer;
+      user-select: none;
     }
 
     .mockup-list {
       display: flex;
       flex-direction: column;
-      gap: 0.5rem;
+      gap: 0.45rem;
     }
 
     .mockup-card {
-      background: rgba(255, 255, 255, 0.02);
-      border: 1px solid rgba(255, 255, 255, 0.04);
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(255, 255, 255, 0.045);
       border-radius: 8px;
       padding: 0.45rem 0.6rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      transition: background 0.2s;
+      transition: background 0.15s, border-color 0.15s;
     }
 
     .mockup-card:hover {
-      background: rgba(255, 255, 255, 0.04);
+      background: rgba(255, 255, 255, 0.045);
+    }
+
+    .mockup-card.selected {
+      background: rgba(236, 72, 153, 0.08);
+      border-color: rgba(236, 72, 153, 0.28);
     }
 
     .mockup-card-left {
       display: flex;
       align-items: center;
       gap: 0.5rem;
+      min-width: 0;
     }
 
     .mockup-checkbox {
-      width: 12px;
-      height: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.2);
+      width: 13px;
+      height: 13px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
       border-radius: 3px;
+      background: transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      padding: 0;
+      color: #fff;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .mockup-checkbox.checked {
+      background-color: var(--ig-pink);
+      border-color: var(--ig-pink);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='M2.5 6.2L5 8.7L9.5 3.5'/%3E%3C/svg%3E");
+      background-position: center;
+      background-repeat: no-repeat;
+      background-size: 9px 9px;
     }
 
     .mockup-avatar {
       width: 26px;
       height: 26px;
       border-radius: 50%;
-      background: #333;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      background-size: cover;
-      background-position: center;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.6rem;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: 0.02em;
+      user-select: none;
+      flex-shrink: 0;
     }
 
     .avatar-1 {
-      background-image: url('https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=80&q=80');
+      background: linear-gradient(135deg, #f97316, #ec4899);
     }
 
     .avatar-2 {
-      background-image: url('https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=80&q=80');
+      background: linear-gradient(135deg, #3b82f6, #7c3aed);
     }
 
     .avatar-3 {
-      background-image: url('https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=80&q=80');
+      background: linear-gradient(135deg, #10b981, #0ea5e9);
     }
 
     .avatar-4 {
-      background-image: url('https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=80&q=80');
+      background: linear-gradient(135deg, #ec4899, #8b5cf6);
     }
 
     .avatar-5 {
-      background-image: url('https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=80&q=80');
+      background: linear-gradient(135deg, #06b6d4, #3b82f6);
     }
 
     .avatar-6 {
-      background-image: url('https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=80&q=80');
+      background: linear-gradient(135deg, #f59e0b, #ef4444);
     }
 
     .avatar-7 {
-      background-image: url('https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=80&q=80');
+      background: linear-gradient(135deg, #22c55e, #14b8a6);
     }
 
     .mockup-names {
       display: flex;
       flex-direction: column;
       line-height: 1.2;
+      min-width: 0;
     }
 
     .mockup-username {
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 700;
       color: #fff;
       display: flex;
       align-items: center;
-      gap: 0.3rem;
+      gap: 0.28rem;
       white-space: nowrap;
     }
 
@@ -439,23 +689,29 @@
       background: #ef4444;
       border: none;
       color: #fff;
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       font-weight: 600;
       padding: 0.3rem 0;
-      width: 68px;
+      width: 66px;
       text-align: center;
       border-radius: 5px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .mockup-unfollow-btn:hover {
+      background: #dc2626;
     }
 
     .mockup-checkbox-spacer {
-      width: 12px;
+      width: 13px;
       flex-shrink: 0;
     }
 
     .mockup-card-actions {
       display: flex;
       align-items: center;
-      gap: 0.25rem;
+      gap: 0.28rem;
       flex-shrink: 0;
     }
 
@@ -463,44 +719,94 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 20px;
-      height: 20px;
+      width: 22px;
+      height: 22px;
       border-radius: 5px;
       background: rgba(255, 255, 255, 0.04);
       border: 1px solid rgba(255, 255, 255, 0.08);
-      opacity: 0.55;
+      opacity: 0.65;
       flex-shrink: 0;
+      cursor: pointer;
+      padding: 0;
+      transition: opacity 0.15s, background 0.15s, border-color 0.15s;
+    }
+
+    .mockup-whitelist-btn:hover {
+      opacity: 1;
+      background: rgba(251, 191, 36, 0.12);
+      border-color: rgba(251, 191, 36, 0.35);
     }
 
     .mockup-whitelist-btn.active {
       opacity: 1;
-      background: rgba(251, 191, 36, 0.16);
-      border-color: rgba(251, 191, 36, 0.45);
+      background: rgba(251, 191, 36, 0.18);
+      border-color: rgba(251, 191, 36, 0.48);
     }
 
     .mockup-protected-tag {
-      width: 68px;
+      width: 66px;
       text-align: center;
-      font-size: 0.65rem;
-      color: var(--text-muted);
-      padding: 0.3rem 0;
+      font-size: 0.64rem;
+      font-weight: 600;
+      color: #fbbf24;
+      background: rgba(251, 191, 36, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      border-radius: 5px;
+      padding: 0.25rem 0;
       white-space: nowrap;
     }
 
-    /* Info Cards Section */
+    .mockup-card[data-whitelisted="true"] {
+      border-color: rgba(251, 191, 36, 0.28);
+    }
+
+    .mockup-card[data-whitelisted="true"]:hover {
+      border-color: rgba(251, 191, 36, 0.45);
+    }
+
+    .mockup-wl-badge {
+      display: none;
+    }
+
+    .mockup-card[data-whitelisted="true"] .mockup-wl-badge {
+      display: inline-block;
+    }
+
+    .mockup-card[data-whitelisted="true"] .mockup-checkbox {
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .mockup-card[data-whitelisted="true"] .mockup-unfollow-btn {
+      display: none;
+    }
+
+    .mockup-card[data-whitelisted="false"] .mockup-protected-tag {
+      display: none;
+    }
+
+    /* Sections */
+    .section {
+      display: flex;
+      flex-direction: column;
+      gap: 2.25rem;
+      scroll-margin-top: 5.25rem;
+    }
+
+    /* Feature Grid — 6 balanced cards */
     .features-grid {
       display: grid;
       grid-template-columns: 1fr;
-      gap: 1.5rem;
+      gap: 1.25rem;
     }
 
-    @media (min-width: 600px) {
+    @media (min-width: 640px) {
       .features-grid {
         grid-template-columns: repeat(2, 1fr);
       }
     }
 
-    @media (min-width: 900px) {
+    @media (min-width: 920px) {
       .features-grid {
         grid-template-columns: repeat(3, 1fr);
       }
@@ -510,18 +816,18 @@
       background: var(--panel-bg);
       border: 1px solid var(--panel-border);
       border-radius: 16px;
-      padding: 1.75rem;
+      padding: 1.65rem;
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       display: flex;
       flex-direction: column;
       gap: 0.85rem;
-      transition: all 0.3s;
+      transition: border-color 0.25s ease, transform 0.25s ease;
     }
 
     .feature-card:hover {
-      border-color: rgba(236, 72, 153, 0.2);
-      transform: translateY(-3px);
+      border-color: rgba(236, 72, 153, 0.24);
+      transform: translateY(-2px);
     }
 
     .feature-header {
@@ -533,8 +839,8 @@
     .feature-icon {
       width: 40px;
       height: 40px;
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(255, 255, 255, 0.06);
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.07);
       border-radius: 10px;
       display: flex;
       align-items: center;
@@ -544,7 +850,7 @@
     }
 
     .feature-title {
-      font-size: 1.1rem;
+      font-size: 1.05rem;
       font-weight: 700;
       color: #fff;
     }
@@ -555,115 +861,286 @@
       line-height: 1.6;
     }
 
-    /* Warning Block */
-    .warnings-group {
-      display: flex;
-      flex-direction: column;
-      gap: 1.5rem;
-      width: 100%;
-    }
-
-    .warning-banner {
-      background: rgba(249, 115, 22, 0.06);
-      border: 1px solid rgba(249, 115, 22, 0.15);
-      border-radius: 16px;
-      padding: 1.25rem 1.5rem;
-      display: flex;
-      gap: 1rem;
-      align-items: flex-start;
-      line-height: 1.5;
-    }
-
-    .warning-icon {
-      color: var(--ig-orange);
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-top: 0.15rem;
-    }
-
-    .warning-text h3 {
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: #ffd082;
-      margin-bottom: 0.25rem;
-    }
-
-    .warning-text p {
-      font-size: 0.88rem;
-      color: var(--text-muted);
-    }
-
-    /* How to Use Section */
-    .steps-section {
+    /* How It Works — Tabbed 3-step cards */
+    .steps-wrapper {
       background: var(--panel-bg);
       border: 1px solid var(--panel-border);
       border-radius: 20px;
-      padding: 2.5rem;
+      padding: 2.25rem;
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       display: flex;
       flex-direction: column;
-      gap: 2rem;
+      gap: 1.75rem;
     }
 
-    .steps-section h2 {
-      font-size: 1.6rem;
-      font-weight: 800;
+    .steps-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1.25rem;
+    }
+
+    .platform-tabs {
+      display: inline-flex;
+      padding: 0.25rem;
+      border-radius: 11px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      gap: 0.25rem;
+    }
+
+    .platform-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.5rem 0.95rem;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .platform-tab:hover {
       color: #fff;
     }
 
-    .steps-list {
+    .platform-tab.active {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+    }
+
+    .steps-panel {
+      display: none;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .steps-panel.active {
+      display: flex;
+    }
+
+    .steps-grid {
       display: grid;
       grid-template-columns: 1fr;
-      gap: 1.5rem;
+      gap: 1rem;
     }
 
     @media (min-width: 768px) {
-      .steps-list {
-        grid-template-columns: repeat(2, 1fr);
+      .steps-grid {
+        grid-template-columns: repeat(3, 1fr);
       }
     }
 
-    .step-node {
-      background: rgba(255, 255, 255, 0.02);
-      border: 1px solid rgba(255, 255, 255, 0.04);
-      border-radius: 12px;
-      padding: 1.5rem;
+    .step-card {
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 14px;
+      padding: 1.35rem;
       display: flex;
       flex-direction: column;
-      gap: 0.75rem;
+      gap: 0.55rem;
     }
 
     .step-num {
-      font-size: 0.78rem;
+      font-size: 0.75rem;
       font-weight: 800;
       color: var(--ig-orange);
-      text-transform: uppercase;
       letter-spacing: 0.08em;
     }
 
     .step-title {
-      font-size: 1.05rem;
+      font-size: 1rem;
       font-weight: 700;
       color: #fff;
     }
 
     .step-desc {
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       color: var(--text-muted);
       line-height: 1.55;
     }
 
+    .step-desc a,
+    .faq-body a {
+      color: #f472b6;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .step-desc a:hover,
+    .faq-body a:hover {
+      text-decoration: underline;
+    }
+
+    .mobile-notes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+    }
+
+    .inline-note {
+      flex: 1 1 260px;
+      font-size: 0.82rem;
+      padding: 0.6rem 0.85rem;
+      border-radius: 9px;
+      line-height: 1.45;
+    }
+
+    .inline-note.danger {
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.09);
+      border-left: 3px solid #ef4444;
+    }
+
+    .inline-note.warn {
+      color: #fde68a;
+      background: rgba(245, 158, 11, 0.09);
+      border-left: 3px solid #f59e0b;
+    }
+
+    /* Safety & FAQ */
+    .safety-banner {
+      background: rgba(249, 115, 22, 0.07);
+      border: 1px solid rgba(249, 115, 22, 0.2);
+      border-radius: 16px;
+      padding: 1.35rem 1.5rem;
+      display: flex;
+      gap: 1rem;
+      align-items: flex-start;
+      line-height: 1.55;
+    }
+
+    .safety-icon {
+      color: var(--ig-orange);
+      flex-shrink: 0;
+      display: flex;
+      margin-top: 0.1rem;
+    }
+
+    .safety-banner h3 {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: #ffd082;
+      margin-bottom: 0.3rem;
+    }
+
+    .safety-banner p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .faq-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .faq-item {
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 14px;
+      overflow: hidden;
+      transition: border-color 0.2s;
+    }
+
+    .faq-item[open] {
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+
+    .faq-item summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 1.15rem 1.35rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #fff;
+      user-select: none;
+    }
+
+    .faq-item summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .faq-chevron {
+      color: var(--text-muted);
+      transition: transform 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .faq-item[open] .faq-chevron {
+      transform: rotate(180deg);
+      color: #fff;
+    }
+
+    .faq-body {
+      padding: 0 1.35rem 1.2rem;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.65;
+    }
+
+    .faq-body code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.82em;
+      padding: 0.12rem 0.35rem;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.06);
+      color: #e6dfd5;
+    }
+
+    /* Final CTA */
+    .cta-box {
+      position: relative;
+      background: linear-gradient(135deg, rgba(249, 115, 22, 0.1), rgba(236, 72, 153, 0.1), rgba(124, 58, 237, 0.12));
+      border: 1px solid rgba(236, 72, 153, 0.24);
+      border-radius: 22px;
+      padding: 2.75rem 2rem;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.1rem;
+    }
+
+    .cta-box h2 {
+      font-size: clamp(1.5rem, 3vw, 2rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #fff;
+    }
+
+    .cta-box p {
+      font-size: 0.96rem;
+      color: var(--text-muted);
+      max-width: 480px;
+      line-height: 1.6;
+    }
+
+    .cta-box .buttons-row {
+      justify-content: center;
+      margin-top: 0.4rem;
+    }
+
+    /* Footer */
     footer {
       text-align: center;
       font-size: 0.82rem;
-      color: rgba(255, 255, 255, 0.3);
+      color: rgba(255, 255, 255, 0.38);
       display: flex;
       flex-direction: column;
-      gap: 0.4rem;
-      margin-top: 2rem;
+      gap: 0.45rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
     }
 
     footer a {
@@ -675,38 +1152,34 @@
       text-decoration: underline;
     }
 
-    /* Responsive Styling for Mobile Views */
+    .footer-meta {
+      margin-top: 0.25rem;
+      font-size: 0.75rem;
+      color: rgba(255, 255, 255, 0.28);
+      line-height: 1.45;
+    }
+
+    /* Responsive Styling */
     @media (max-width: 768px) {
-      body {
-        padding: 2.5rem 1rem;
+      .nav-links {
+        display: none;
       }
 
       .container {
-        gap: 2.5rem;
+        padding: 2.25rem 1rem 3rem;
+        gap: 3.75rem;
       }
 
-      .hero-section {
-        gap: 2rem;
-      }
-
-      .steps-section {
+      .steps-wrapper {
         padding: 1.5rem;
-        gap: 1.5rem;
       }
 
-      .features-grid {
-        gap: 1rem;
-      }
-
-      .feature-card {
-        padding: 1.5rem;
-        gap: 0.75rem;
+      .cta-box {
+        padding: 2rem 1.25rem;
       }
     }
 
     @media (max-width: 650px) {
-
-      /* Re-layout the interactive mockup for mobile viewports to match the real app layout */
       .ui-mockup {
         height: 520px;
       }
@@ -723,23 +1196,12 @@
         border-bottom: 1px solid rgba(255, 255, 255, 0.06);
         padding: 0.6rem 0.75rem;
         gap: 0.4rem;
-        flex-direction: column;
-        background: rgba(0, 0, 0, 0.1);
+        background: rgba(0, 0, 0, 0.12);
       }
 
       .mockup-sb-section {
         width: 100%;
         gap: 0.25rem;
-      }
-
-      .mockup-search-input {
-        width: 100%;
-        box-sizing: border-box;
-      }
-
-      .mockup-action-btn.unfollow {
-        width: 100%;
-        box-sizing: border-box;
       }
 
       .mockup-drawer-toggle {
@@ -756,11 +1218,14 @@
         color: #ada79d;
         font-weight: 600;
         cursor: pointer;
-        box-sizing: border-box;
       }
 
       .mockup-drawer-container {
         display: none;
+      }
+
+      .mockup-drawer-container.open {
+        display: flex;
       }
 
       .mockup-content {
@@ -773,95 +1238,143 @@
       .mockup-card {
         padding: 0.5rem 0.65rem;
       }
-
-      .mockup-username {
-        font-size: 0.75rem;
-      }
-
-      .mockup-unfollow-btn,
-      .mockup-protected-tag {
-        padding: 0.35rem 0;
-        width: 68px;
-        font-size: 0.7rem;
-      }
     }
 
-    @media (max-width: 480px) {
+    @media (max-width: 520px) {
       .buttons-row {
         flex-direction: column;
-        width: 100%;
       }
 
       .btn {
         width: 100%;
-        padding: 0.85rem 1.5rem;
       }
 
       .hero-text {
+        align-items: center;
         text-align: center;
       }
 
-      .hero-desc {
-        text-align: center;
+      .hero-trust-strip {
+        justify-content: center;
       }
-
     }
   </style>
 </head>
 
 <body>
+  <!-- Sticky Navigation -->
+  <nav class="navbar" aria-label="Primary">
+    <div class="navbar-inner">
+      <a href="#" class="nav-brand">
+        <span class="nav-logo" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 32 32">
+            <defs>
+              <linearGradient id="nav-logo-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#f97316" />
+                <stop offset="50%" stop-color="#ec4899" />
+                <stop offset="100%" stop-color="#7c3aed" />
+              </linearGradient>
+            </defs>
+            <rect width="32" height="32" rx="8" fill="url(#nav-logo-grad)" />
+            <g transform="translate(4, 4)">
+              <path fill="#ffffff"
+                d="M14 14.252v2.09A6 6 0 0 0 6 22H4a8 8 0 0 1 10-7.749M12 13c-3.315 0-6-2.685-6-6s2.685-6 6-6s6 2.685 6 6s-2.685 6-6 6m0-2c2.21 0 4-1.79 4-4s-1.79-4-4-4s-4 1.79-4 4s1.79 4 4 4m7 6.586l2.121-2.121l1.415 1.414L20.414 19l2.121 2.121l-1.414 1.415L19 20.414l-2.121 2.121l-1.415-1.414L17.587 19l-2.121-2.121l1.414-1.415z" />
+            </g>
+          </svg>
+        </span>
+        <span>Unfollowers for Instagram</span>
+      </a>
+
+      <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#how-it-works">How it works</a>
+        <a href="#faq">Safety &amp; FAQ</a>
+      </div>
+
+      <a class="nav-github" href="https://github.com/adrigo/unfollowers-for-instagram" target="_blank"
+        rel="noopener noreferrer">
+        <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="currentColor"
+            d="M12.026 2a9.975 9.975 0 0 0-3.153 19.439c.5.09.679-.217.679-.481c0-.237-.008-.865-.011-1.7c-2.775.6-3.361-1.338-3.361-1.338a2.635 2.635 0 0 0-1.107-1.459c-.9-.619.069-.605.069-.605c.64.088 1.205.467 1.527 1.028a2.124 2.124 0 0 0 2.9.829c.046-.506.272-.979.635-1.334c-2.214-.251-4.542-1.107-4.542-4.93a3.865 3.865 0 0 1 1.026-2.671a3.588 3.588 0 0 1 .1-2.64s.837-.269 2.742 1.021a9.439 9.439 0 0 1 4.992 0c1.906-1.291 2.742-1.021 2.742-1.021c.37.835.405 1.78.1 2.64a3.84 3.84 0 0 1 1.024 2.675c0 3.833-2.33 4.675-4.552 4.922c.48.49.725 1.162.675 1.846c0 1.334-.012 2.41-.012 2.737c0 .267.178.577.687.479A9.975 9.975 0 0 0 12.026 2Z" />
+        </svg>
+        <span>GitHub</span>
+      </a>
+    </div>
+  </nav>
+
   <div class="container">
     <!-- Hero / Intro Section -->
-    <div class="hero-section">
+    <section class="hero-section">
       <div class="hero-text">
+        <div class="hero-pill">
+          <span class="hero-pill-dot" aria-hidden="true"></span>
+          <span>100% Free &amp; Open Source · Chrome &amp; Firefox</span>
+        </div>
+
         <h1>Instantly See Who Doesn't Follow You Back</h1>
+
         <p class="hero-desc">
-          A secure, client-side browser overlay to analyze your followings and followers right on Instagram. No
-          passwords, no sign-ups, and no third-party servers required.
+          A private browser overlay that analyzes your Instagram followers right inside your logged-in tab. No
+          passwords, no sign-ups, and no third-party servers.
         </p>
 
         <div class="buttons-row">
-          <!-- Chrome Extension Button -->
-          <a class="btn btn-primary"
+          <a class="btn btn-primary" data-store="chrome"
             href="https://chromewebstore.google.com/detail/unfollowers-for-instagram/lejidbigpihdfpeomhfjlgnhjjeicdkk"
             target="_blank" rel="noopener noreferrer">
-            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24">
-              <g fill="none" stroke="currentColor" stroke-width="1.5">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+              <g fill="none" stroke="currentColor" stroke-width="1.6">
                 <circle cx="12" cy="12" r="10" />
                 <circle cx="12" cy="12" r="4" />
                 <path stroke-linecap="round" d="m8.534 14l-4.5-8M11.5 21.5l4-7.5M12 8h9" />
               </g>
             </svg>
-            <span>Chrome Extension</span>
+            <span>Add to Chrome</span>
           </a>
-          <!-- Firefox Add-on Button -->
-          <a class="btn btn-primary" href="https://addons.mozilla.org/en-US/firefox/addon/unfollowers-for-instagram/"
-            target="_blank" rel="noopener noreferrer">
-            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24">
+
+          <a class="btn btn-secondary" data-store="firefox"
+            href="https://addons.mozilla.org/en-US/firefox/addon/unfollowers-for-instagram/" target="_blank"
+            rel="noopener noreferrer">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
               <path fill="currentColor"
                 d="M14.906 1.149c-1.865 1.293-3.077 3.465-3.275 5.717a4.58 4.58 0 0 1 3.874 1.423c.298.313 1.763 1.68.58.969c-.428-.264-1.907-.462-1.77-.184c2.481 1.311 2.858 5.05.913 6.984c-1.923 1.97-5.52 1.676-7.169-.507c-.492-.694-1.104-1.641-.79-2.502c.704-1.28 2.272-1.545 3.596-1.609c.545-.3 1.78-1.285.512-1.499c-1.014-.45-1.933-1.078-2.684-1.896c-.954-.543-.194-2.49-.532-2.79c-.96.323-1.837 1.538-2.508 1.791c-.589-.66-.043-2.24-.471-2.495c-2.456 1.626-3.848 4.54-3.954 7.444c-.007-.42.237-1.711.044-.633c-.44 3.838 1.493 7.805 4.705 9.93c3.627 2.513 8.803 2.43 12.342-.21c3.097-2.193 4.885-6.117 4.389-9.897c-.249-2.101-1.036-4.364-2.88-5.576c.53 1.035.877 2.156 1.096 3.295c-.866-2.9-3.901-5.144-5.076-7.18c-.3-.434-.324-1.28-.942-.575m.356.068c.446 1.833 4.066 4.606 5.286 7.46c.53 1.302.188 2.67-.387 3.897c-.366.773-1.346 2.119-1.76 2.228c.528-1.837.006-4.063-1.39-5.243c-.365-1.087-1.606-1.816-2.258-2.932a5.02 5.02 0 0 1 .509-5.41" />
             </svg>
-            <span>Firefox Add-on</span>
+            <span>Add to Firefox</span>
           </a>
-          <!-- GitHub Repository Button -->
-          <a class="btn btn-secondary" href="https://github.com/adrigo/unfollowers-for-instagram" target="_blank"
-            rel="noopener noreferrer">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
-              <path fill="currentColor"
-                d="M12.026 2a9.975 9.975 0 0 0-3.153 19.439c.5.09.679-.217.679-.481c0-.237-.008-.865-.011-1.7c-2.775.6-3.361-1.338-3.361-1.338a2.635 2.635 0 0 0-1.107-1.459c-.9-.619.069-.605.069-.605c.64.088 1.205.467 1.527 1.028a2.124 2.124 0 0 0 2.9.829c.046-.506.272-.979.635-1.334c-2.214-.251-4.542-1.107-4.542-4.93a3.865 3.865 0 0 1 1.026-2.671a3.588 3.588 0 0 1 .1-2.64s.837-.269 2.742 1.021a9.439 9.439 0 0 1 4.992 0c1.906-1.291 2.742-1.021 2.742-1.021c.37.835.405 1.78.1 2.64a3.84 3.84 0 0 1 1.024 2.675c0 3.833-2.33 4.675-4.552 4.922c.48.49.725 1.162.675 1.846c0 1.334-.012 2.41-.012 2.737c0 .267.178.577.687.479A9.975 9.975 0 0 0 12.026 2Z" />
+        </div>
+
+        <div class="hero-trust-strip">
+          <span class="trust-item">
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4"
+                d="m5 12l5 5L20 7" />
             </svg>
-            <span>GitHub</span>
-          </a>
+            No password required
+          </span>
+          <span class="trust-item">
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4"
+                d="m5 12l5 5L20 7" />
+            </svg>
+            Runs 100% locally
+          </span>
+          <span class="trust-item">
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4"
+                d="m5 12l5 5L20 7" />
+            </svg>
+            Safe anti-block pacing
+          </span>
         </div>
       </div>
 
       <div class="ui-mockup-wrapper">
         <div class="ui-mockup-glow"></div>
-        <div class="ui-mockup">
+        <div class="ui-mockup" id="demo-mockup">
           <div class="mockup-header">
             <div class="mockup-title-group">
               <div class="mockup-logo-icon">
-                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 32 32">
                   <defs>
                     <linearGradient id="logo-grad" x1="0%" y1="0%" x2="100%" y2="100%">
                       <stop offset="0%" stop-color="#f97316" />
@@ -879,8 +1392,9 @@
               <span class="mockup-title">Unfollowers for Instagram</span>
               <span class="mockup-version-tag">v1.6.0</span>
             </div>
-            <div class="mockup-close">&times;</div>
+            <div class="mockup-close" aria-hidden="true">&times;</div>
           </div>
+
           <div class="mockup-body">
             <div class="mockup-sidebar">
               <div class="mockup-sb-section">
@@ -888,84 +1402,66 @@
                 <div class="mockup-search-input">Username...</div>
               </div>
               <div class="mockup-sb-section">
-                <div class="mockup-action-btn unfollow">Unfollow (0)</div>
+                <button type="button" class="mockup-action-btn unfollow" id="demo-bulk-btn">Unfollow (0)</button>
               </div>
-              <div class="mockup-drawer-toggle">
-                <span>Filters & Options</span>
+              <button type="button" class="mockup-drawer-toggle" id="demo-drawer-toggle" aria-expanded="false">
+                <span>Filters &amp; Options</span>
                 <span style="font-size: 0.55rem; opacity: 0.7;">▼</span>
-              </div>
-              <div class="mockup-drawer-container">
+              </button>
+              <div class="mockup-drawer-container" id="demo-drawer">
                 <div class="mockup-sb-section">
                   <div style="display: flex; gap: 0.25rem;">
-                    <div class="mockup-action-btn"
-                      style="flex: 1; padding: 0.3rem 0.1rem; text-align: center; font-size: 0.58rem; white-space: nowrap;">
-                      Grid View</div>
-                    <div class="mockup-action-btn"
-                      style="flex: 1; padding: 0.3rem 0.1rem; text-align: center; font-size: 0.58rem; white-space: nowrap;">
-                      New Scan</div>
+                    <div class="mockup-action-btn" style="flex: 1; padding: 0.3rem 0.1rem;">Grid View</div>
+                    <div class="mockup-action-btn" style="flex: 1; padding: 0.3rem 0.1rem;">New Scan</div>
                   </div>
-                  <div style="display: flex; gap: 0.25rem; margin-top: 0.25rem;">
-                    <div class="mockup-action-btn"
-                      style="flex: 1; padding: 0.3rem 0.1rem; text-align: center; font-size: 0.58rem; white-space: nowrap;">
-                      Import</div>
-                    <div class="mockup-action-btn"
-                      style="flex: 1; padding: 0.3rem 0.1rem; text-align: center; font-size: 0.58rem; white-space: nowrap;">
-                      Export</div>
+                  <div style="display: flex; gap: 0.25rem; margin-top: 0.2rem;">
+                    <div class="mockup-action-btn" style="flex: 1; padding: 0.3rem 0.1rem;">Import</div>
+                    <div class="mockup-action-btn" style="flex: 1; padding: 0.3rem 0.1rem;">Export</div>
                   </div>
                 </div>
                 <div class="mockup-sb-section">
                   <span class="mockup-label">Sort By</span>
                   <div class="mockup-action-btn"
-                    style="display: flex; align-items: center; justify-content: space-between; padding: 0.25rem 0.3rem; text-align: left; font-size: 0.54rem; background: rgba(0,0,0,0.25); white-space: nowrap;">
-                    <span
-                      style="display: flex; align-items: center; gap: 0.2rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                    style="display: flex; align-items: center; justify-content: space-between; padding: 0.25rem 0.3rem; text-align: left; font-size: 0.54rem; background: rgba(0,0,0,0.25);">
+                    <span style="display: flex; align-items: center; gap: 0.2rem; overflow: hidden; text-overflow: ellipsis;">
                       <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24"
-                        style="color: #f472b6; vertical-align: middle; flex-shrink: 0;">
-                        <g fill="none" fill-rule="evenodd">
-                          <path fill="currentColor"
-                            d="M11 2a5 5 0 1 0 0 10a5 5 0 0 0 0-10M8 7a3 3 0 1 1 6 0a3 3 0 0 1-6 0M4 18.5c0-.18.09-.489.413-.899c.316-.4.804-.828 1.451-1.222C7.157 15.589 8.977 15 11 15q.563 0 1.105.059a1 1 0 1 0 .211-1.99A13 13 0 0 0 11 13c-2.395 0-4.575.694-6.178 1.672c-.8.488-1.484 1.064-1.978 1.69C2.358 16.976 2 17.713 2 18.5c0 .845.411 1.511 1.003 1.986c.56.45 1.299.748 2.084.956C6.665 21.859 8.771 22 11 22l.685-.005a1 1 0 1 0-.027-2L11 20c-2.19 0-4.083-.143-5.4-.492c-.663-.175-1.096-.382-1.345-.582C4.037 18.751 4 18.622 4 18.5M18 14a1 1 0 0 1 1 1v3a1 1 0 1 1-2 0v-3a1 1 0 0 1 1-1m0 6a1 1 0 0 0-.117 1.993l.119.007a1 1 0 0 0 .117-1.993z" />
-                        </g>
+                        style="color: #f472b6; flex-shrink: 0;">
+                        <path fill="currentColor"
+                          d="M11 2a5 5 0 1 0 0 10a5 5 0 0 0 0-10M8 7a3 3 0 1 1 6 0a3 3 0 0 1-6 0M4 18.5c0-.18.09-.489.413-.899c.316-.4.804-.828 1.451-1.222C7.157 15.589 8.977 15 11 15q.563 0 1.105.059a1 1 0 1 0 .211-1.99A13 13 0 0 0 11 13c-2.395 0-4.575.694-6.178 1.672c-.8.488-1.484 1.064-1.978 1.69C2.358 16.976 2 17.713 2 18.5c0 .845.411 1.511 1.003 1.986c.56.45 1.299.748 2.084.956C6.665 21.859 8.771 22 11 22l.685-.005a1 1 0 1 0-.027-2L11 20c-2.19 0-4.083-.143-5.4-.492c-.663-.175-1.096-.382-1.345-.582C4.037 18.751 4 18.622 4 18.5M18 14a1 1 0 0 1 1 1v3a1 1 0 1 1-2 0v-3a1 1 0 0 1 1-1m0 6a1 1 0 0 0-.117 1.993l.119.007a1 1 0 0 0 .117-1.993z" />
                       </svg>
                       Recently Unfollowed
                     </span>
-                    <span style="font-size: 0.5rem; opacity: 0.7; margin-left: 0.15rem; flex-shrink: 0;">▼</span>
+                    <span style="font-size: 0.5rem; opacity: 0.7; margin-left: 0.15rem;">▼</span>
                   </div>
                 </div>
                 <div class="mockup-sb-section">
                   <span class="mockup-label">Filters</span>
-                  <div
-                    style="display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.54rem; color: var(--text-muted);">
+                  <div style="display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.54rem; color: var(--text-muted);">
                     <div style="display: flex; align-items: center; gap: 0.2rem; white-space: nowrap;"><input
                         type="checkbox" disabled style="transform: scale(0.85);" /> <svg
                         xmlns="http://www.w3.org/2000/svg" width="9" height="9" viewBox="0 0 24 24"
-                        style="color: #f472b6; vertical-align: middle; display: inline-block; flex-shrink: 0;">
-                        <g fill="none" fill-rule="evenodd">
-                          <path fill="currentColor"
-                            d="M11 2a5 5 0 1 0 0 10a5 5 0 0 0 0-10M8 7a3 3 0 1 1 6 0a3 3 0 0 1-6 0M4 18.5c0-.18.09-.489.413-.899c.316-.4.804-.828 1.451-1.222C7.157 15.589 8.977 15 11 15q.563 0 1.105.059a1 1 0 1 0 .211-1.99A13 13 0 0 0 11 13c-2.395 0-4.575.694-6.178 1.672c-.8.488-1.484 1.064-1.978 1.69C2.358 16.976 2 17.713 2 18.5c0 .845.411 1.511 1.003 1.986c.56.45 1.299.748 2.084.956C6.665 21.859 8.771 22 11 22l.685-.005a1 1 0 1 0-.027-2L11 20c-2.19 0-4.083-.143-5.4-.492c-.663-.175-1.096-.382-1.345-.582C4.037 18.751 4 18.622 4 18.5M18 14a1 1 0 0 1 1 1v3a1 1 0 1 1-2 0v-3a1 1 0 0 1 1-1m0 6a1 1 0 0 0-.117 1.993l.119.007a1 1 0 0 0 .117-1.993z" />
-                        </g>
+                        style="color: #f472b6; flex-shrink: 0;">
+                        <path fill="currentColor"
+                          d="M11 2a5 5 0 1 0 0 10a5 5 0 0 0 0-10M8 7a3 3 0 1 1 6 0a3 3 0 0 1-6 0M4 18.5c0-.18.09-.489.413-.899c.316-.4.804-.828 1.451-1.222C7.157 15.589 8.977 15 11 15q.563 0 1.105.059a1 1 0 1 0 .211-1.99A13 13 0 0 0 11 13c-2.395 0-4.575.694-6.178 1.672c-.8.488-1.484 1.064-1.978 1.69C2.358 16.976 2 17.713 2 18.5c0 .845.411 1.511 1.003 1.986c.56.45 1.299.748 2.084.956C6.665 21.859 8.771 22 11 22l.685-.005a1 1 0 1 0-.027-2L11 20c-2.19 0-4.083-.143-5.4-.492c-.663-.175-1.096-.382-1.345-.582C4.037 18.751 4 18.622 4 18.5M18 14a1 1 0 0 1 1 1v3a1 1 0 1 1-2 0v-3a1 1 0 0 1 1-1m0 6a1 1 0 0 0-.117 1.993l.119.007a1 1 0 0 0 .117-1.993z" />
                       </svg> New Unfollowers Only</div>
                     <div style="display: flex; align-items: center; gap: 0.2rem; white-space: nowrap;"><input
                         type="checkbox" checked disabled style="transform: scale(0.85);" /> <svg
                         xmlns="http://www.w3.org/2000/svg" width="9" height="9" viewBox="0 0 24 24"
-                        style="color: #ef4444; vertical-align: middle; display: inline-block; flex-shrink: 0;">
-                        <g fill="none" fill-rule="evenodd">
-                          <path fill="currentColor"
-                            d="M11 4a3 3 0 1 0 0 6a3 3 0 0 0 0-6M6 7a5 5 0 1 1 10 0 A5 5 0 0 1 6 7M4.413 17.601c-.323.41-.413.72-.413.899c0 .122.037.251.255.426c.249.2.682.407 1.344.582C6.917 19.858 8.811 20 11 20q.333 0 .658-.005a1 1 0 0 1 .027 2Q11.345 22 11 22c-2.229 0-4.335-.14-5.913-.558c-.785-.208-1.524-.506-2.084-.956C2.41 20.01 2 19.345 2 18.5c0-.787.358-1.523.844-2.139c.494-.625 1.177-1.2 1.978-1.69C6.425 13.695 8.605 13 11 13q.671 0 1.316.07a1 1 0 0 1-.211 1.989Q11.564 15 11 15c-2.023 0-3.843.59-5.136 1.379c-.647.394-1.135.822-1.45 1.222Zm12.173-2.43a1 1 0 0 0-1.414 1.415L16.586 18l-1.414 1.414a1 1 0 1 0 1.414 1.414L18 19.414l1.414 1.414a1 1 0 1 0 1.414-1.414L19.414 18l1.414-1.414a1 1 0 0 0-1.414-1.414L18 16.586z" />
-                        </g>
+                        style="color: #ef4444; flex-shrink: 0;">
+                        <path fill="currentColor"
+                          d="M11 4a3 3 0 1 0 0 6a3 3 0 0 0 0-6M6 7a5 5 0 1 1 10 0 A5 5 0 0 1 6 7M4.413 17.601c-.323.41-.413.72-.413.899c0 .122.037.251.255.426c.249.2.682.407 1.344.582C6.917 19.858 8.811 20 11 20q.333 0 .658-.005a1 1 0 0 1 .027 2Q11.345 22 11 22c-2.229 0-4.335-.14-5.913-.558c-.785-.208-1.524-.506-2.084-.956C2.41 20.01 2 19.345 2 18.5c0-.787.358-1.523.844-2.139c.494-.625 1.177-1.2 1.978-1.69C6.425 13.695 8.605 13 11 13q.671 0 1.316.07a1 1 0 0 1-.211 1.989Q11.564 15 11 15c-2.023 0-3.843.59-5.136 1.379c-.647.394-1.135.822-1.45 1.222Zm12.173-2.43a1 1 0 0 0-1.414 1.415L16.586 18l-1.414 1.414a1 1 0 1 0 1.414 1.414L18 19.414l1.414 1.414a1 1 0 1 0 1.414-1.414L19.414 18l1.414-1.414a1 1 0 0 0-1.414-1.414L18 16.586z" />
                       </svg> Non-followers</div>
                     <div style="display: flex; align-items: center; gap: 0.2rem; white-space: nowrap;"><input
                         type="checkbox" checked disabled style="transform: scale(0.85);" /> <svg
                         xmlns="http://www.w3.org/2000/svg" width="9" height="9" viewBox="0 0 24 24"
-                        style="color: #34d399; vertical-align: middle; display: inline-block; flex-shrink: 0;">
-                        <g fill="none" fill-rule="evenodd">
-                          <path fill="currentColor"
-                            d="M11 2a5 5 0 1 0 0 10a5 5 0 0 0 0-10M8 7a3 3 0 1 1 6 0a3 3 0 0 1-6 0M4 18.5c0-.18.09-.489.413-.899c.316-.4.804-.828 1.451-1.222C7.157 15.589 8.977 15 11 15q.563 0 1.105.059a1 1 0 1 0 .211-1.99A13 13 0 0 0 11 13c-2.395 0-4.575.694-6.178 1.672c-.8.488-1.484 1.064-1.978 1.69C2.358 16.976 2 17.713 2 18.5c0 .845.411 1.511 1.003 1.986c.56.45 1.299.748 2.084.956C6.665 21.859 8.771 22 11 22l.685-.005a1 1 0 1 0-.027-2L11 20c-2.19 0-4.083-.143-5.4-.492c-.663-.175-1.096-.382-1.345-.582C4.037 18.751 4 18.622 4 18.5M18 14a1 1 0 0 1 1 1v2h2a1 1 0 1 1 0 2h-2v2a1 1 0 1 1-2 0v-2h-2a1 1 0 1 1 0-2h2v-2a1 1 0 0 1 1-1" />
-                        </g>
+                        style="color: #34d399; flex-shrink: 0;">
+                        <path fill="currentColor"
+                          d="M11 2a5 5 0 1 0 0 10a5 5 0 0 0 0-10M8 7a3 3 0 1 1 6 0a3 3 0 0 1-6 0M4 18.5c0-.18.09-.489.413-.899c.316-.4.804-.828 1.451-1.222C7.157 15.589 8.977 15 11 15q.563 0 1.105.059a1 1 0 1 0 .211-1.99A13 13 0 0 0 11 13c-2.395 0-4.575.694-6.178 1.672c-.8.488-1.484 1.064-1.978 1.69C2.358 16.976 2 17.713 2 18.5c0 .845.411 1.511 1.003 1.986c.56.45 1.299.748 2.084.956C6.665 21.859 8.771 22 11 22l.685-.005a1 1 0 1 0-.027-2L11 20c-2.19 0-4.083-.143-5.4-.492c-.663-.175-1.096-.382-1.345-.582C4.037 18.751 4 18.622 4 18.5M18 14a1 1 0 0 1 1 1v2h2a1 1 0 1 1 0 2h-2v2a1 1 0 1 1-2 0v-2h-2a1 1 0 1 1 0-2h2v-2a1 1 0 0 1 1-1" />
                       </svg> Followers</div>
                     <div style="display: flex; align-items: center; gap: 0.2rem; white-space: nowrap;"><input
                         type="checkbox" disabled style="transform: scale(0.85);" /> <svg
                         xmlns="http://www.w3.org/2000/svg" width="9" height="9" viewBox="0 0 24 24"
-                        style="vertical-align: middle; display: inline-block; flex-shrink: 0;">
+                        style="flex-shrink: 0;">
                         <g fill="none" stroke="#f97316" stroke-linejoin="round" stroke-width="2">
                           <path stroke-linecap="round" d="M12 12a4 4 0 1 0 0-8a4 4 0 0 0 0 8" />
                           <path
@@ -976,17 +1472,15 @@
                     <div style="display: flex; align-items: center; gap: 0.2rem; white-space: nowrap;"><input
                         type="checkbox" checked disabled style="transform: scale(0.85);" /> <svg
                         xmlns="http://www.w3.org/2000/svg" width="9" height="9" viewBox="0 0 24 24"
-                        style="vertical-align: middle; display: inline-block; flex-shrink: 0;">
+                        style="flex-shrink: 0;">
                         <path fill="none" stroke="#fbbf24" stroke-linecap="round" stroke-linejoin="round"
                           stroke-width="2"
                           d="M12 3l2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 16.9 6.6 19.8l1-6.1-4.4-4.3 6.1-.9z" />
                       </svg> Whitelisted</div>
                     <div style="display: flex; align-items: center; gap: 0.2rem; white-space: nowrap;"><input
                         type="checkbox" checked disabled style="transform: scale(0.85);" /> <svg
-                        xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
-                        aria-label="Verified"
-                        style="color: rgb(0, 149, 246); vertical-align: middle; display: inline-block; flex-shrink: 0;"
-                        height="9" viewBox="0 0 24 24" width="9">
+                        xmlns="http://www.w3.org/2000/svg" height="9" viewBox="0 0 24 24" width="9"
+                        style="color: rgb(0, 149, 246); flex-shrink: 0;">
                         <g fill="none" stroke="currentColor" stroke-width="1.5">
                           <path
                             d="M11.528 1.6a.6.6 0 0 1 .944 0l1.809 2.3a.6.6 0 0 0 .635.207l2.815-.798a.6.6 0 0 1 .764.554l.11 2.925a.6.6 0 0 0 .393.54l2.747 1.01a.6.6 0 0 1 .292.897l-1.63 2.431a.6.6 0 0 0 0 .668l1.63 2.431a.6.6 0 0 1-.292.897l-2.747 1.01a.6.6 0 0 0-.392.54l-.111 2.925a.6.6 0 0 1-.764.554l-2.815-.798a.6.6 0 0 0-.636.206L12.473 22.4a.6.6 0 0 1-.944 0L9.72 20.1a.6.6 0 0 0-.635-.207l-2.815.798a.6.6 0 0 1-.764-.554l-.11-2.925a.6.6 0 0 0-.393-.54l-2.747-1.01a.6.6 0 0 1-.292-.897l1.63-2.431a.6.6 0 0 0 0-.668l-1.63-2.431a.6.6 0 0 1 .292-.897l2.747-1.01a.6.6 0 0 0 .392-.54l.111-2.925a.6.6 0 0 1 .764-.554l2.815.798A.6.6 0 0 0 9.72 3.9l1.81-2.3Z" />
@@ -995,9 +1489,8 @@
                       </svg> Show Verified</div>
                     <div style="display: flex; align-items: center; gap: 0.2rem; white-space: nowrap;"><input
                         type="checkbox" checked disabled style="transform: scale(0.85);" /> <svg
-                        xmlns="http://www.w3.org/2000/svg" aria-label="Private Account"
-                        style="color: #ffd082; vertical-align: middle; display: inline-block; flex-shrink: 0;"
-                        height="9" viewBox="0 0 1024 1024" width="9">
+                        xmlns="http://www.w3.org/2000/svg" height="9" viewBox="0 0 1024 1024" width="9"
+                        style="color: #ffd082; flex-shrink: 0;">
                         <path fill="currentColor"
                           d="M224 448a32 32 0 0 0-32 32v384a32 32 0 0 0 32 32h576a32 32 0 0 0 32-32V480a32 32 0 0 0-32-32zm0-64h576a96 96 0 0 1 96 96v384a96 96 0 0 1-96 96H224a96 96 0 0 1-96-96V480a96 96 0 0 1 96-96" />
                         <path fill="currentColor"
@@ -1005,371 +1498,329 @@
                       </svg> Show Private</div>
                   </div>
                 </div>
-                <div class="mockup-sb-section" style="border-bottom: none; padding-bottom: 0;">
+                <div class="mockup-sb-section">
                   <span class="mockup-label">Statistics</span>
-                  <div style="display: flex; flex-direction: column; gap: 0.35rem; margin-top: 0.2rem;">
-                    <div class="mockup-stat-row"
-                      style="color: #f472b6; font-size: 0.54rem; display: flex; justify-content: space-between; align-items: center; white-space: nowrap;">
-                      <span style="display: flex; align-items: center; gap: 0.15rem; white-space: nowrap;">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="9" height="9" viewBox="0 0 24 24"
-                          style="color: #f472b6; vertical-align: middle; flex-shrink: 0;">
-                          <g fill="none" fill-rule="evenodd">
-                            <path fill="currentColor"
-                              d="M11 2a5 5 0 1 0 0 10a5 5 0 0 0 0-10M8 7a3 3 0 1 1 6 0a3 3 0 0 1-6 0M4 18.5c0-.18.09-.489.413-.899c.316-.4.804-.828 1.451-1.222C7.157 15.589 8.977 15 11 15q.563 0 1.105.059a1 1 0 1 0 .211-1.99A13 13 0 0 0 11 13c-2.395 0-4.575.694-6.178 1.672c-.8.488-1.484 1.064-1.978 1.69C2.358 16.976 2 17.713 2 18.5c0 .845.411 1.511 1.003 1.986c.56.45 1.299.748 2.084.956C6.665 21.859 8.771 22 11 22l.685-.005a1 1 0 1 0-.027-2L11 20c-2.19 0-4.083-.143-5.4-.492c-.663-.175-1.096-.382-1.345-.582C4.037 18.751 4 18.622 4 18.5M18 14a1 1 0 0 1 1 1v3a1 1 0 1 1-2 0v-3a1 1 0 0 1 1-1m0 6a1 1 0 0 0-.117 1.993l.119.007a1 1 0 0 0 .117-1.993z" />
-                          </g>
-                        </svg> New Unfollowers
-                      </span>
-                      <span style="font-weight: 700;">2</span>
+                  <div style="display: flex; flex-direction: column; gap: 0.35rem; margin-top: 0.15rem;">
+                    <div class="mockup-stat-row" style="color: #f472b6; font-size: 0.54rem;">
+                      <span>New Unfollowers</span><span style="font-weight: 700;">2</span>
                     </div>
-                    <div class="mockup-stat-row"
-                      style="color: #ef4444; font-size: 0.54rem; display: flex; justify-content: space-between; align-items: center; white-space: nowrap;">
-                      <span style="display: flex; align-items: center; gap: 0.15rem; white-space: nowrap;">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="9" height="9" viewBox="0 0 24 24"
-                          style="color: #ef4444; vertical-align: middle; flex-shrink: 0;">
-                          <g fill="none" fill-rule="evenodd">
-                            <path fill="currentColor"
-                              d="M11 4a3 3 0 1 0 0 6a3 3 0 0 0 0-6M6 7a5 5 0 1 1 10 0 A5 5 0 0 1 6 7M4.413 17.601c-.323.41-.413.72-.413.899c0 .122.037.251.255.426c.249.2.682.407 1.344.582C6.917 19.858 8.811 20 11 20q.333 0 .658-.005a1 1 0 0 1 .027 2Q11.345 22 11 22c-2.229 0-4.335-.14-5.913-.558c-.785-.208-1.524-.506-2.084-.956C2.41 20.01 2 19.345 2 18.5c0-.787.358-1.523.844-2.139c.494-.625 1.177-1.2 1.978-1.69C6.425 13.695 8.605 13 11 13q.671 0 1.316.07a1 1 0 0 1-.211 1.989Q11.564 15 11 15c-2.023 0-3.843.59-5.136 1.379c-.647.394-1.135.822-1.45 1.222Zm12.173-2.43a1 1 0 0 0-1.414 1.415L16.586 18l-1.414 1.414a1 1 0 1 0 1.414 1.414L18 19.414l1.414 1.414a1 1 0 1 0 1.414-1.414L19.414 18l1.414-1.414a1 1 0 0 0-1.414-1.414L18 16.586z" />
-                          </g>
-                        </svg> Non-followers
-                      </span>
-                      <span style="font-weight: 700;">5</span>
+                    <div class="mockup-stat-row" style="color: #ef4444; font-size: 0.54rem;">
+                      <span>Non-followers</span><span style="font-weight: 700;">5</span>
                     </div>
-                    <div class="mockup-stat-row"
-                      style="color: #34d399; font-size: 0.54rem; display: flex; justify-content: space-between; align-items: center; white-space: nowrap;">
-                      <span style="display: flex; align-items: center; gap: 0.15rem; white-space: nowrap;">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="9" height="9" viewBox="0 0 24 24"
-                          style="color: #34d399; vertical-align: middle; flex-shrink: 0;">
-                          <g fill="none" fill-rule="evenodd">
-                            <path fill="currentColor"
-                              d="M11 2a5 5 0 1 0 0 10a5 5 0 0 0 0-10M8 7a3 3 0 1 1 6 0a3 3 0 0 1-6 0M4 18.5c0-.18.09-.489.413-.899c.316-.4.804-.828 1.451-1.222C7.157 15.589 8.977 15 11 15q.563 0 1.105.059a1 1 0 1 0 .211-1.99A13 13 0 0 0 11 13c-2.395 0-4.575.694-6.178 1.672c-.8.488-1.484 1.064-1.978 1.69C2.358 16.976 2 17.713 2 18.5c0 .845.411 1.511 1.003 1.986c.56.45 1.299.748 2.084.956C6.665 21.859 8.771 22 11 22l.685-.005a1 1 0 1 0-.027-2L11 20c-2.19 0-4.083-.143-5.4-.492c-.663-.175-1.096-.382-1.345-.582C4.037 18.751 4 18.622 4 18.5M18 14a1 1 0 0 1 1 1v2h2a1 1 0 1 1 0 2h-2v2a1 1 0 1 1-2 0v-2h-2a1 1 0 1 1 0-2h2v-2a1 1 0 0 1 1-1" />
-                          </g>
-                        </svg> Followers
-                      </span>
-                      <span style="font-weight: 700;">2</span>
+                    <div class="mockup-stat-row" style="color: #34d399; font-size: 0.54rem;">
+                      <span>Followers</span><span style="font-weight: 700;">2</span>
                     </div>
-                    <div class="mockup-stat-row"
-                      style="color: #f97316; font-size: 0.54rem; display: flex; justify-content: space-between; align-items: center; white-space: nowrap;">
-                      <span style="display: flex; align-items: center; gap: 0.15rem; white-space: nowrap;">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="9" height="9" viewBox="0 0 24 24"
-                          style="vertical-align: middle; flex-shrink: 0;">
-                          <g fill="none" stroke="#f97316" stroke-linejoin="round" stroke-width="2">
-                            <path stroke-linecap="round" d="M12 12a4 4 0 1 0 0-8a4 4 0 0 0 0 8" />
-                            <path
-                              d="M22 17.28a2.28 2.28 0 0 1-.662 1.606c-.976.984-1.923 2.01-2.936 2.958a.597.597 0 0 1-.823-.017l-2.918-2.94a2.28 2.28 0 0 1 0-3.214a2.277 2.277 0 0 1 3.233 0l.106.107l.106-.107A2.277 2.277 0 0 1 22 17.28Z" />
-                            <path stroke-linecap="round" d="M5 20v-1a7 7 0 0 1 10-6.326" />
-                          </g>
-                        </svg> Fans
-                      </span>
-                      <span style="font-weight: 700;">3</span>
+                    <div class="mockup-stat-row" style="color: #f97316; font-size: 0.54rem;">
+                      <span>Fans</span><span style="font-weight: 700;">3</span>
                     </div>
-                    <div class="mockup-stat-row"
-                      style="color: #fbbf24; font-size: 0.54rem; display: flex; justify-content: space-between; align-items: center; white-space: nowrap;">
-                      <span style="display: flex; align-items: center; gap: 0.15rem; white-space: nowrap;">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="9" height="9" viewBox="0 0 24 24"
-                          style="vertical-align: middle; flex-shrink: 0;">
-                          <path fill="none" stroke="#fbbf24" stroke-linecap="round" stroke-linejoin="round"
-                            stroke-width="2"
-                            d="M12 3l2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 16.9 6.6 19.8l1-6.1-4.4-4.3 6.1-.9z" />
-                        </svg> Whitelisted
-                      </span>
-                      <span style="font-weight: 700;">1</span>
+                    <div class="mockup-stat-row" style="color: #fbbf24; font-size: 0.54rem;">
+                      <span>Whitelisted</span><span style="font-weight: 700;" id="demo-wl-count">1</span>
                     </div>
-                    <div class="mockup-stat-row"
-                      style="color: #0095f6; font-size: 0.54rem; display: flex; justify-content: space-between; align-items: center; white-space: nowrap;">
-                      <span style="display: flex; align-items: center; gap: 0.15rem; white-space: nowrap;">
-                        <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
-                          aria-label="Verified" style="color: #0095f6; vertical-align: middle; flex-shrink: 0;"
-                          height="9" viewBox="0 0 24 24" width="9">
-                          <g fill="none" stroke="currentColor" stroke-width="1.5">
-                            <path
-                              d="M11.528 1.6a.6.6 0 0 1 .944 0l1.809 2.3a.6.6 0 0 0 .635.207l2.815-.798a.6.6 0 0 1 .764.554l.11 2.925a.6.6 0 0 0 .393.54l2.747 1.01a.6.6 0 0 1 .292.897l-1.63 2.431a.6.6 0 0 0 0 .668l1.63 2.431a.6.6 0 0 1-.292.897l-2.747 1.01a.6.6 0 0 0-.392.54l-.111 2.925a.6.6 0 0 1-.764.554l-2.815-.798a.6.6 0 0 0-.636.206L12.473 22.4a.6.6 0 0 1-.944 0L9.72 20.1a.6.6 0 0 0-.635-.207l-2.815.798a.6.6 0 0 1-.764-.554l-.11-2.925a.6.6 0 0 0-.393-.54l-2.747-1.01a.6.6 0 0 1-.292-.897l1.63-2.431a.6.6 0 0 0 0-.668l-1.63-2.431a.6.6 0 0 1 .292-.897l2.747-1.01a.6.6 0 0 0 .392-.54l.111-2.925a.6.6 0 0 1 .764-.554l2.815.798A.6.6 0 0 0 9.72 3.9l1.81-2.3Z" />
-                            <path stroke-linecap="round" stroke-linejoin="round" d="m9 12l2 2l4-4" />
-                          </g>
-                        </svg> Verified
-                      </span>
-                      <span style="font-weight: 700;">2</span>
+                    <div class="mockup-stat-row" style="color: #0095f6; font-size: 0.54rem;">
+                      <span>Verified</span><span style="font-weight: 700;">2</span>
                     </div>
-                    <div class="mockup-stat-row"
-                      style="color: #ffd082; font-size: 0.54rem; display: flex; justify-content: space-between; align-items: center; white-space: nowrap;">
-                      <span style="display: flex; align-items: center; gap: 0.15rem; white-space: nowrap;">
-                        <svg xmlns="http://www.w3.org/2000/svg" aria-label="Private Account"
-                          style="color: #ffd082; vertical-align: middle; flex-shrink: 0;" height="9"
-                          viewBox="0 0 1024 1024" width="9">
-                          <path fill="currentColor"
-                            d="M224 448a32 32 0 0 0-32 32v384a32 32 0 0 0 32 32h576a32 32 0 0 0 32-32V480a32 32 0 0 0-32-32zm0-64h576a96 96 0 0 1 96 96v384a96 96 0 0 1-96 96H224a96 96 0 0 1-96-96V480a96 96 0 0 1 96-96" />
-                          <path fill="currentColor"
-                            d="M512 544a32 32 0 0 1 32 32v192a32 32 0 1 1-64 0V576a32 32 0 0 1 32-32m192-160v-64a192 192 0 1 0-384 0v64zM512 64a256 256 0 0 1 256 256v128H256V320A256 256 0 0 1 512 64" />
-                        </svg> Private
-                      </span>
-                      <span style="font-weight: 700;">3</span>
+                    <div class="mockup-stat-row" style="color: #ffd082; font-size: 0.54rem;">
+                      <span>Private</span><span style="font-weight: 700;">3</span>
                     </div>
                   </div>
                 </div>
               </div>
             </div>
+
             <div class="mockup-content">
-              <div class="mockup-content-header"
-                style="display: flex; align-items: center; justify-content: space-between;">
-                <span style="display: flex; align-items: center; gap: 0.35rem;">
-                  <span class="mockup-checkbox"></span>
+              <div class="mockup-content-header">
+                <span class="mockup-select-all" id="demo-select-all">
+                  <button type="button" class="mockup-checkbox" id="demo-select-all-box"
+                    aria-label="Select all visible"></button>
                   Select All Visible
                 </span>
                 <span>Showing 7 of 10 (7 following + 3 fans)</span>
               </div>
+
               <div class="mockup-list">
                 <!-- 1. New Unfollower -->
-                <div class="mockup-card">
+                <div class="mockup-card" data-whitelisted="false">
                   <div class="mockup-card-left">
-                    <div class="mockup-checkbox"></div>
-                    <div class="mockup-avatar avatar-1"></div>
+                    <button type="button" class="mockup-checkbox" aria-label="Select julia_vibes"></button>
+                    <div class="mockup-avatar avatar-1" aria-hidden="true">JS</div>
                     <div class="mockup-names">
                       <span class="mockup-username">
                         julia_vibes
                         <svg xmlns="http://www.w3.org/2000/svg" aria-label="Private Account"
-                          style="color: #ffd082; vertical-align: middle; display: inline-block; flex-shrink: 0;"
-                          height="12" viewBox="0 0 1024 1024" width="12">
+                          style="color: #ffd082; flex-shrink: 0;" height="12" viewBox="0 0 1024 1024" width="12">
                           <path fill="currentColor"
                             d="M224 448a32 32 0 0 0-32 32v384a32 32 0 0 0 32 32h576a32 32 0 0 0 32-32V480a32 32 0 0 0-32-32zm0-64h576a96 96 0 0 1 96 96v384a96 96 0 0 1-96 96H224a96 96 0 0 1-96-96V480a96 96 0 0 1 96-96" />
                           <path fill="currentColor"
                             d="M512 544a32 32 0 0 1 32 32v192a32 32 0 1 1-64 0V576a32 32 0 0 1 32-32m192-160v-64a192 192 0 1 0-384 0v64zM512 64a256 256 0 0 1 256 256v128H256V320A256 256 0 0 1 512 64" />
                         </svg>
-                        <svg xmlns="http://www.w3.org/2000/svg" aria-label="Non-followers"
-                          style="color: #ef4444; vertical-align: middle; display: inline-block; flex-shrink: 0;"
-                          height="12" viewBox="0 0 24 24" width="12">
-                          <g fill="none" fill-rule="evenodd">
-                            <path fill="currentColor"
-                              d="M11 4a3 3 0 1 0 0 6a3 3 0 0 0 0-6M6 7a5 5 0 1 1 10 0 A5 5 0 0 1 6 7M4.413 17.601c-.323.41-.413.72-.413.899c0 .122.037.251.255.426c.249.2.682.407 1.344.582C6.917 19.858 8.811 20 11 20q.333 0 .658-.005a1 1 0 0 1 .027 2Q11.345 22 11 22c-2.229 0-4.335-.14-5.913-.558c-.785-.208-1.524-.506-2.084-.956C2.41 20.01 2 19.345 2 18.5c0-.787.358-1.523.844-2.139c.494-.625 1.177-1.2 1.978-1.69C6.425 13.695 8.605 13 11 13q.671 0 1.316.07a1 1 0 0 1-.211 1.989Q11.564 15 11 15c-2.023 0-3.843.59-5.136 1.379c-.647.394-1.135.822-1.45 1.222Zm12.173-2.43a1 1 0 0 0-1.414 1.415L16.586 18l-1.414 1.414a1 1 0 1 0 1.414 1.414L18 19.414l1.414 1.414a1 1 0 1 0 1.414-1.414L19.414 18l1.414-1.414a1 1 0 0 0-1.414-1.414L18 16.586z" />
-                          </g>
+                        <svg xmlns="http://www.w3.org/2000/svg" aria-label="Non-follower"
+                          style="color: #ef4444; flex-shrink: 0;" height="12" viewBox="0 0 24 24" width="12">
+                          <path fill="currentColor"
+                            d="M11 4a3 3 0 1 0 0 6a3 3 0 0 0 0-6M6 7a5 5 0 1 1 10 0 A5 5 0 0 1 6 7M4.413 17.601c-.323.41-.413.72-.413.899c0 .122.037.251.255.426c.249.2.682.407 1.344.582C6.917 19.858 8.811 20 11 20q.333 0 .658-.005a1 1 0 0 1 .027 2Q11.345 22 11 22c-2.229 0-4.335-.14-5.913-.558c-.785-.208-1.524-.506-2.084-.956C2.41 20.01 2 19.345 2 18.5c0-.787.358-1.523.844-2.139c.494-.625 1.177-1.2 1.978-1.69C6.425 13.695 8.605 13 11 13q.671 0 1.316.07a1 1 0 0 1-.211 1.989Q11.564 15 11 15c-2.023 0-3.843.59-5.136 1.379c-.647.394-1.135.822-1.45 1.222Zm12.173-2.43a1 1 0 0 0-1.414 1.415L16.586 18l-1.414 1.414a1 1 0 1 0 1.414 1.414L18 19.414l1.414 1.414a1 1 0 1 0 1.414-1.414L19.414 18l1.414-1.414a1 1 0 0 0-1.414-1.414L18 16.586z" />
                         </svg>
                         <svg xmlns="http://www.w3.org/2000/svg" aria-label="New Unfollower"
-                          style="color: #f472b6; vertical-align: middle; display: inline-block; flex-shrink: 0;"
+                          style="color: #f472b6; flex-shrink: 0;" height="12" viewBox="0 0 24 24" width="12">
+                          <path fill="currentColor"
+                            d="M11 2a5 5 0 1 0 0 10a5 5 0 0 0 0-10M8 7a3 3 0 1 1 6 0a3 3 0 0 1-6 0M4 18.5c0-.18.09-.489.413-.899c.316-.4.804-.828 1.451-1.222C7.157 15.589 8.977 15 11 15q.563 0 1.105.059a1 1 0 1 0 .211-1.99A13 13 0 0 0 11 13c-2.395 0-4.575.694-6.178 1.672c-.8.488-1.484 1.064-1.978 1.69C2.358 16.976 2 17.713 2 18.5c0 .845.411 1.511 1.003 1.986c.56.45 1.299.748 2.084.956C6.665 21.859 8.771 22 11 22l.685-.005a1 1 0 1 0-.027-2L11 20c-2.19 0-4.083-.143-5.4-.492c-.663-.175-1.096-.382-1.345-.582C4.037 18.751 4 18.622 4 18.5M18 14a1 1 0 0 1 1 1v3a1 1 0 1 1-2 0v-3a1 1 0 0 1 1-1m0 6a1 1 0 0 0-.117 1.993l.119.007a1 1 0 0 0 .117-1.993z" />
+                        </svg>
+                        <svg class="mockup-wl-badge" xmlns="http://www.w3.org/2000/svg" aria-label="Whitelisted"
                           height="12" viewBox="0 0 24 24" width="12">
-                          <g fill="none" fill-rule="evenodd">
-                            <path fill="currentColor"
-                              d="M11 2a5 5 0 1 0 0 10a5 5 0 0 0 0-10M8 7a3 3 0 1 1 6 0a3 3 0 0 1-6 0M4 18.5c0-.18.09-.489.413-.899c.316-.4.804-.828 1.451-1.222C7.157 15.589 8.977 15 11 15q.563 0 1.105.059a1 1 0 1 0 .211-1.99A13 13 0 0 0 11 13c-2.395 0-4.575.694-6.178 1.672c-.8.488-1.484 1.064-1.978 1.69C2.358 16.976 2 17.713 2 18.5c0 .845.411 1.511 1.003 1.986c.56.45 1.299.748 2.084.956C6.665 21.859 8.771 22 11 22l.685-.005a1 1 0 1 0-.027-2L11 20c-2.19 0-4.083-.143-5.4-.492c-.663-.175-1.096-.382-1.345-.582C4.037 18.751 4 18.622 4 18.5M18 14a1 1 0 0 1 1 1v3a1 1 0 1 1-2 0v-3a1 1 0 0 1 1-1m0 6a1 1 0 0 0-.117 1.993l.119.007a1 1 0 0 0 .117-1.993z" />
-                          </g>
+                          <path fill="none" stroke="#fbbf24" stroke-linecap="round" stroke-linejoin="round"
+                            stroke-width="2"
+                            d="M12 3l2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 16.9 6.6 19.8l1-6.1-4.4-4.3 6.1-.9z" />
                         </svg>
                       </span>
                       <span style="font-size: 0.65rem; color: var(--text-muted);">Julia Santos</span>
                     </div>
                   </div>
                   <div class="mockup-card-actions">
-                    <span class="mockup-whitelist-btn" aria-hidden="true">
+                    <button type="button" class="mockup-whitelist-btn" title="Toggle whitelist"
+                      aria-label="Protect julia_vibes">
                       <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24">
-                        <path fill="none" stroke="#fbbf24" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        <path fill="none" stroke="#fbbf24" stroke-linecap="round" stroke-linejoin="round"
+                          stroke-width="2"
                           d="M12 3l2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 16.9 6.6 19.8l1-6.1-4.4-4.3 6.1-.9z" />
                       </svg>
-                    </span>
-                    <button class="mockup-unfollow-btn">Unfollow</button>
+                    </button>
+                    <button type="button" class="mockup-unfollow-btn">Unfollow</button>
+                    <span class="mockup-protected-tag">Protected</span>
                   </div>
                 </div>
+
                 <!-- 2. New Unfollower -->
-                <div class="mockup-card">
+                <div class="mockup-card" data-whitelisted="false">
                   <div class="mockup-card-left">
-                    <div class="mockup-checkbox"></div>
-                    <div class="mockup-avatar avatar-4"></div>
+                    <button type="button" class="mockup-checkbox" aria-label="Select urban_walk"></button>
+                    <div class="mockup-avatar avatar-4" aria-hidden="true">SR</div>
                     <div class="mockup-names">
                       <span class="mockup-username">
                         urban_walk
-                        <svg xmlns="http://www.w3.org/2000/svg" aria-label="Non-followers"
-                          style="color: #ef4444; vertical-align: middle; display: inline-block; flex-shrink: 0;"
-                          height="12" viewBox="0 0 24 24" width="12">
-                          <g fill="none" fill-rule="evenodd">
-                            <path fill="currentColor"
-                              d="M11 4a3 3 0 1 0 0 6a3 3 0 0 0 0-6M6 7a5 5 0 1 1 10 0 A5 5 0 0 1 6 7M4.413 17.601c-.323.41-.413.72-.413.899c0 .122.037.251.255.426c.249.2.682.407 1.344.582C6.917 19.858 8.811 20 11 20q.333 0 .658-.005a1 1 0 0 1 .027 2Q11.345 22 11 22c-2.229 0-4.335-.14-5.913-.558c-.785-.208-1.524-.506-2.084-.956C2.41 20.01 2 19.345 2 18.5c0-.787.358-1.523.844-2.139c.494-.625 1.177-1.2 1.978-1.69C6.425 13.695 8.605 13 11 13q.671 0 1.316.07a1 1 0 0 1-.211 1.989Q11.564 15 11 15c-2.023 0-3.843.59-5.136 1.379c-.647.394-1.135.822-1.45 1.222Zm12.173-2.43a1 1 0 0 0-1.414 1.415L16.586 18l-1.414 1.414a1 1 0 1 0 1.414 1.414L18 19.414l1.414 1.414a1 1 0 1 0 1.414-1.414L19.414 18l1.414-1.414a1 1 0 0 0-1.414-1.414L18 16.586z" />
-                          </g>
+                        <svg xmlns="http://www.w3.org/2000/svg" aria-label="Non-follower"
+                          style="color: #ef4444; flex-shrink: 0;" height="12" viewBox="0 0 24 24" width="12">
+                          <path fill="currentColor"
+                            d="M11 4a3 3 0 1 0 0 6a3 3 0 0 0 0-6M6 7a5 5 0 1 1 10 0 A5 5 0 0 1 6 7M4.413 17.601c-.323.41-.413.72-.413.899c0 .122.037.251.255.426c.249.2.682.407 1.344.582C6.917 19.858 8.811 20 11 20q.333 0 .658-.005a1 1 0 0 1 .027 2Q11.345 22 11 22c-2.229 0-4.335-.14-5.913-.558c-.785-.208-1.524-.506-2.084-.956C2.41 20.01 2 19.345 2 18.5c0-.787.358-1.523.844-2.139c.494-.625 1.177-1.2 1.978-1.69C6.425 13.695 8.605 13 11 13q.671 0 1.316.07a1 1 0 0 1-.211 1.989Q11.564 15 11 15c-2.023 0-3.843.59-5.136 1.379c-.647.394-1.135.822-1.45 1.222Zm12.173-2.43a1 1 0 0 0-1.414 1.415L16.586 18l-1.414 1.414a1 1 0 1 0 1.414 1.414L18 19.414l1.414 1.414a1 1 0 1 0 1.414-1.414L19.414 18l1.414-1.414a1 1 0 0 0-1.414-1.414L18 16.586z" />
                         </svg>
                         <svg xmlns="http://www.w3.org/2000/svg" aria-label="New Unfollower"
-                          style="color: #f472b6; vertical-align: middle; display: inline-block; flex-shrink: 0;"
+                          style="color: #f472b6; flex-shrink: 0;" height="12" viewBox="0 0 24 24" width="12">
+                          <path fill="currentColor"
+                            d="M11 2a5 5 0 1 0 0 10a5 5 0 0 0 0-10M8 7a3 3 0 1 1 6 0a3 3 0 0 1-6 0M4 18.5c0-.18.09-.489.413-.899c.316-.4.804-.828 1.451-1.222C7.157 15.589 8.977 15 11 15q.563 0 1.105.059a1 1 0 1 0 .211-1.99A13 13 0 0 0 11 13c-2.395 0-4.575.694-6.178 1.672c-.8.488-1.484 1.064-1.978 1.69C2.358 16.976 2 17.713 2 18.5c0 .845.411 1.511 1.003 1.986c.56.45 1.299.748 2.084.956C6.665 21.859 8.771 22 11 22l.685-.005a1 1 0 1 0-.027-2L11 20c-2.19 0-4.083-.143-5.4-.492c-.663-.175-1.096-.382-1.345-.582C4.037 18.751 4 18.622 4 18.5M18 14a1 1 0 0 1 1 1v3a1 1 0 1 1-2 0v-3a1 1 0 0 1 1-1m0 6a1 1 0 0 0-.117 1.993l.119.007a1 1 0 0 0 .117-1.993z" />
+                        </svg>
+                        <svg class="mockup-wl-badge" xmlns="http://www.w3.org/2000/svg" aria-label="Whitelisted"
                           height="12" viewBox="0 0 24 24" width="12">
-                          <g fill="none" fill-rule="evenodd">
-                            <path fill="currentColor"
-                              d="M11 2a5 5 0 1 0 0 10a5 5 0 0 0 0-10M8 7a3 3 0 1 1 6 0a3 3 0 0 1-6 0M4 18.5c0-.18.09-.489.413-.899c.316-.4.804-.828 1.451-1.222C7.157 15.589 8.977 15 11 15q.563 0 1.105.059a1 1 0 1 0 .211-1.99A13 13 0 0 0 11 13c-2.395 0-4.575.694-6.178 1.672c-.8.488-1.484 1.064-1.978 1.69C2.358 16.976 2 17.713 2 18.5c0 .845.411 1.511 1.003 1.986c.56.45 1.299.748 2.084.956C6.665 21.859 8.771 22 11 22l.685-.005a1 1 0 1 0-.027-2L11 20c-2.19 0-4.083-.143-5.4-.492c-.663-.175-1.096-.382-1.345-.582C4.037 18.751 4 18.622 4 18.5M18 14a1 1 0 0 1 1 1v3a1 1 0 1 1-2 0v-3a1 1 0 0 1 1-1m0 6a1 1 0 0 0-.117 1.993l.119.007a1 1 0 0 0 .117-1.993z" />
-                          </g>
+                          <path fill="none" stroke="#fbbf24" stroke-linecap="round" stroke-linejoin="round"
+                            stroke-width="2"
+                            d="M12 3l2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 16.9 6.6 19.8l1-6.1-4.4-4.3 6.1-.9z" />
                         </svg>
                       </span>
                       <span style="font-size: 0.65rem; color: var(--text-muted);">Sofia Ramos</span>
                     </div>
                   </div>
                   <div class="mockup-card-actions">
-                    <span class="mockup-whitelist-btn" aria-hidden="true">
+                    <button type="button" class="mockup-whitelist-btn" title="Toggle whitelist"
+                      aria-label="Protect urban_walk">
                       <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24">
-                        <path fill="none" stroke="#fbbf24" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        <path fill="none" stroke="#fbbf24" stroke-linecap="round" stroke-linejoin="round"
+                          stroke-width="2"
                           d="M12 3l2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 16.9 6.6 19.8l1-6.1-4.4-4.3 6.1-.9z" />
                       </svg>
-                    </span>
-                    <button class="mockup-unfollow-btn">Unfollow</button>
+                    </button>
+                    <button type="button" class="mockup-unfollow-btn">Unfollow</button>
+                    <span class="mockup-protected-tag">Protected</span>
                   </div>
                 </div>
+
                 <!-- 3. Verified -->
-                <div class="mockup-card">
+                <div class="mockup-card" data-whitelisted="false">
                   <div class="mockup-card-left">
-                    <div class="mockup-checkbox"></div>
-                    <div class="mockup-avatar avatar-2"></div>
+                    <button type="button" class="mockup-checkbox" aria-label="Select travel_pulse"></button>
+                    <div class="mockup-avatar avatar-2" aria-hidden="true">ML</div>
                     <div class="mockup-names">
                       <span class="mockup-username">
                         travel_pulse
                         <svg xmlns="http://www.w3.org/2000/svg" aria-label="Verified"
-                          style="color: rgb(0, 149, 246); vertical-align: middle; display: inline-block; flex-shrink: 0;"
-                          height="12" viewBox="0 0 24 24" width="12">
+                          style="color: rgb(0, 149, 246); flex-shrink: 0;" height="12" viewBox="0 0 24 24" width="12">
                           <g fill="none" stroke="currentColor" stroke-width="1.5">
                             <path
                               d="M11.528 1.6a.6.6 0 0 1 .944 0l1.809 2.3a.6.6 0 0 0 .635.207l2.815-.798a.6.6 0 0 1 .764.554l.11 2.925a.6.6 0 0 0 .393.54l2.747 1.01a.6.6 0 0 1 .292.897l-1.63 2.431a.6.6 0 0 0 0 .668l1.63 2.431a.6.6 0 0 1-.292.897l-2.747 1.01a.6.6 0 0 0-.392.54l-.111 2.925a.6.6 0 0 1-.764.554l-2.815-.798a.6.6 0 0 0-.636.206L12.473 22.4a.6.6 0 0 1-.944 0L9.72 20.1a.6.6 0 0 0-.635-.207l-2.815.798a.6.6 0 0 1-.764-.554l-.11-2.925a.6.6 0 0 0-.393-.54l-2.747-1.01a.6.6 0 0 1-.292-.897l1.63-2.431a.6.6 0 0 0 0-.668l-1.63-2.431a.6.6 0 0 1 .292-.897l2.747-1.01a.6.6 0 0 0 .392-.54l.111-2.925a.6.6 0 0 1 .764-.554l2.815.798A.6.6 0 0 0 9.72 3.9l1.81-2.3Z" />
                             <path stroke-linecap="round" stroke-linejoin="round" d="m9 12l2 2l4-4" />
                           </g>
                         </svg>
-                        <svg xmlns="http://www.w3.org/2000/svg" aria-label="Non-followers"
-                          style="color: #ef4444; vertical-align: middle; display: inline-block; flex-shrink: 0;"
+                        <svg xmlns="http://www.w3.org/2000/svg" aria-label="Non-follower"
+                          style="color: #ef4444; flex-shrink: 0;" height="12" viewBox="0 0 24 24" width="12">
+                          <path fill="currentColor"
+                            d="M11 4a3 3 0 1 0 0 6a3 3 0 0 0 0-6M6 7a5 5 0 1 1 10 0 A5 5 0 0 1 6 7M4.413 17.601c-.323.41-.413.72-.413.899c0 .122.037.251.255.426c.249.2.682.407 1.344.582C6.917 19.858 8.811 20 11 20q.333 0 .658-.005a1 1 0 0 1 .027 2Q11.345 22 11 22c-2.229 0-4.335-.14-5.913-.558c-.785-.208-1.524-.506-2.084-.956C2.41 20.01 2 19.345 2 18.5c0-.787.358-1.523.844-2.139c.494-.625 1.177-1.2 1.978-1.69C6.425 13.695 8.605 13 11 13q.671 0 1.316.07a1 1 0 0 1-.211 1.989Q11.564 15 11 15c-2.023 0-3.843.59-5.136 1.379c-.647.394-1.135.822-1.45 1.222Zm12.173-2.43a1 1 0 0 0-1.414 1.415L16.586 18l-1.414 1.414a1 1 0 1 0 1.414 1.414L18 19.414l1.414 1.414a1 1 0 1 0 1.414-1.414L19.414 18l1.414-1.414a1 1 0 0 0-1.414-1.414L18 16.586z" />
+                        </svg>
+                        <svg class="mockup-wl-badge" xmlns="http://www.w3.org/2000/svg" aria-label="Whitelisted"
                           height="12" viewBox="0 0 24 24" width="12">
-                          <g fill="none" fill-rule="evenodd">
-                            <path fill="currentColor"
-                              d="M11 4a3 3 0 1 0 0 6a3 3 0 0 0 0-6M6 7a5 5 0 1 1 10 0 A5 5 0 0 1 6 7M4.413 17.601c-.323.41-.413.72-.413.899c0 .122.037.251.255.426c.249.2.682.407 1.344.582C6.917 19.858 8.811 20 11 20q.333 0 .658-.005a1 1 0 0 1 .027 2Q11.345 22 11 22c-2.229 0-4.335-.14-5.913-.558c-.785-.208-1.524-.506-2.084-.956C2.41 20.01 2 19.345 2 18.5c0-.787.358-1.523.844-2.139c.494-.625 1.177-1.2 1.978-1.69C6.425 13.695 8.605 13 11 13q.671 0 1.316.07a1 1 0 0 1-.211 1.989Q11.564 15 11 15c-2.023 0-3.843.59-5.136 1.379c-.647.394-1.135.822-1.45 1.222Zm12.173-2.43a1 1 0 0 0-1.414 1.415L16.586 18l-1.414 1.414a1 1 0 1 0 1.414 1.414L18 19.414l1.414 1.414a1 1 0 1 0 1.414-1.414L19.414 18l1.414-1.414a1 1 0 0 0-1.414-1.414L18 16.586z" />
-                          </g>
+                          <path fill="none" stroke="#fbbf24" stroke-linecap="round" stroke-linejoin="round"
+                            stroke-width="2"
+                            d="M12 3l2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 16.9 6.6 19.8l1-6.1-4.4-4.3 6.1-.9z" />
                         </svg>
                       </span>
                       <span style="font-size: 0.65rem; color: var(--text-muted);">Matheus Lima</span>
                     </div>
                   </div>
                   <div class="mockup-card-actions">
-                    <span class="mockup-whitelist-btn" aria-hidden="true">
+                    <button type="button" class="mockup-whitelist-btn" title="Toggle whitelist"
+                      aria-label="Protect travel_pulse">
                       <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24">
-                        <path fill="none" stroke="#fbbf24" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        <path fill="none" stroke="#fbbf24" stroke-linecap="round" stroke-linejoin="round"
+                          stroke-width="2"
                           d="M12 3l2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 16.9 6.6 19.8l1-6.1-4.4-4.3 6.1-.9z" />
                       </svg>
-                    </span>
-                    <button class="mockup-unfollow-btn">Unfollow</button>
+                    </button>
+                    <button type="button" class="mockup-unfollow-btn">Unfollow</button>
+                    <span class="mockup-protected-tag">Protected</span>
                   </div>
                 </div>
+
                 <!-- 4. Follows back -->
-                <div class="mockup-card">
+                <div class="mockup-card" data-whitelisted="false">
                   <div class="mockup-card-left">
-                    <div class="mockup-checkbox"></div>
-                    <div class="mockup-avatar avatar-3"></div>
+                    <button type="button" class="mockup-checkbox" aria-label="Select design_pixels"></button>
+                    <div class="mockup-avatar avatar-3" aria-hidden="true">LS</div>
                     <div class="mockup-names">
                       <span class="mockup-username">
                         design_pixels
                         <svg xmlns="http://www.w3.org/2000/svg" aria-label="Private Account"
-                          style="color: #ffd082; vertical-align: middle; display: inline-block; flex-shrink: 0;"
-                          height="12" viewBox="0 0 1024 1024" width="12">
+                          style="color: #ffd082; flex-shrink: 0;" height="12" viewBox="0 0 1024 1024" width="12">
                           <path fill="currentColor"
                             d="M224 448a32 32 0 0 0-32 32v384a32 32 0 0 0 32 32h576a32 32 0 0 0 32-32V480a32 32 0 0 0-32-32zm0-64h576a96 96 0 0 1 96 96v384a96 96 0 0 1-96 96H224a96 96 0 0 1-96-96V480a96 96 0 0 1 96-96" />
                           <path fill="currentColor"
                             d="M512 544a32 32 0 0 1 32 32v192a32 32 0 1 1-64 0V576a32 32 0 0 1 32-32m192-160v-64a192 192 0 1 0-384 0v64zM512 64a256 256 0 0 1 256 256v128H256V320A256 256 0 0 1 512 64" />
                         </svg>
                         <svg xmlns="http://www.w3.org/2000/svg" aria-label="Follows you"
-                          style="color: #34d399; vertical-align: middle; display: inline-block; flex-shrink: 0;"
+                          style="color: #34d399; flex-shrink: 0;" height="12" viewBox="0 0 24 24" width="12">
+                          <path fill="currentColor"
+                            d="M11 2a5 5 0 1 0 0 10a5 5 0 0 0 0-10M8 7a3 3 0 1 1 6 0a3 3 0 0 1-6 0M4 18.5c0-.18.09-.489.413-.899c.316-.4.804-.828 1.451-1.222C7.157 15.589 8.977 15 11 15q.563 0 1.105.059a1 1 0 1 0 .211-1.99A13 13 0 0 0 11 13c-2.395 0-4.575.694-6.178 1.672c-.8.488-1.484 1.064-1.978 1.69C2.358 16.976 2 17.713 2 18.5c0 .845.411 1.511 1.003 1.986c.56.45 1.299.748 2.084.956C6.665 21.859 8.771 22 11 22l.685-.005a1 1 0 1 0-.027-2L11 20c-2.19 0-4.083-.143-5.4-.492c-.663-.175-1.096-.382-1.345-.582C4.037 18.751 4 18.622 4 18.5M18 14a1 1 0 0 1 1 1v2h2a1 1 0 1 1 0 2h-2v2a1 1 0 1 1-2 0v-2h-2a1 1 0 1 1 0-2h2v-2a1 1 0 0 1 1-1" />
+                        </svg>
+                        <svg class="mockup-wl-badge" xmlns="http://www.w3.org/2000/svg" aria-label="Whitelisted"
                           height="12" viewBox="0 0 24 24" width="12">
-                          <g fill="none" fill-rule="evenodd">
-                            <path fill="currentColor"
-                              d="M11 2a5 5 0 1 0 0 10a5 5 0 0 0 0-10M8 7a3 3 0 1 1 6 0a3 3 0 0 1-6 0M4 18.5c0-.18.09-.489.413-.899c.316-.4.804-.828 1.451-1.222C7.157 15.589 8.977 15 11 15q.563 0 1.105.059a1 1 0 1 0 .211-1.99A13 13 0 0 0 11 13c-2.395 0-4.575.694-6.178 1.672c-.8.488-1.484 1.064-1.978 1.69C2.358 16.976 2 17.713 2 18.5c0 .845.411 1.511 1.003 1.986c.56.45 1.299.748 2.084.956C6.665 21.859 8.771 22 11 22l.685-.005a1 1 0 1 0-.027-2L11 20c-2.19 0-4.083-.143-5.4-.492c-.663-.175-1.096-.382-1.345-.582C4.037 18.751 4 18.622 4 18.5M18 14a1 1 0 0 1 1 1v2h2a1 1 0 1 1 0 2h-2v2a1 1 0 1 1-2 0v-2h-2a1 1 0 1 1 0-2h2v-2a1 1 0 0 1 1-1" />
-                          </g>
+                          <path fill="none" stroke="#fbbf24" stroke-linecap="round" stroke-linejoin="round"
+                            stroke-width="2"
+                            d="M12 3l2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 16.9 6.6 19.8l1-6.1-4.4-4.3 6.1-.9z" />
                         </svg>
                       </span>
                       <span style="font-size: 0.65rem; color: var(--text-muted);">Lucas Souza</span>
                     </div>
                   </div>
                   <div class="mockup-card-actions">
-                    <span class="mockup-whitelist-btn" aria-hidden="true">
+                    <button type="button" class="mockup-whitelist-btn" title="Toggle whitelist"
+                      aria-label="Protect design_pixels">
                       <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24">
-                        <path fill="none" stroke="#fbbf24" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        <path fill="none" stroke="#fbbf24" stroke-linecap="round" stroke-linejoin="round"
+                          stroke-width="2"
                           d="M12 3l2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 16.9 6.6 19.8l1-6.1-4.4-4.3 6.1-.9z" />
                       </svg>
-                    </span>
-                    <button class="mockup-unfollow-btn">Unfollow</button>
+                    </button>
+                    <button type="button" class="mockup-unfollow-btn">Unfollow</button>
+                    <span class="mockup-protected-tag">Protected</span>
                   </div>
                 </div>
-                <div class="mockup-card">
+
+                <!-- 5. Verified Non-follower -->
+                <div class="mockup-card" data-whitelisted="false">
                   <div class="mockup-card-left">
-                    <div class="mockup-checkbox"></div>
-                    <div class="mockup-avatar avatar-5"></div>
+                    <button type="button" class="mockup-checkbox" aria-label="Select tech_insider"></button>
+                    <div class="mockup-avatar avatar-5" aria-hidden="true">GC</div>
                     <div class="mockup-names">
                       <span class="mockup-username">
                         tech_insider
-                        <svg aria-label="Verified"
-                          style="color: rgb(0, 149, 246); vertical-align: middle; display: inline-block; flex-shrink: 0;"
-                          height="12" viewBox="0 0 24 24" width="12">
+                        <svg xmlns="http://www.w3.org/2000/svg" aria-label="Verified"
+                          style="color: rgb(0, 149, 246); flex-shrink: 0;" height="12" viewBox="0 0 24 24" width="12">
                           <g fill="none" stroke="currentColor" stroke-width="1.5">
                             <path
                               d="M11.528 1.6a.6.6 0 0 1 .944 0l1.809 2.3a.6.6 0 0 0 .635.207l2.815-.798a.6.6 0 0 1 .764.554l.11 2.925a.6.6 0 0 0 .393.54l2.747 1.01a.6.6 0 0 1 .292.897l-1.63 2.431a.6.6 0 0 0 0 .668l1.63 2.431a.6.6 0 0 1-.292.897l-2.747 1.01a.6.6 0 0 0-.392.54l-.111 2.925a.6.6 0 0 1-.764.554l-2.815-.798a.6.6 0 0 0-.636.206L12.473 22.4a.6.6 0 0 1-.944 0L9.72 20.1a.6.6 0 0 0-.635-.207l-2.815.798a.6.6 0 0 1-.764-.554l-.11-2.925a.6.6 0 0 0-.393-.54l-2.747-1.01a.6.6 0 0 1-.292-.897l1.63-2.431a.6.6 0 0 0 0-.668l-1.63-2.431a.6.6 0 0 1 .292-.897l2.747-1.01a.6.6 0 0 0 .392-.54l.111-2.925a.6.6 0 0 1 .764-.554l2.815.798A.6.6 0 0 0 9.72 3.9l1.81-2.3Z" />
                             <path stroke-linecap="round" stroke-linejoin="round" d="m9 12l2 2l4-4" />
                           </g>
                         </svg>
-                        <svg xmlns="http://www.w3.org/2000/svg" aria-label="Non-followers"
-                          style="color: #ef4444; vertical-align: middle; display: inline-block; flex-shrink: 0;"
+                        <svg xmlns="http://www.w3.org/2000/svg" aria-label="Non-follower"
+                          style="color: #ef4444; flex-shrink: 0;" height="12" viewBox="0 0 24 24" width="12">
+                          <path fill="currentColor"
+                            d="M11 4a3 3 0 1 0 0 6a3 3 0 0 0 0-6M6 7a5 5 0 1 1 10 0 A5 5 0 0 1 6 7M4.413 17.601c-.323.41-.413.72-.413.899c0 .122.037.251.255.426c.249.2.682.407 1.344.582C6.917 19.858 8.811 20 11 20q.333 0 .658-.005a1 1 0 0 1 .027 2Q11.345 22 11 22c-2.229 0-4.335-.14-5.913-.558c-.785-.208-1.524-.506-2.084-.956C2.41 20.01 2 19.345 2 18.5c0-.787.358-1.523.844-2.139c.494-.625 1.177-1.2 1.978-1.69C6.425 13.695 8.605 13 11 13q.671 0 1.316.07a1 1 0 0 1-.211 1.989Q11.564 15 11 15c-2.023 0-3.843.59-5.136 1.379c-.647.394-1.135.822-1.45 1.222Zm12.173-2.43a1 1 0 0 0-1.414 1.415L16.586 18l-1.414 1.414a1 1 0 1 0 1.414 1.414L18 19.414l1.414 1.414a1 1 0 1 0 1.414-1.414L19.414 18l1.414-1.414a1 1 0 0 0-1.414-1.414L18 16.586z" />
+                        </svg>
+                        <svg class="mockup-wl-badge" xmlns="http://www.w3.org/2000/svg" aria-label="Whitelisted"
                           height="12" viewBox="0 0 24 24" width="12">
-                          <g fill="none" fill-rule="evenodd">
-                            <path fill="currentColor"
-                              d="M11 4a3 3 0 1 0 0 6a3 3 0 0 0 0-6M6 7a5 5 0 1 1 10 0 A5 5 0 0 1 6 7M4.413 17.601c-.323.41-.413.72-.413.899c0 .122.037.251.255.426c.249.2.682.407 1.344.582C6.917 19.858 8.811 20 11 20q.333 0 .658-.005a1 1 0 0 1 .027 2Q11.345 22 11 22c-2.229 0-4.335-.14-5.913-.558c-.785-.208-1.524-.506-2.084-.956C2.41 20.01 2 19.345 2 18.5c0-.787.358-1.523.844-2.139c.494-.625 1.177-1.2 1.978-1.69C6.425 13.695 8.605 13 11 13q.671 0 1.316.07a1 1 0 0 1-.211 1.989Q11.564 15 11 15c-2.023 0-3.843.59-5.136 1.379c-.647.394-1.135.822-1.45 1.222Zm12.173-2.43a1 1 0 0 0-1.414 1.415L16.586 18l-1.414 1.414a1 1 0 1 0 1.414 1.414L18 19.414l1.414 1.414a1 1 0 1 0 1.414-1.414L19.414 18l1.414-1.414a1 1 0 0 0-1.414-1.414L18 16.586z" />
-                          </g>
+                          <path fill="none" stroke="#fbbf24" stroke-linecap="round" stroke-linejoin="round"
+                            stroke-width="2"
+                            d="M12 3l2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 16.9 6.6 19.8l1-6.1-4.4-4.3 6.1-.9z" />
                         </svg>
                       </span>
                       <span style="font-size: 0.65rem; color: var(--text-muted);">Gabriel Costa</span>
                     </div>
                   </div>
                   <div class="mockup-card-actions">
-                    <span class="mockup-whitelist-btn" aria-hidden="true">
+                    <button type="button" class="mockup-whitelist-btn" title="Toggle whitelist"
+                      aria-label="Protect tech_insider">
                       <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24">
-                        <path fill="none" stroke="#fbbf24" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        <path fill="none" stroke="#fbbf24" stroke-linecap="round" stroke-linejoin="round"
+                          stroke-width="2"
                           d="M12 3l2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 16.9 6.6 19.8l1-6.1-4.4-4.3 6.1-.9z" />
                       </svg>
-                    </span>
-                    <button class="mockup-unfollow-btn">Unfollow</button>
+                    </button>
+                    <button type="button" class="mockup-unfollow-btn">Unfollow</button>
+                    <span class="mockup-protected-tag">Protected</span>
                   </div>
                 </div>
-                <div class="mockup-card">
+
+                <!-- 6. Private Non-follower -->
+                <div class="mockup-card" data-whitelisted="false">
                   <div class="mockup-card-left">
-                    <div class="mockup-checkbox"></div>
-                    <div class="mockup-avatar avatar-6"></div>
+                    <button type="button" class="mockup-checkbox" aria-label="Select photo_vibes"></button>
+                    <div class="mockup-avatar avatar-6" aria-hidden="true">BS</div>
                     <div class="mockup-names">
                       <span class="mockup-username">
                         photo_vibes
                         <svg xmlns="http://www.w3.org/2000/svg" aria-label="Private Account"
-                          style="color: #ffd082; vertical-align: middle; display: inline-block; flex-shrink: 0;"
-                          height="12" viewBox="0 0 1024 1024" width="12">
+                          style="color: #ffd082; flex-shrink: 0;" height="12" viewBox="0 0 1024 1024" width="12">
                           <path fill="currentColor"
                             d="M224 448a32 32 0 0 0-32 32v384a32 32 0 0 0 32 32h576a32 32 0 0 0 32-32V480a32 32 0 0 0-32-32zm0-64h576a96 96 0 0 1 96 96v384a96 96 0 0 1-96 96H224a96 96 0 0 1-96-96V480a96 96 0 0 1 96-96" />
                           <path fill="currentColor"
                             d="M512 544a32 32 0 0 1 32 32v192a32 32 0 1 1-64 0V576a32 32 0 0 1 32-32m192-160v-64a192 192 0 1 0-384 0v64zM512 64a256 256 0 0 1 256 256v128H256V320A256 256 0 0 1 512 64" />
                         </svg>
-                        <svg xmlns="http://www.w3.org/2000/svg" aria-label="Non-followers"
-                          style="color: #ef4444; vertical-align: middle; display: inline-block; flex-shrink: 0;"
+                        <svg xmlns="http://www.w3.org/2000/svg" aria-label="Non-follower"
+                          style="color: #ef4444; flex-shrink: 0;" height="12" viewBox="0 0 24 24" width="12">
+                          <path fill="currentColor"
+                            d="M11 4a3 3 0 1 0 0 6a3 3 0 0 0 0-6M6 7a5 5 0 1 1 10 0 A5 5 0 0 1 6 7M4.413 17.601c-.323.41-.413.72-.413.899c0 .122.037.251.255.426c.249.2.682.407 1.344.582C6.917 19.858 8.811 20 11 20q.333 0 .658-.005a1 1 0 0 1 .027 2Q11.345 22 11 22c-2.229 0-4.335-.14-5.913-.558c-.785-.208-1.524-.506-2.084-.956C2.41 20.01 2 19.345 2 18.5c0-.787.358-1.523.844-2.139c.494-.625 1.177-1.2 1.978-1.69C6.425 13.695 8.605 13 11 13q.671 0 1.316.07a1 1 0 0 1-.211 1.989Q11.564 15 11 15c-2.023 0-3.843.59-5.136 1.379c-.647.394-1.135.822-1.45 1.222Zm12.173-2.43a1 1 0 0 0-1.414 1.415L16.586 18l-1.414 1.414a1 1 0 1 0 1.414 1.414L18 19.414l1.414 1.414a1 1 0 1 0 1.414-1.414L19.414 18l1.414-1.414a1 1 0 0 0-1.414-1.414L18 16.586z" />
+                        </svg>
+                        <svg class="mockup-wl-badge" xmlns="http://www.w3.org/2000/svg" aria-label="Whitelisted"
                           height="12" viewBox="0 0 24 24" width="12">
-                          <g fill="none" fill-rule="evenodd">
-                            <path fill="currentColor"
-                              d="M11 4a3 3 0 1 0 0 6a3 3 0 0 0 0-6M6 7a5 5 0 1 1 10 0 A5 5 0 0 1 6 7M4.413 17.601c-.323.41-.413.72-.413.899c0 .122.037.251.255.426c.249.2.682.407 1.344.582C6.917 19.858 8.811 20 11 20q.333 0 .658-.005a1 1 0 0 1 .027 2Q11.345 22 11 22c-2.229 0-4.335-.14-5.913-.558c-.785-.208-1.524-.506-2.084-.956C2.41 20.01 2 19.345 2 18.5c0-.787.358-1.523.844-2.139c.494-.625 1.177-1.2 1.978-1.69C6.425 13.695 8.605 13 11 13q.671 0 1.316.07a1 1 0 0 1-.211 1.989Q11.564 15 11 15c-2.023 0-3.843.59-5.136 1.379c-.647.394-1.135.822-1.45 1.222Zm12.173-2.43a1 1 0 0 0-1.414 1.415L16.586 18l-1.414 1.414a1 1 0 1 0 1.414 1.414L18 19.414l1.414 1.414a1 1 0 1 0 1.414-1.414L19.414 18l1.414-1.414a1 1 0 0 0-1.414-1.414L18 16.586z" />
-                          </g>
+                          <path fill="none" stroke="#fbbf24" stroke-linecap="round" stroke-linejoin="round"
+                            stroke-width="2"
+                            d="M12 3l2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 16.9 6.6 19.8l1-6.1-4.4-4.3 6.1-.9z" />
                         </svg>
                       </span>
                       <span style="font-size: 0.65rem; color: var(--text-muted);">Beatriz Silva</span>
                     </div>
                   </div>
                   <div class="mockup-card-actions">
-                    <span class="mockup-whitelist-btn" aria-hidden="true">
+                    <button type="button" class="mockup-whitelist-btn" title="Toggle whitelist"
+                      aria-label="Protect photo_vibes">
                       <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24">
-                        <path fill="none" stroke="#fbbf24" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        <path fill="none" stroke="#fbbf24" stroke-linecap="round" stroke-linejoin="round"
+                          stroke-width="2"
                           d="M12 3l2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 16.9 6.6 19.8l1-6.1-4.4-4.3 6.1-.9z" />
                       </svg>
-                    </span>
-                    <button class="mockup-unfollow-btn">Unfollow</button>
+                    </button>
+                    <button type="button" class="mockup-unfollow-btn">Unfollow</button>
+                    <span class="mockup-protected-tag">Protected</span>
                   </div>
                 </div>
-                <div class="mockup-card">
+
+                <!-- 7. Whitelisted Protected -->
+                <div class="mockup-card" data-whitelisted="true">
                   <div class="mockup-card-left">
-                    <span class="mockup-checkbox-spacer"></span>
-                    <div class="mockup-avatar avatar-7"></div>
+                    <button type="button" class="mockup-checkbox" aria-label="Select min_studio"></button>
+                    <div class="mockup-avatar avatar-7" aria-hidden="true">TR</div>
                     <div class="mockup-names">
                       <span class="mockup-username">
                         min_studio
                         <svg xmlns="http://www.w3.org/2000/svg" aria-label="Follows you"
-                          style="color: #34d399; vertical-align: middle; display: inline-block; flex-shrink: 0;"
-                          height="12" viewBox="0 0 24 24" width="12">
-                          <g fill="none" fill-rule="evenodd">
-                            <path fill="currentColor"
-                              d="M11 2a5 5 0 1 0 0 10a5 5 0 0 0 0-10M8 7a3 3 0 1 1 6 0a3 3 0 0 1-6 0M4 18.5c0-.18.09-.489.413-.899c.316-.4.804-.828 1.451-1.222C7.157 15.589 8.977 15 11 15q.563 0 1.105.059a1 1 0 1 0 .211-1.99A13 13 0 0 0 11 13c-2.395 0-4.575.694-6.178 1.672c-.8.488-1.484 1.064-1.978 1.69C2.358 16.976 2 17.713 2 18.5c0 .845.411 1.511 1.003 1.986c.56.45 1.299.748 2.084.956C6.665 21.859 8.771 22 11 22l.685-.005a1 1 0 1 0-.027-2L11 20c-2.19 0-4.083-.143-5.4-.492c-.663-.175-1.096-.382-1.345-.582C4.037 18.751 4 18.622 4 18.5M18 14a1 1 0 0 1 1 1v2h2a1 1 0 1 1 0 2h-2v2a1 1 0 1 1-2 0v-2h-2a1 1 0 1 1 0-2h2v-2a1 1 0 0 1 1-1" />
-                          </g>
+                          style="color: #34d399; flex-shrink: 0;" height="12" viewBox="0 0 24 24" width="12">
+                          <path fill="currentColor"
+                            d="M11 2a5 5 0 1 0 0 10a5 5 0 0 0 0-10M8 7a3 3 0 1 1 6 0a3 3 0 0 1-6 0M4 18.5c0-.18.09-.489.413-.899c.316-.4.804-.828 1.451-1.222C7.157 15.589 8.977 15 11 15q.563 0 1.105.059a1 1 0 1 0 .211-1.99A13 13 0 0 0 11 13c-2.395 0-4.575.694-6.178 1.672c-.8.488-1.484 1.064-1.978 1.69C2.358 16.976 2 17.713 2 18.5c0 .845.411 1.511 1.003 1.986c.56.45 1.299.748 2.084.956C6.665 21.859 8.771 22 11 22l.685-.005a1 1 0 1 0-.027-2L11 20c-2.19 0-4.083-.143-5.4-.492c-.663-.175-1.096-.382-1.345-.582C4.037 18.751 4 18.622 4 18.5M18 14a1 1 0 0 1 1 1v2h2a1 1 0 1 1 0 2h-2v2a1 1 0 1 1-2 0v-2h-2a1 1 0 1 1 0-2h2v-2a1 1 0 0 1 1-1" />
                         </svg>
-                        <svg xmlns="http://www.w3.org/2000/svg" aria-label="Whitelisted"
-                          style="vertical-align: middle; display: inline-block; flex-shrink: 0;"
+                        <svg class="mockup-wl-badge" xmlns="http://www.w3.org/2000/svg" aria-label="Whitelisted"
                           height="12" viewBox="0 0 24 24" width="12">
                           <path fill="none" stroke="#fbbf24" stroke-linecap="round" stroke-linejoin="round"
                             stroke-width="2"
@@ -1380,299 +1831,260 @@
                     </div>
                   </div>
                   <div class="mockup-card-actions">
-                    <span class="mockup-whitelist-btn active" aria-hidden="true">
+                    <button type="button" class="mockup-whitelist-btn active" title="Toggle whitelist"
+                      aria-label="Unprotect min_studio">
                       <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24">
-                        <path fill="none" stroke="#fbbf24" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        <path fill="none" stroke="#fbbf24" stroke-linecap="round" stroke-linejoin="round"
+                          stroke-width="2"
                           d="M12 3l2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 16.9 6.6 19.8l1-6.1-4.4-4.3 6.1-.9z" />
                       </svg>
-                    </span>
+                    </button>
+                    <button type="button" class="mockup-unfollow-btn">Unfollow</button>
                     <span class="mockup-protected-tag">Protected</span>
                   </div>
                 </div>
               </div>
             </div>
           </div>
-        </div>
-      </div>
-    </div>
 
-    <!-- Feature Grid -->
-    <div class="features-grid">
-      <div class="feature-card">
-        <div class="feature-header">
-          <div class="feature-icon">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 1024 1024">
-              <path fill="currentColor"
-                d="M224 448a32 32 0 0 0-32 32v384a32 32 0 0 0 32 32h576a32 32 0 0 0 32-32V480a32 32 0 0 0-32-32zm0-64h576a96 96 0 0 1 96 96v384a96 96 0 0 1-96 96H224a96 96 0 0 1-96-96V480a96 96 0 0 1 96-96" />
-              <path fill="currentColor"
-                d="M512 544a32 32 0 0 1 32 32v192a32 32 0 1 1-64 0V576a32 32 0 0 1 32-32m192-160v-64a192 192 0 1 0-384 0v64zM512 64a256 256 0 0 1 256 256v128H256V320A256 256 0 0 1 512 64" />
-            </svg>
-          </div>
-          <h3 class="feature-title">Privacy First</h3>
+          <div class="mockup-toast" id="demo-toast" role="status" aria-live="polite"></div>
         </div>
-        <p class="feature-desc">No account or sign-up needed. The utility queries the Instagram API inside your own logged-in tab,
-          so your credentials never leave Instagram.</p>
+        <p class="mockup-caption">Interactive preview — try selecting accounts or starring one to protect it.</p>
+      </div>
+    </section>
+
+    <!-- Features Section (6 balanced cards) -->
+    <section class="section" id="features">
+      <div class="section-header centered">
+        <span class="eyebrow">Features</span>
+        <h2 class="section-title">Everything you need, nothing shady</h2>
+        <p class="section-subtitle">
+          Built to audit and clean up your Instagram following list safely—without ever handing over your password.
+        </p>
       </div>
 
-      <div class="feature-card">
-        <div class="feature-header">
-          <div class="feature-icon">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
-              <path fill="currentColor"
-                d="M14 14.252v2.09A6 6 0 0 0 6 22H4a8 8 0 0 1 10-7.749M12 13c-3.315 0-6-2.685-6-6s2.685-6 6-6s6 2.685 6 6s-2.685 6-6 6m0-2c2.21 0 4-1.79 4-4s-1.79-4-4-4s-4 1.79-4 4s1.79 4 4 4m7 6.586l2.121-2.121l1.415 1.414L20.414 19l2.121 2.121l-1.414 1.415L19 20.414l-2.121 2.121l-1.415-1.414L17.587 19l-2.121-2.121l1.414-1.415z" />
-            </svg>
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-header">
+            <div class="feature-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 1024 1024" aria-hidden="true">
+                <path fill="currentColor"
+                  d="M224 448a32 32 0 0 0-32 32v384a32 32 0 0 0 32 32h576a32 32 0 0 0 32-32V480a32 32 0 0 0-32-32zm0-64h576a96 96 0 0 1 96 96v384a96 96 0 0 1-96 96H224a96 96 0 0 1-96-96V480a96 96 0 0 1 96-96" />
+                <path fill="currentColor"
+                  d="M512 544a32 32 0 0 1 32 32v192a32 32 0 1 1-64 0V576a32 32 0 0 1 32-32m192-160v-64a192 192 0 1 0-384 0v64zM512 64a256 256 0 0 1 256 256v128H256V320A256 256 0 0 1 512 64" />
+              </svg>
+            </div>
+            <h3 class="feature-title">100% Private &amp; Local</h3>
           </div>
-          <h3 class="feature-title">Sequential Bulk Unfollow</h3>
+          <p class="feature-desc">
+            Runs directly inside your logged-in Instagram tab. No sign-ups, no passwords, and zero data ever sent to
+            external servers.
+          </p>
         </div>
-        <p class="feature-desc">Select multiple accounts and unfollow them one by one with randomized 4–7s delays and
-          a 3–5 minute break every 10, plus pause and cancel controls, to avoid Instagram's spam detection.</p>
-      </div>
-      <div class="feature-card">
-        <div class="feature-header">
-          <div class="feature-icon">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
-              <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
-                <path d="M4 6a8 3 0 1 0 16 0A8 3 0 1 0 4 6" />
-                <path d="M4 6v6a8 3 0 0 0 16 0V6" />
-                <path d="M4 12v6a8 3 0 0 0 16 0v-6" />
-              </g>
-            </svg>
-          </div>
-          <h3 class="feature-title">Local Caching</h3>
-        </div>
-        <p class="feature-desc">Stores scanned data directly in your browser's local storage. Re-open the overlay to
-          immediately analyze cached lists with human-readable age timestamps (e.g., 1 day, 2 hours ago).</p>
-      </div>
 
-      <div class="feature-card">
-        <div class="feature-header">
-          <div class="feature-icon">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
-              <g fill="none" fill-rule="evenodd">
+        <div class="feature-card">
+          <div class="feature-header">
+            <div class="feature-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="currentColor"
+                  d="M14 14.252v2.09A6 6 0 0 0 6 22H4a8 8 0 0 1 10-7.749M12 13c-3.315 0-6-2.685-6-6s2.685-6 6-6s6 2.685 6 6s-2.685 6-6 6m0-2c2.21 0 4-1.79 4-4s-1.79-4-4-4s-4 1.79-4 4s1.79 4 4 4m7 6.586l2.121-2.121l1.415 1.414L20.414 19l2.121 2.121l-1.414 1.415L19 20.414l-2.121 2.121l-1.415-1.414L17.587 19l-2.121-2.121l1.414-1.415z" />
+              </svg>
+            </div>
+            <h3 class="feature-title">Safe Bulk Unfollow</h3>
+          </div>
+          <p class="feature-desc">
+            Unfollows accounts one by one with randomized 4–7s delays, 3–5 minute breaks every 10, daily unfollow
+            warnings, post-block cooldowns, and pause/cancel controls.
+          </p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-header">
+            <div class="feature-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
                 <path fill="currentColor"
                   d="M11 2a5 5 0 1 0 0 10a5 5 0 0 0 0-10M8 7a3 3 0 1 1 6 0a3 3 0 0 1-6 0M4 18.5c0-.18.09-.489.413-.899c.316-.4.804-.828 1.451-1.222C7.157 15.589 8.977 15 11 15q.563 0 1.105.059a1 1 0 1 0 .211-1.99A13 13 0 0 0 11 13c-2.395 0-4.575.694-6.178 1.672c-.8.488-1.484 1.064-1.978 1.69C2.358 16.976 2 17.713 2 18.5c0 .845.411 1.511 1.003 1.986c.56.45 1.299.748 2.084.956C6.665 21.859 8.771 22 11 22l.685-.005a1 1 0 1 0-.027-2L11 20c-2.19 0-4.083-.143-5.4-.492c-.663-.175-1.096-.382-1.345-.582C4.037 18.751 4 18.622 4 18.5M18 14a1 1 0 0 1 1 1v3a1 1 0 1 1-2 0v-3a1 1 0 0 1 1-1m0 6a1 1 0 0 0-.117 1.993l.119.007a1 1 0 0 0 .117-1.993z" />
-              </g>
-            </svg>
+              </svg>
+            </div>
+            <h3 class="feature-title">New Unfollower Alerts</h3>
           </div>
-          <h3 class="feature-title">New Unfollowers Alerts</h3>
-        </div>
-        <p class="feature-desc">Instantly highlights new accounts that unfollowed you since your last query by comparing
-          current API data against your cached baseline.</p>
-      </div>
-
-      <div class="feature-card">
-        <div class="feature-header">
-          <div class="feature-icon">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
-              <g fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2">
-                <path stroke-linecap="round" d="M12 12a4 4 0 1 0 0-8a4 4 0 0 0 0 8" />
-                <path
-                  d="M22 17.28a2.28 2.28 0 0 1-.662 1.606c-.976.984-1.923 2.01-2.936 2.958a.597.597 0 0 1-.823-.017l-2.918-2.94a2.28 2.28 0 0 1 0-3.214a2.277 2.277 0 0 1 3.233 0l.106.107l.106-.107A2.277 2.277 0 0 1 22 17.28Z" />
-                <path stroke-linecap="round" d="M5 20v-1a7 7 0 0 1 10-6.326" />
-              </g>
-            </svg>
-          </div>
-          <h3 class="feature-title">Fans List</h3>
-        </div>
-        <p class="feature-desc">See who follows you but you don't follow back, straight from the same scan with no
-          extra requests. Fans are kept out of bulk unfollow selections.</p>
-      </div>
-
-      <div class="feature-card">
-        <div class="feature-header">
-          <div class="feature-icon">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
-              <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                d="M12 3l2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 16.9 6.6 19.8l1-6.1-4.4-4.3 6.1-.9z" />
-            </svg>
-          </div>
-          <h3 class="feature-title">Whitelist &amp; Protection</h3>
-        </div>
-        <p class="feature-desc">Star accounts to protect them from single or bulk unfollowing. Whitelisted accounts stay
-          hidden by default, persist across scans, and travel with JSON backups.</p>
-      </div>
-
-      <div class="feature-card">
-        <div class="feature-header">
-          <div class="feature-icon">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
-              <path fill="none" stroke="currentColor" stroke-width="1.5"
-                d="M3 7.4V3.6a.6.6 0 0 1 .6-.6h5.8a.6.6 0 0 1 .6.6v3.8a.6.6 0 0 1-.6.6H3.6a.6.6 0 0 1-.6-.6Zm11 13v-3.8a.6.6 0 0 1 .6.6h5.8a.6.6 0 0 1 .6.6v3.8a.6.6 0 0 1-.6.6h-5.8a.6.6 0 0 1-.6-.6Zm0-8V3.6a.6.6 0 0 1 .6-.6h5.8a.6.6 0 0 1 .6.6v8.8a.6.6 0 0 1-.6.6h-5.8a.6.6 0 0 1-.6-.6Zm-11 8v-8.8a.6.6 0 0 1 .6-.6h5.8a.6.6 0 0 1 .6.6v8.8a.6.6 0 0 1-.6.6H3.6a.6.6 0 0 1-.6-.6Z" />
-            </svg>
-          </div>
-          <h3 class="feature-title">Custom Layouts & Quick Scan</h3>
-        </div>
-        <p class="feature-desc">Toggle between List View or Grid View, and run instant fresh scans directly from the
-          sidebar actions panel.</p>
-      </div>
-
-      <div class="feature-card">
-        <div class="feature-header">
-          <div class="feature-icon">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
-              <g fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2">
-                <path stroke-linecap="round" d="M7 21a2 2 0 0 1-2-2V3h9l5 5v11a2 2 0 0 1-2 2z" />
-                <path d="M13 3v6h6" />
-                <path stroke-linecap="round" d="M9 13h6m-6 4h6" />
-              </g>
-            </svg>
-          </div>
-          <h3 class="feature-title">Cache Export & Import</h3>
-        </div>
-        <p class="feature-desc">Export your cached followings list as a JSON backup and import it onto another browser
-          or device to migrate your scan data without re-scanning.</p>
-      </div>
-
-      <div class="feature-card">
-        <div class="feature-header">
-          <div class="feature-icon">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
-              <g fill="currentColor">
-                <path
-                  d="M12 14a1 1 0 0 1-1-1v-3a1 1 0 1 1 2 0v3a1 1 0 0 1-1 1m-1.5 2.5a1.5 1.5 0 1 1 3 0a1.5 1.5 0 0 1-3 0" />
-                <path
-                  d="M10.23 3.216c.75-1.425 2.79-1.425 3.54 0l8.343 15.852C22.814 20.4 21.85 22 20.343 22H3.657c-1.505 0-2.47-1.6-1.77-2.931zM20.344 20L12 4.147L3.656 20z" />
-              </g>
-            </svg>
-          </div>
-          <h3 class="feature-title">Humanized Anti-Block Controls</h3>
-        </div>
-        <p class="feature-desc">Spaces requests with randomized delays and breaks, warns before scanning too soon or
-          exceeding 20 unfollows/day, enforces a post-block cooldown, and auto-pauses on Instagram rate limits.</p>
-      </div>
-
-      <div class="feature-card">
-        <div class="feature-header">
-          <div class="feature-icon">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
-              <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
-                <path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9c-4.6-.7-8-4.5-8-9V6z" />
-                <path d="m9 12l2 2l4-4" />
-              </g>
-            </svg>
-          </div>
-          <h3 class="feature-title">Accurate & Resilient Scans</h3>
-        </div>
-        <p class="feature-desc">Reads your following list in a stable follow-date order so no accounts get skipped,
-          and warns you if the followers list comes back incomplete before you unfollow anyone.</p>
-      </div>
-    </div>
-
-    <!-- Cache Migration & Import Explanation Box -->
-    <div
-      style="background: rgba(124, 58, 237, 0.08); border: 1px solid rgba(124, 58, 237, 0.2); border-radius: 16px; padding: 1.5rem 1.75rem; margin-top: 2rem; width: 100%; box-sizing: border-box;">
-      <div style="display: flex; align-items: flex-start; gap: 1rem;">
-        <div
-          style="background: rgba(124, 58, 237, 0.2); border-radius: 10px; padding: 0.6rem; color: #c084fc; flex-shrink: 0;">
-          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
-            <path fill="currentColor"
-              d="M12 3v9.586l3.293-3.293l1.414 1.414L12 15.414l-4.707-4.707l1.414-1.414L11 12.586V3zm-7 14h14v2H5z" />
-          </svg>
-        </div>
-        <div>
-          <h3 style="font-size: 1.1rem; font-weight: 700; color: #fff; margin-bottom: 0.5rem;">Transferring Cache
-            Between Devices & Browsers</h3>
-          <p style="font-size: 0.9rem; color: var(--text-muted); line-height: 1.6;">
-            Use the <strong>Export</strong> button to save a copy of your LocalStorage cache as a <code>.json</code>
-            file. To move your saved followings list to a new browser or computer (e.g. from Chrome to Firefox, or
-            laptop to desktop), simply click <strong>Import</strong> and select your previously exported backup file.
+          <p class="feature-desc">
+            Automatically compares each scan against your saved baseline to highlight everyone who unfollowed you since
+            your last check—with incomplete-scan safeguards.
           </p>
-          <div
-            style="margin-top: 0.75rem; font-size: 0.84rem; color: #c084fc; background: rgba(124, 58, 237, 0.12); padding: 0.6rem 0.9rem; border-radius: 8px; border-left: 3px solid #c084fc;">
-            <strong>Note:</strong> The imported file must be a valid <code>.json</code> backup originally exported by
-            this tool (containing the original <code>timestamp</code> and <code>users</code> structure).
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-header">
+            <div class="feature-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M12 3l2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 16.9 6.6 19.8l1-6.1-4.4-4.3 6.1-.9z" />
+              </svg>
+            </div>
+            <h3 class="feature-title">Whitelist Protection</h3>
+          </div>
+          <p class="feature-desc">
+            Star friends or favorite creators to protect them from accidental unfollowing. Whitelisted accounts stay
+            hidden by default, persist across scans, and travel with backups.
+          </p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-header">
+            <div class="feature-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+                <g fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2">
+                  <path stroke-linecap="round" d="M12 12a4 4 0 1 0 0-8a4 4 0 0 0 0 8" />
+                  <path
+                    d="M22 17.28a2.28 2.28 0 0 1-.662 1.606c-.976.984-1.923 2.01-2.936 2.958a.597.597 0 0 1-.823-.017l-2.918-2.94a2.28 2.28 0 0 1 0-3.214a2.277 2.277 0 0 1 3.233 0l.106.107l.106-.107A2.277 2.277 0 0 1 22 17.28Z" />
+                  <path stroke-linecap="round" d="M5 20v-1a7 7 0 0 1 10-6.326" />
+                </g>
+              </svg>
+            </div>
+            <h3 class="feature-title">Fans, Filters &amp; Layouts</h3>
+          </div>
+          <p class="feature-desc">
+            See fans who follow you back without extra requests, filter by verified or private accounts, search
+            instantly, and toggle between List or compact Grid view.
+          </p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-header">
+            <div class="feature-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+                <g fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2">
+                  <path stroke-linecap="round" d="M7 21a2 2 0 0 1-2-2V3h9l5 5v11a2 2 0 0 1-2 2z" />
+                  <path d="M13 3v6h6" />
+                  <path stroke-linecap="round" d="M9 13h6m-6 4h6" />
+                </g>
+              </svg>
+            </div>
+            <h3 class="feature-title">Instant Cache &amp; Backups</h3>
+          </div>
+          <p class="feature-desc">
+            Results save locally so re-opening the overlay is instant. Export your list and whitelist as a backup file
+            anytime to move between browsers or devices.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- How to Use Section -->
+    <section class="section" id="how-it-works">
+      <div class="steps-wrapper">
+        <div class="steps-top">
+          <div class="section-header">
+            <span class="eyebrow">How it works</span>
+            <h2 class="section-title">Up and running in 30 seconds</h2>
+          </div>
+
+          <div class="platform-tabs" role="tablist" aria-label="Platform instructions">
+            <button type="button" class="platform-tab active" role="tab" aria-selected="true"
+              data-tab="desktop">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="currentColor"
+                  d="M20 3H4c-1.103 0-2 .897-2 2v11c0 1.103.897 2 2 2h7v2H8v2h8v-2h-3v-2h7c1.103 0 2-.897 2-2V5c0-1.103-.897-2-2-2M4 14V5h16l.002 9z" />
+              </svg>
+              Desktop
+            </button>
+            <button type="button" class="platform-tab" role="tab" aria-selected="false" data-tab="mobile">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+                <g fill="currentColor">
+                  <path d="M6 5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2zm10 0H8v14h8z" />
+                  <path d="M13 17a1 1 0 1 1-2 0a1 1 0 0 1 2 0" />
+                </g>
+              </svg>
+              Mobile (Android)
+            </button>
+          </div>
+        </div>
+
+        <div class="steps-panel active" id="panel-desktop" role="tabpanel">
+          <div class="steps-grid">
+            <div class="step-card">
+              <span class="step-num">STEP 01</span>
+              <h3 class="step-title">Install the Extension</h3>
+              <p class="step-desc">
+                Add the official extension from the
+                <a href="https://chromewebstore.google.com/detail/unfollowers-for-instagram/lejidbigpihdfpeomhfjlgnhjjeicdkk"
+                  target="_blank" rel="noopener noreferrer">Chrome Web Store</a>
+                or
+                <a href="https://addons.mozilla.org/en-US/firefox/addon/unfollowers-for-instagram/" target="_blank"
+                  rel="noopener noreferrer">Firefox Add-ons</a>.
+              </p>
+            </div>
+            <div class="step-card">
+              <span class="step-num">STEP 02</span>
+              <h3 class="step-title">Open Instagram</h3>
+              <p class="step-desc">
+                Visit <a href="https://www.instagram.com" target="_blank" rel="noopener noreferrer">instagram.com</a>
+                in your desktop browser and sign in to your account as usual.
+              </p>
+            </div>
+            <div class="step-card">
+              <span class="step-num">STEP 03</span>
+              <h3 class="step-title">Launch &amp; Analyze</h3>
+              <p class="step-desc">
+                Click the UIG icon in your browser toolbar to open the overlay, scan your followers, and manage
+                non-followers safely.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="steps-panel" id="panel-mobile" role="tabpanel">
+          <div class="steps-grid">
+            <div class="step-card">
+              <span class="step-num">STEP 01</span>
+              <h3 class="step-title">Use Firefox Mobile</h3>
+              <p class="step-desc">
+                Open <strong>Firefox Mobile</strong> on Android, which supports browser extensions natively.
+              </p>
+            </div>
+            <div class="step-card">
+              <span class="step-num">STEP 02</span>
+              <h3 class="step-title">Install the Add-on</h3>
+              <p class="step-desc">
+                Install the official
+                <a href="https://addons.mozilla.org/en-US/firefox/addon/unfollowers-for-instagram/" target="_blank"
+                  rel="noopener noreferrer">Firefox add-on</a>
+                directly inside Firefox Mobile.
+              </p>
+            </div>
+            <div class="step-card">
+              <span class="step-num">STEP 03</span>
+              <h3 class="step-title">Run on Instagram</h3>
+              <p class="step-desc">
+                Log in at <a href="https://www.instagram.com" target="_blank" rel="noopener noreferrer">instagram.com</a>,
+                then open the browser menu and tap the UIG extension.
+              </p>
+            </div>
+          </div>
+
+          <div class="mobile-notes">
+            <div class="inline-note danger">
+              <strong>Note:</strong> Chrome Mobile (iOS &amp; Android) does not support browser extensions.
+            </div>
+            <div class="inline-note warn">
+              <strong>Heads up:</strong> This extension has not been tested on Safari (iOS).
+            </div>
           </div>
         </div>
       </div>
-    </div>
+    </section>
 
-    <!-- How to Use / Steps -->
-    <div class="steps-section">
-      <h2>How to Run It</h2>
-
-      <div class="steps-list">
-        <!-- Desktop Block -->
-        <div class="step-node">
-          <div style="display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.25rem;">
-            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24"
-              style="color: var(--ig-pink); flex-shrink: 0;">
-              <path fill="currentColor"
-                d="M20 3H4c-1.103 0-2 .897-2 2v11c0 1.103.897 2 2 2h7v2H8v2h8v-2h-3v-2h7c1.103 0 2-.897 2-2V5c0-1.103-.897-2-2-2M4 14V5h16l.002 9z" />
-            </svg>
-            <span class="step-title" style="font-size: 1.15rem;">Desktop</span>
-          </div>
-          <div class="step-desc" style="display: flex; flex-direction: column; gap: 0.75rem;">
-            <div>
-              <strong style="color: #fff;">1. Install Extension</strong>
-              <p style="margin-top: 0.2rem;">Install the official extension for <a
-                  href="https://chromewebstore.google.com/detail/unfollowers-for-instagram/lejidbigpihdfpeomhfjlgnhjjeicdkk"
-                  target="_blank" rel="noopener noreferrer" style="color: var(--ig-pink); text-decoration: none; font-weight: 600;">Chrome</a> or
-                <a href="https://addons.mozilla.org/en-US/firefox/addon/unfollowers-for-instagram/" target="_blank" rel="noopener noreferrer"
-                  style="color: var(--ig-pink); text-decoration: none; font-weight: 600;">Firefox</a>.
-              </p>
-            </div>
-            <div>
-              <strong style="color: #fff;">2. Open Instagram</strong>
-              <p style="margin-top: 0.2rem;">Go to <a href="https://www.instagram.com" target="_blank" rel="noopener noreferrer"
-                  style="color: var(--ig-pink); text-decoration: none; font-weight: 600;">instagram.com</a> in your
-                desktop browser and log into your account.</p>
-            </div>
-            <div>
-              <strong style="color: #fff;">3. Run Utility</strong>
-              <p style="margin-top: 0.2rem;">Click the extension icon in your toolbar to launch the scanner.</p>
-            </div>
-          </div>
-        </div>
-
-        <!-- Mobile Block -->
-        <div class="step-node">
-          <div style="display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.25rem;">
-            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24"
-              style="color: var(--ig-orange); flex-shrink: 0;">
-              <g fill="currentColor">
-                <path d="M6 5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2zm10 0H8v14h8z" />
-                <path d="M13 17a1 1 0 1 1-2 0a1 1 0 0 1 2 0" />
-              </g>
-            </svg>
-            <span class="step-title" style="font-size: 1.15rem;">Mobile</span>
-          </div>
-          <div class="step-desc" style="display: flex; flex-direction: column; gap: 0.75rem;">
-            <div>
-              <strong style="color: #fff;">1. Compatible Browser</strong>
-              <p style="margin-top: 0.2rem;">Use an extension-supported mobile browser on Android such as <strong>Firefox
-                  Mobile</strong>.</p>
-            </div>
-            <div>
-              <strong style="color: #fff;">2. Install Extension</strong>
-              <p style="margin-top: 0.2rem;">Install the official <strong>Firefox</strong> add-on in your mobile browser.
-              </p>
-            </div>
-            <div>
-              <strong style="color: #fff;">3. Run on Instagram</strong>
-              <p style="margin-top: 0.2rem;">Open <a href="https://www.instagram.com" target="_blank" rel="noopener noreferrer"
-                  style="color: var(--ig-pink); text-decoration: none; font-weight: 600;">instagram.com</a> while logged
-                in, then tap the extension icon in your browser menu.</p>
-            </div>
-            <div style="display: flex; flex-direction: column; gap: 0.4rem; margin-top: 0.25rem;">
-              <div
-                style="font-size: 0.82rem; color: #f87171; background: rgba(239, 68, 68, 0.1); padding: 0.5rem 0.75rem; border-radius: 8px; border-left: 3px solid #ef4444; line-height: 1.4;">
-                <strong>Note:</strong> Chrome Mobile (iOS & Android) does not support browser extensions.
-              </div>
-              <div
-                style="font-size: 0.82rem; color: #fbbf24; background: rgba(245, 158, 11, 0.1); padding: 0.5rem 0.75rem; border-radius: 8px; border-left: 3px solid #f59e0b; line-height: 1.4;">
-                <strong>Warning:</strong> This extension has not been tested on Safari (iOS).
-              </div>
-            </div>
-          </div>
-        </div>
+    <!-- Safety & FAQ Section -->
+    <section class="section" id="faq">
+      <div class="section-header">
+        <span class="eyebrow">Safety &amp; FAQ</span>
+        <h2 class="section-title">Built with honesty &amp; guardrails</h2>
       </div>
-    </div>
 
-    <!-- Warnings Section -->
-    <div class="warnings-group">
-      <div class="warning-banner">
-        <div class="warning-icon">
-          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+      <div class="safety-banner">
+        <div class="safety-icon" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24">
             <g fill="currentColor">
               <path
                 d="M12 14a1 1 0 0 1-1-1v-3a1 1 0 1 1 2 0v3a1 1 0 0 1-1 1m-1.5 2.5a1.5 1.5 0 1 1 3 0a1.5 1.5 0 0 1-3 0" />
@@ -1681,72 +2093,239 @@
             </g>
           </svg>
         </div>
-        <div class="warning-text">
+        <div>
           <h3>Use Moderately: Your Account Can Be Flagged</h3>
           <p>
             Instagram may treat frequent scans or unfollows as automated behavior and show a warning, temporarily
-            restrict actions, or in severe cases disable the account. Scan occasionally (no more than a few times a day,
-            at least an hour apart), unfollow in moderation, and stop using the tool for a while if Instagram warns you.
-            The tool paces its requests and warns before rescanning too soon, but it cannot remove the risk entirely.
-            Use it at your own risk.
+            restrict actions, or in severe cases disable the account. Scan occasionally (at least an hour apart),
+            unfollow in moderation, and pause if Instagram warns you. UIG paces its requests and warns before rescanning
+            too soon, but no tool can eliminate the risk completely. Use it at your own risk.
           </p>
         </div>
       </div>
 
-      <!-- 2-Stage Safe Scan Notice -->
-      <div class="warning-banner" style="border-color: rgba(59, 130, 246, 0.25); background: rgba(59, 130, 246, 0.05);">
-        <div class="warning-icon" style="color: #60a5fa;">
-          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
-            <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
-              <path d="M12 8v4l3 3m6-3a9 9 0 1 1-18 0 9 9 0 0 1 18 0z" />
-            </g>
-          </svg>
-        </div>
-        <div class="warning-text">
-          <h3 style="color: #93c5fd;">Two-Stage Safe Scanning Process</h3>
-          <p style="font-size: 0.88rem; opacity: 0.85; margin-top: 0.25rem;">
-            Scans read the accounts you follow first, then your followers, to see who follows you back. With the pauses
-            that keep your account safe this can take a minute or more, so results are cached for instant re-checks.
-          </p>
-        </div>
-      </div>
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary>
+            <span>How does it work without my Instagram password?</span>
+            <svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+              aria-hidden="true">
+              <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="m6 9l6 6l6-6" />
+            </svg>
+          </summary>
+          <div class="faq-body">
+            UIG runs as a local overlay inside your already logged-in <code>instagram.com</code> tab. It talks directly
+            to Instagram using your browser's own session—there is no backend server, no analytics, and no login form.
+            You can inspect every line of code on
+            <a href="https://github.com/adrigo/unfollowers-for-instagram" target="_blank"
+              rel="noopener noreferrer">GitHub</a>.
+          </div>
+        </details>
 
-      <!-- Console Warnings Note -->
-      <div class="warning-banner" style="border-color: rgba(124, 58, 237, 0.25); background: rgba(124, 58, 237, 0.05);">
-        <div class="warning-icon" style="color: var(--ig-purple);">
-          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
-            <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
-              <path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0-18 0m9-3h.01" />
-              <path d="M11 12h1v4h1" />
+        <details class="faq-item">
+          <summary>
+            <span>Why does a full scan take a minute or more?</span>
+            <svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+              aria-hidden="true">
+              <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="m6 9l6 6l6-6" />
+            </svg>
+          </summary>
+          <div class="faq-body">
+            Scans run in two stages—reading the accounts you follow in a stable follow-date order first, then your
+            followers—with randomized pauses and short breaks to mimic human browsing and keep your account safe. If
+            Instagram returns an incomplete followers list, UIG warns you before you unfollow anyone. Once finished,
+            results are cached locally so reopening the overlay is instant.
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>
+            <span>How do I move my scan history and whitelist to another browser or device?</span>
+            <svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+              aria-hidden="true">
+              <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="m6 9l6 6l6-6" />
+            </svg>
+          </summary>
+          <div class="faq-body">
+            Click <strong>Export</strong> in the overlay sidebar to download a <code>.json</code> backup of your cached
+            list and whitelisted accounts. On your other browser or computer (e.g. moving from Chrome to Firefox), click
+            <strong>Import</strong> and pick that file to restore everything without running a fresh scan. Only backup
+            files exported by UIG are accepted.
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>
+            <span>Why do I see warnings in the browser DevTools console on Instagram?</span>
+            <svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+              aria-hidden="true">
+              <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="m6 9l6 6l6-6" />
+            </svg>
+          </summary>
+          <div class="faq-body">
+            If you open DevTools on <code>instagram.com</code>, you may notice messages like
+            <code>"ignoring invalid endpoint URL '/security/coop_report/'"</code> or rejected Meta cookies such as
+            <code>"th_eu_pref"</code>. These are generated natively by Instagram's own website even before UIG runs, and
+            are completely safe to ignore.
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- Final CTA -->
+    <section class="cta-box">
+      <h2>Ready to check who unfollowed you?</h2>
+      <p>Install the extension in seconds—free, open-source, and completely private in your browser.</p>
+      <div class="buttons-row">
+        <a class="btn btn-primary" data-store="chrome"
+          href="https://chromewebstore.google.com/detail/unfollowers-for-instagram/lejidbigpihdfpeomhfjlgnhjjeicdkk"
+          target="_blank" rel="noopener noreferrer">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+            <g fill="none" stroke="currentColor" stroke-width="1.6">
+              <circle cx="12" cy="12" r="10" />
+              <circle cx="12" cy="12" r="4" />
+              <path stroke-linecap="round" d="m8.534 14l-4.5-8M11.5 21.5l4-7.5M12 8h9" />
             </g>
           </svg>
-        </div>
-        <div class="warning-text">
-          <h3 style="color: #c084fc;">Console Warnings (Safely Ignore)</h3>
-          <p style="font-size: 0.88rem; opacity: 0.85; margin-top: 0.25rem;">
-            If you inspect your browser console on <code>instagram.com</code>, you might see pre-existing warning
-            messages such as <code>"ignoring invalid endpoint URL '/security/coop_report/'"</code> or rejected Meta
-            cookies (e.g. <code>"th_eu_pref"</code>). <strong>These warnings are generated natively by Instagram's own
-              servers</strong> and will appear even before this utility is executed. They are completely normal and safe
-            to ignore.
-          </p>
-        </div>
+          <span>Add to Chrome</span>
+        </a>
+        <a class="btn btn-secondary" data-store="firefox"
+          href="https://addons.mozilla.org/en-US/firefox/addon/unfollowers-for-instagram/" target="_blank"
+          rel="noopener noreferrer">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="currentColor"
+              d="M14.906 1.149c-1.865 1.293-3.077 3.465-3.275 5.717a4.58 4.58 0 0 1 3.874 1.423c.298.313 1.763 1.68.58.969c-.428-.264-1.907-.462-1.77-.184c2.481 1.311 2.858 5.05.913 6.984c-1.923 1.97-5.52 1.676-7.169-.507c-.492-.694-1.104-1.641-.79-2.502c.704-1.28 2.272-1.545 3.596-1.609c.545-.3 1.78-1.285.512-1.499c-1.014-.45-1.933-1.078-2.684-1.896c-.954-.543-.194-2.49-.532-2.79c-.96.323-1.837 1.538-2.508 1.791c-.589-.66-.043-2.24-.471-2.495c-2.456 1.626-3.848 4.54-3.954 7.444c-.007-.42.237-1.711.044-.633c-.44 3.838 1.493 7.805 4.705 9.93c3.627 2.513 8.803 2.43 12.342-.21c3.097-2.193 4.885-6.117 4.389-9.897c-.249-2.101-1.036-4.364-2.88-5.576c.53 1.035.877 2.156 1.096 3.295c-.866-2.9-3.901-5.144-5.076-7.18c-.3-.434-.324-1.28-.942-.575m.356.068c.446 1.833 4.066 4.606 5.286 7.46c.53 1.302.188 2.67-.387 3.897c-.366.773-1.346 2.119-1.76 2.228c.528-1.837.006-4.063-1.39-5.243c-.365-1.087-1.606-1.816-2.258-2.932a5.02 5.02 0 0 1 .509-5.41" />
+          </svg>
+          <span>Add to Firefox</span>
+        </a>
       </div>
-    </div>
+    </section>
 
     <!-- Footer -->
     <footer>
       <p>Created by <a href="https://adrigo.dev" target="_blank" rel="noopener noreferrer">adrigo</a>.</p>
       <p>This utility is open-source and respects your privacy. No data is sent to external servers.</p>
-      <p style="margin-top:0.4rem;font-size:0.75rem;color:rgba(255,255,255,0.3);line-height:1.4;">Based on <a
-          href="https://github.com/davidarroyo1234/InstagramUnfollowers" target="_blank" rel="noopener noreferrer">InstagramUnfollowers</a> by
-        davidarroyo1234 (MIT).</p>
-      <p style="margin-top:0.4rem;font-size:0.75rem;color:rgba(255,255,255,0.3);line-height:1.4;">Unfollowers for
-        Instagram is an independent project and is not affiliated with, endorsed by, or associated with Instagram™ or
-        Meta Platforms, Inc. Instagram™ is a trademark of Meta Platforms, Inc.</p>
+      <p class="footer-meta">
+        Based on <a href="https://github.com/davidarroyo1234/InstagramUnfollowers" target="_blank"
+          rel="noopener noreferrer">InstagramUnfollowers</a> by davidarroyo1234 (MIT).
+      </p>
+      <p class="footer-meta">
+        Unfollowers for Instagram is an independent project and is not affiliated with, endorsed by, or associated with
+        Instagram™ or Meta Platforms, Inc. Instagram™ is a trademark of Meta Platforms, Inc.
+      </p>
     </footer>
   </div>
 
+  <script>
+    (() => {
+      // Highlight Firefox CTA if visitor is on Firefox
+      if (/firefox/i.test(navigator.userAgent)) {
+        document.querySelectorAll('[data-store="chrome"]').forEach((el) => {
+          el.classList.remove('btn-primary');
+          el.classList.add('btn-secondary');
+        });
+        document.querySelectorAll('[data-store="firefox"]').forEach((el) => {
+          el.classList.remove('btn-secondary');
+          el.classList.add('btn-primary');
+        });
+      }
+
+      // Desktop / Mobile setup tabs
+      const tabs = document.querySelectorAll('.platform-tab');
+      tabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const target = tab.dataset.tab;
+          tabs.forEach((t) => {
+            const active = t === tab;
+            t.classList.toggle('active', active);
+            t.setAttribute('aria-selected', String(active));
+          });
+          document.querySelectorAll('.steps-panel').forEach((panel) => {
+            panel.classList.toggle('active', panel.id === `panel-${target}`);
+          });
+        });
+      });
+
+      // Interactive hero mockup
+      const mockup = document.getElementById('demo-mockup');
+      const bulkBtn = document.getElementById('demo-bulk-btn');
+      const selectAllBtn = document.getElementById('demo-select-all');
+      const selectAllBox = document.getElementById('demo-select-all-box');
+      const wlCountEl = document.getElementById('demo-wl-count');
+      const toastEl = document.getElementById('demo-toast');
+      const drawerToggle = document.getElementById('demo-drawer-toggle');
+      const drawer = document.getElementById('demo-drawer');
+      let toastTimer;
+
+      const showToast = (msg) => {
+        if (!toastEl) return;
+        toastEl.textContent = msg;
+        toastEl.classList.add('visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('visible'), 2400);
+      };
+
+      const syncMockupState = () => {
+        const cards = [...mockup.querySelectorAll('.mockup-card')];
+        const selectable = cards.filter((c) => c.dataset.whitelisted !== 'true');
+        const selected = selectable.filter((c) => c.classList.contains('selected'));
+        const whitelisted = cards.filter((c) => c.dataset.whitelisted === 'true');
+        if (bulkBtn) bulkBtn.textContent = `Unfollow (${selected.length})`;
+        if (wlCountEl) wlCountEl.textContent = String(whitelisted.length);
+        if (selectAllBox) {
+          selectAllBox.classList.toggle('checked', selectable.length > 0 && selected.length === selectable.length);
+        }
+      };
+
+      if (drawerToggle && drawer) {
+        drawerToggle.addEventListener('click', () => {
+          const open = drawer.classList.toggle('open');
+          drawerToggle.setAttribute('aria-expanded', String(open));
+        });
+      }
+
+      if (selectAllBtn) {
+        selectAllBtn.addEventListener('click', () => {
+          const selectable = [...mockup.querySelectorAll('.mockup-card[data-whitelisted="false"]')];
+          const allSelected = selectable.length > 0 && selectable.every((c) => c.classList.contains('selected'));
+          selectable.forEach((card) => {
+            card.classList.toggle('selected', !allSelected);
+            card.querySelector('.mockup-checkbox')?.classList.toggle('checked', !allSelected);
+          });
+          syncMockupState();
+        });
+      }
+
+      mockup?.addEventListener('click', (e) => {
+        const card = e.target.closest('.mockup-card');
+        if (e.target.closest('.mockup-whitelist-btn') && card) {
+          const next = card.dataset.whitelisted !== 'true';
+          card.dataset.whitelisted = String(next);
+          e.target.closest('.mockup-whitelist-btn').classList.toggle('active', next);
+          if (next) {
+            card.classList.remove('selected');
+            card.querySelector('.mockup-checkbox')?.classList.remove('checked');
+          }
+          syncMockupState();
+          showToast(next ? 'Added to whitelist' : 'Removed from whitelist');
+          return;
+        }
+        if (e.target.closest('.mockup-checkbox') && card && card.dataset.whitelisted !== 'true') {
+          const checked = card.classList.toggle('selected');
+          e.target.closest('.mockup-checkbox').classList.toggle('checked', checked);
+          syncMockupState();
+          return;
+        }
+        if (e.target.closest('.mockup-unfollow-btn') || e.target.closest('#demo-bulk-btn')) {
+          showToast('Interactive preview — install the extension to run on Instagram');
+        }
+      });
+    })();
+  </script>
 </body>
 
 </html>
