@@ -163,30 +163,18 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
 
         const updatedStrings = tr();
+        const renderStatusMessage = (className, title, body) => {
+          statusCard.className = className;
+          const strong = document.createElement('strong');
+          strong.textContent = title;
+          statusCard.append(strong, document.createElement('br'), document.createTextNode(body));
+        };
 
         if (isLoggedIn) {
-          statusCard.className = 'status-card on-ig';
-
-          const strong = document.createElement('strong');
-          strong.textContent = updatedStrings.detectedTitle;
-          const br = document.createElement('br');
-          const textNode = document.createTextNode(updatedStrings.detectedBody);
-
-          statusCard.appendChild(strong);
-          statusCard.appendChild(br);
-          statusCard.appendChild(textNode);
+          renderStatusMessage('status-card on-ig', updatedStrings.detectedTitle, updatedStrings.detectedBody);
           launchBtn.disabled = false;
         } else {
-          statusCard.className = 'status-card not-logged-in';
-
-          const strong = document.createElement('strong');
-          strong.textContent = updatedStrings.notLoggedTitle;
-          const br = document.createElement('br');
-          const textNode = document.createTextNode(updatedStrings.notLoggedBody);
-
-          statusCard.appendChild(strong);
-          statusCard.appendChild(br);
-          statusCard.appendChild(textNode);
+          renderStatusMessage('status-card not-logged-in', updatedStrings.notLoggedTitle, updatedStrings.notLoggedBody);
           launchBtn.disabled = true;
         }
       } else {

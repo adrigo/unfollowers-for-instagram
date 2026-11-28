@@ -122,41 +122,12 @@ export const mergeCacheWithFreshScan = (freshUsers: UserNode[], previousCache: C
 
   return freshUsers.map((u) => {
     // If they follow us back, they don't have unfollower metadata
-    if (u.followsViewer) {
-      return u;
-    }
+    if (u.followsViewer) return u;
 
+    // Confirmed new unfollower only when they followed us in the previous scan
     const prevUser = previousMap.get(u.id);
-
-    if (previousCache) {
-      if (prevUser) {
-        if (prevUser.followsViewer) {
-          // Confirmed new unfollower: they followed us in previous scan, but not now
-          return {
-            ...u,
-            isNew: true,
-          };
-        } else {
-          // Already an unfollower
-          return {
-            ...u,
-            isNew: false,
-          };
-        }
-      } else {
-        // New following: not in previous cache, and they don't follow us back
-        return {
-          ...u,
-          isNew: false,
-        };
-      }
-    } else {
-      // First scan: baseline detection
-      return {
-        ...u,
-        isNew: false,
-      };
-    }
+    const isNew = Boolean(previousCache && prevUser?.followsViewer);
+    return { ...u, isNew };
   });
 };
 

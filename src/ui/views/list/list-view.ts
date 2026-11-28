@@ -1,30 +1,18 @@
 import { filterUsers, sortUsers } from '../../../filters';
 import { t } from '../../../i18n';
-import { estimateBulkUnfollowMs, formatCountdown, UNFOLLOW_BREAK_EVERY, UNFOLLOW_BREAK_MS } from '../../../pacing';
-import {
-  DAILY_UNFOLLOW_LIMIT,
-  getBlockCooldown,
-  getRecentUnfollowCount,
-  getUnfollowHistory,
-  getWhitelist,
-  recordBlockCooldown,
-  recordUnfollow,
-  setCachedFollowings,
-  setWhitelist,
-} from '../../../storage';
+import { getWhitelist, setWhitelist } from '../../../storage';
 import type { SortOption, UserFilterState, UserNode } from '../../../types';
-import { unfollowUser } from '../../../unfollow';
 import { bulkBannerHtml, setupBulkBanner } from '../../components/bulk-banner';
-import { showDialog } from '../../components/dialog';
 import { filterPanelHtml, setupFilterPanel } from '../../components/filter-panel';
 import { setupSortDropdown, sortDropdownHtml } from '../../components/sort-dropdown';
 import { statsPanelHtml, updateStatsPanel } from '../../components/stats-panel';
-import { createCardCache, setUnfollowButtonState, syncCardState } from '../../components/user-card';
-import { html, query, type SafeHtml, setElementHTML } from '../../html';
-import { BADGE_SPRITE, ICONS } from '../../icons';
-import { type BulkUnfollowResult, createBulkUnfollow } from './bulk-unfollow';
+import { createCardCache, syncCardState } from '../../components/user-card';
+import { html, query, setElementHTML } from '../../html';
+import { BADGE_SPRITE } from '../../icons';
+import { createBulkUnfollow } from './bulk-unfollow';
 import { downloadCacheExport } from './export';
-import { computeVirtualRange } from './virtual-window';
+import { confirmBulkUnfollow, confirmSingleUnfollow, type UnfollowFlowContext } from './unfollow-flow';
+import { createVirtualList } from './virtual-list';
 
 export interface ListActions {
   onScanFresh: () => void;
@@ -162,98 +150,13 @@ export function renderList(
 
   // Filtered reference for exports and bulk actions
   let currentFilteredList: UserNode[] = [];
-  const OVERSCAN_PX = 250;
-  let lastRangeStart = -1;
-  let lastRangeEnd = -1;
-  let measuredRowHeight = 0;
 
-  const topSpacer = document.createElement('div');
-  topSpacer.className = 'iu-virtual-spacer';
-  topSpacer.setAttribute('aria-hidden', 'true');
-
-  const bottomSpacer = document.createElement('div');
-  bottomSpacer.className = 'iu-virtual-spacer';
-  bottomSpacer.setAttribute('aria-hidden', 'true');
-
-  const getLayoutMetrics = () => {
-    const style = getComputedStyle(listEl);
-    const gap = Number.parseFloat(style.rowGap || style.gap) || 12;
-    const rowHeight = measuredRowHeight || 58;
-    return { rowHeight, gap };
-  };
-
-  const renderVirtualWindow = (force = false) => {
-    if (currentFilteredList.length === 0) return;
-
-    const { rowHeight, gap } = getLayoutMetrics();
-    const range = computeVirtualRange({
-      scrollTop: listEl.scrollTop,
-      viewportHeight: listEl.clientHeight || 500,
-      totalItems: currentFilteredList.length,
-      rowHeight,
-      gap,
-      overscanPx: OVERSCAN_PX,
-    });
-
-    if (!force && range.startIndex === lastRangeStart && range.endIndex === lastRangeEnd) {
-      return;
-    }
-    lastRangeStart = range.startIndex;
-    lastRangeEnd = range.endIndex;
-
-    const slice = currentFilteredList.slice(range.startIndex, range.endIndex);
-    const cardEls = cards.getCards(slice);
-    const fragment = document.createDocumentFragment();
-
-    if (range.topHeight > 0) {
-      topSpacer.style.height = `${range.topHeight}px`;
-      fragment.append(topSpacer);
-    }
-    slice.forEach((user, i) => {
-      syncCardState(cardEls[i], selectedUserIds.has(user.id), bulk.isRunning);
-      fragment.append(cardEls[i]);
-    });
-    if (range.bottomHeight > 0) {
-      bottomSpacer.style.height = `${range.bottomHeight}px`;
-      fragment.append(bottomSpacer);
-    }
-
-    listEl.replaceChildren(fragment);
-
-    // Refine row height from the real rendered card once per layout mode
-    if (!measuredRowHeight && cardEls[0]) {
-      const realHeight = cardEls[0].getBoundingClientRect().height;
-      if (realHeight > 0 && Math.abs(realHeight - rowHeight) > 1) {
-        measuredRowHeight = realHeight;
-        renderVirtualWindow(true);
-      }
-    }
-  };
-
-  let scrollRaf = 0;
-  listEl.addEventListener(
-    'scroll',
-    () => {
-      if (scrollRaf) return;
-      scrollRaf = requestAnimationFrame(() => {
-        scrollRaf = 0;
-        if (listEl.isConnected) renderVirtualWindow(false);
-      });
-    },
-    { passive: true }
-  );
-
-  if (typeof ResizeObserver !== 'undefined') {
-    const resizeObserver = new ResizeObserver(() => {
-      if (!listEl.isConnected) {
-        resizeObserver.disconnect();
-        return;
-      }
-      measuredRowHeight = 0;
-      renderVirtualWindow(true);
-    });
-    resizeObserver.observe(listEl);
-  }
+  const virtualList = createVirtualList({
+    listEl,
+    getItems: () => currentFilteredList,
+    cards,
+    syncCard: (cardEl, user) => syncCardState(cardEl, selectedUserIds.has(user.id), bulk.isRunning),
+  });
 
   let toastTimer: ReturnType<typeof setTimeout> | undefined;
   const showToast = (message: string) => {
@@ -317,10 +220,7 @@ export function renderList(
     }
     updateBulkButton();
     updateCountText();
-
-    lastRangeStart = -1;
-    lastRangeEnd = -1;
-    listEl.scrollTop = 0;
+    virtualList.reset();
 
     if (currentFilteredList.length === 0) {
       setElementHTML(
@@ -335,7 +235,7 @@ export function renderList(
       return;
     }
 
-    renderVirtualWindow(true);
+    virtualList.render(true);
     syncSelectAllState();
   };
 
@@ -354,73 +254,17 @@ export function renderList(
     cards.delete(id);
   };
 
-  const findCardButton = (id: string) =>
-    listEl.querySelector<HTMLButtonElement>(`.iu-unfollow-btn[data-id="${CSS.escape(id)}"]`);
-
-  // Safety notices for single/bulk unfollow confirmation dialogs
-  const buildUnfollowWarnings = (plannedCount: number): SafeHtml | null => {
-    const warnings: SafeHtml[] = [];
-    const cooldown = getBlockCooldown(dsUserId);
-    if (cooldown) {
-      const mins = Math.max(1, Math.ceil((cooldown.until - Date.now()) / 60_000));
-      const reason = t(cooldown.reason === 'scan' ? 'cooldown.source.scan' : 'cooldown.source.unfollow');
-      const minsLabel = t(mins === 1 ? 'cooldown.moreMinutes' : 'cooldown.moreMinutesPlural', { count: mins });
-      warnings.push(
-        html`<br><br><strong>${t('dialog.cooldownActive')}</strong> ${t('dialog.cooldownBody', { reason })} <strong>${minsLabel}</strong> ${t('dialog.cooldownEnd')}`
-      );
-    }
-    const recent = getRecentUnfollowCount(getUnfollowHistory(dsUserId));
-    if (recent >= DAILY_UNFOLLOW_LIMIT || recent + plannedCount > DAILY_UNFOLLOW_LIMIT) {
-      const acctWord = t(recent === 1 ? 'dialog.dailyLimitAccount' : 'dialog.dailyLimitAccounts');
-      warnings.push(
-        html`<br><br><strong>${t('dialog.dailyLimitTitle')}</strong> ${t('dialog.dailyLimitBody')} <strong>${recent}</strong> ${acctWord} ${t('dialog.dailyLimitMid')} <strong>${t('dialog.perDay', { limit: DAILY_UNFOLLOW_LIMIT })}</strong> ${t('dialog.dailyLimitEnd')}`
-      );
-    }
-    return warnings.length > 0 ? html`${warnings}` : null;
-  };
-
-  // Single unfollow from a card's button
-  const triggerUnfollow = async (user: UserNode, btn: HTMLButtonElement) => {
-    btn.disabled = true;
-    setUnfollowButtonState(btn, 'pending');
-    try {
-      const res = await unfollowUser(user);
-      if (res.ok) {
-        setUnfollowButtonState(btn, 'done');
-        recordUnfollow(dsUserId);
-        applyUnfollow(user.id);
-        setCachedFollowings(dsUserId, activeUsers);
-        setTimeout(() => {
-          if (listEl.isConnected && !bulk.isRunning) refresh();
-        }, 800);
-      } else {
-        if (res.status === 429) {
-          showDialog(bodyEl, {
-            icon: ICONS.warning,
-            title: t('dialog.rateLimitTitle'),
-            message: t('dialog.rateLimitBody'),
-          });
-        } else if (res.blocked) {
-          recordBlockCooldown(dsUserId, 'unfollow');
-          showDialog(bodyEl, {
-            icon: ICONS.warning,
-            title: t('dialog.restrictTitle'),
-            message: t('dialog.restrictBody'),
-          });
-        }
-        throw new Error('API Error');
-      }
-    } catch (err) {
-      btn.disabled = false;
-      setUnfollowButtonState(btn, 'ready');
-      if (!(err instanceof Error) || err.message !== 'API Error') {
-        showDialog(bodyEl, {
-          icon: ICONS.warning,
-          title: t('dialog.unfollowFailedTitle'),
-          message: t('dialog.unfollowFailedBody', { username: user.username }),
-        });
-      }
-    }
+  const unfollowCtx: UnfollowFlowContext = {
+    bodyEl,
+    listEl,
+    dsUserId,
+    bulk,
+    banner,
+    bulkUnfollowBtn,
+    getActiveUsers: () => activeUsers,
+    applyUnfollow,
+    setBulkInputsDisabled,
+    refresh,
   };
 
   // Replace broken avatars (expired CDN URLs from old caches or imports) with a placeholder.
@@ -501,7 +345,7 @@ export function renderList(
         if (currentFilteredList.length === 0) {
           updateUIList();
         } else {
-          renderVirtualWindow(true);
+          virtualList.render(true);
         }
       } else {
         refresh();
@@ -515,18 +359,7 @@ export function renderList(
     if (target.classList.contains('iu-unfollow-btn') && !bulk.isRunning) {
       const user = activeUsers.find((u) => u.id === target.getAttribute('data-id'));
       if (!user || user.isWhitelisted) return;
-      const guardNotice = buildUnfollowWarnings(1);
-      const confirmed = await showDialog(bodyEl, {
-        title: t('dialog.unfollowSingleTitle', { username: user.username }),
-        message: html`${t('dialog.unfollowSingleBody')}${guardNotice}`,
-        confirmLabel: t('card.unfollow'),
-        cancelLabel: t('app.cancel'),
-        danger: true,
-      });
-      // A bulk run may have started, or the list re-rendered, while the dialog was open
-      if (confirmed && !bulk.isRunning && target.isConnected) {
-        await triggerUnfollow(user, target as HTMLButtonElement);
-      }
+      await confirmSingleUnfollow(unfollowCtx, user, target as HTMLButtonElement);
     }
   });
 
@@ -547,114 +380,11 @@ export function renderList(
     updateBulkButton();
   });
 
-  bulkUnfollowBtn.addEventListener('click', async () => {
+  bulkUnfollowBtn.addEventListener('click', () => {
     // In selection order, which follows the on-screen sort
     const byId = new Map(activeUsers.map((u) => [u.id, u]));
     const users = [...selectedUserIds].flatMap((id) => byId.get(id) ?? []);
-    if (users.length === 0) return;
-
-    const minutes = Math.max(1, Math.round(estimateBulkUnfollowMs(users.length) / 60_000));
-    const guardNotice = buildUnfollowWarnings(users.length);
-    const confirmed = await showDialog(bodyEl, {
-      title: t(users.length === 1 ? 'dialog.unfollowBulkTitle' : 'dialog.unfollowBulkTitlePlural', {
-        count: users.length,
-      }),
-      message: html`
-        ${t('dialog.unfollowBulkBodyStart', {
-          min: Math.round(UNFOLLOW_BREAK_MS.min / 60_000),
-          max: Math.round(UNFOLLOW_BREAK_MS.max / 60_000),
-          every: UNFOLLOW_BREAK_EVERY,
-        })}
-        <strong>${t(minutes === 1 ? 'dialog.minute' : 'dialog.minutes', { count: minutes })}</strong>. ${t('dialog.keepTabOpen')}${guardNotice}
-      `,
-      confirmLabel: t('card.unfollow'),
-      cancelLabel: t('app.cancel'),
-      danger: true,
-    });
-    if (!confirmed || bulk.isRunning) return;
-
-    const preventExit = (e: BeforeUnloadEvent) => {
-      e.preventDefault();
-    };
-    window.addEventListener('beforeunload', preventExit);
-
-    banner.setPaused(false);
-    banner.setVisible(true);
-    bulkUnfollowBtn.disabled = true;
-    setBulkInputsDisabled(true);
-    listEl
-      .querySelectorAll<HTMLInputElement | HTMLButtonElement>('.iu-user-checkbox, .iu-unfollow-btn, .iu-whitelist-btn')
-      .forEach((el) => {
-        el.disabled = true;
-      });
-
-    let result: BulkUnfollowResult;
-    try {
-      result = await bulk.run(users, {
-        unfollow: unfollowUser,
-        onAttempt: (user, index) => {
-          banner.setText(
-            t('bulk.unfollowingProgress', { current: index + 1, total: users.length, username: user.username })
-          );
-          const cardBtn = findCardButton(user.id);
-          if (cardBtn) {
-            cardBtn.disabled = true;
-            setUnfollowButtonState(cardBtn, 'pending');
-          }
-        },
-        onResult: (user, ok) => {
-          const cardBtn = findCardButton(user.id);
-          if (ok) {
-            recordUnfollow(dsUserId);
-            applyUnfollow(user.id);
-          }
-          if (cardBtn) setUnfollowButtonState(cardBtn, ok ? 'done' : 'failed');
-          // Save progress in case the run is interrupted
-          setCachedFollowings(dsUserId, activeUsers);
-          updateStatsPanel(bodyEl, activeUsers);
-        },
-        onRateLimited: (user) => {
-          banner.setPaused(true);
-          const cardBtn = findCardButton(user.id);
-          if (cardBtn) setUnfollowButtonState(cardBtn, 'ready');
-          showDialog(bodyEl, {
-            icon: ICONS.warning,
-            title: t('dialog.bulkPausedTitle'),
-            message: t('dialog.bulkPausedBody'),
-          });
-        },
-        onBlocked: (user) => {
-          recordBlockCooldown(dsUserId, 'unfollow');
-          // The completion dialog reports the stop with the final counts
-          console.warn(`[Unfollowers] Bulk unfollow stopped at @${user.username}: Instagram is restricting actions`);
-        },
-        onBreak: (remainingMs, done) => {
-          banner.setText(
-            t('bulk.breakProgress', { countdown: formatCountdown(remainingMs), done, total: users.length })
-          );
-        },
-      });
-    } finally {
-      window.removeEventListener('beforeunload', preventExit);
-    }
-
-    // The overlay was closed or replaced mid-run: nothing left to update
-    if (!listEl.isConnected) return;
-
-    banner.setVisible(false);
-    setBulkInputsDisabled(false);
-
-    refresh();
-    const counts = html`${t('dialog.bulkSucceeded')} <strong>${result.successCount}</strong><br>${t('dialog.bulkFailed')} <strong>${result.failCount}</strong>`;
-    let title = t('dialog.bulkCompleteTitle');
-    let message: SafeHtml = counts;
-    if (result.cancelled) {
-      title = t('dialog.bulkCancelledTitle');
-    } else if (result.blocked) {
-      title = t('dialog.bulkStoppedTitle');
-      message = html`${counts}<br><br>${t('dialog.bulkStoppedBody')}`;
-    }
-    showDialog(bodyEl, { title, message });
+    void confirmBulkUnfollow(unfollowCtx, users);
   });
 
   // Debounced so typing doesn't re-render the list on every keystroke
