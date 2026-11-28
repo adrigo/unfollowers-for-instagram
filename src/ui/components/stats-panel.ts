@@ -2,7 +2,7 @@ import { countStats, type UserStats } from '../../filters';
 import type { UserNode } from '../../types';
 import { html, query, type SafeHtml } from '../html';
 import { ICONS } from '../icons';
-import { FANS_HINT } from './filter-panel';
+import { FANS_HINT, WHITELIST_HINT } from './filter-panel';
 
 // `id` is also the .iu-stat-val color modifier
 const STATS: { key: keyof UserStats; id: string; icon: SafeHtml; label: string; title?: string }[] = [
@@ -10,6 +10,7 @@ const STATS: { key: keyof UserStats; id: string; icon: SafeHtml; label: string; 
   { key: 'nonFollowers', id: 'non-followers', icon: ICONS.nonFollower, label: 'Non-followers' },
   { key: 'followers', id: 'followers', icon: ICONS.followsYou, label: 'Followers' },
   { key: 'fans', id: 'fans', icon: ICONS.fan, label: 'Fans', title: FANS_HINT },
+  { key: 'whitelisted', id: 'whitelisted', icon: ICONS.whitelist, label: 'Whitelisted', title: WHITELIST_HINT },
   { key: 'verified', id: 'verified', icon: ICONS.verified, label: 'Verified' },
   { key: 'private', id: 'private', icon: ICONS.private, label: 'Private' },
 ];

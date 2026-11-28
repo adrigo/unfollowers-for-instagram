@@ -18,6 +18,7 @@ const defaults: UserFilterState = {
   showNonFollowers: true,
   showFollowers: false,
   showFans: false,
+  showWhitelisted: false,
   showNewUnfollowersOnly: false,
   showVerified: true,
   showPrivate: true,
@@ -43,6 +44,16 @@ describe('filterUsers', () => {
   it('never treats fans as followers', () => {
     const onlyFollowers = { ...defaults, showNonFollowers: false, showFollowers: true };
     expect(names(filterUsers(all, onlyFollowers, ''))).toEqual(['follower']);
+  });
+
+  it('hides whitelisted accounts by default and shows them when showWhitelisted is on', () => {
+    const whitelisted = user('protected', { isWhitelisted: true });
+    const users = [nonFollower, whitelisted];
+    expect(names(filterUsers(users, defaults, ''))).toEqual(['nonfollower']);
+    expect(names(filterUsers(users, { ...defaults, showWhitelisted: true }, ''))).toEqual(['nonfollower', 'protected']);
+    expect(names(filterUsers(users, { ...defaults, showNonFollowers: false, showWhitelisted: true }, ''))).toEqual([
+      'protected',
+    ]);
   });
 
   it('limits to new unfollowers when requested', () => {
@@ -94,14 +105,30 @@ describe('countStats', () => {
   it('counts accounts you follow by status and flags', () => {
     const stats = countStats([
       user('a', { followsViewer: true, isVerified: true }),
-      user('b', { isNew: true, isPrivate: true }),
+      user('b', { isNew: true, isPrivate: true, isWhitelisted: true }),
       user('c'),
     ]);
-    expect(stats).toEqual({ newUnfollowers: 1, nonFollowers: 2, followers: 1, fans: 0, verified: 1, private: 1 });
+    expect(stats).toEqual({
+      newUnfollowers: 1,
+      nonFollowers: 2,
+      followers: 1,
+      fans: 0,
+      whitelisted: 1,
+      verified: 1,
+      private: 1,
+    });
   });
 
   it('counts fans only as fans', () => {
     const stats = countStats([user('fan', { isFan: true, followsViewer: true, isVerified: true, isPrivate: true })]);
-    expect(stats).toEqual({ newUnfollowers: 0, nonFollowers: 0, followers: 0, fans: 1, verified: 0, private: 0 });
+    expect(stats).toEqual({
+      newUnfollowers: 0,
+      nonFollowers: 0,
+      followers: 0,
+      fans: 1,
+      whitelisted: 0,
+      verified: 0,
+      private: 0,
+    });
   });
 });

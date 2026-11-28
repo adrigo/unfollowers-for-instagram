@@ -2,10 +2,12 @@ import { version as PKG_VERSION } from '../package.json';
 import { fetchFollowings, getCookie, ScanBlockedError } from './api';
 import { estimatePhaseShare, expectedTotalsFromCache, overallProgressPercent } from './progress';
 import {
+  applyWhitelist,
   getBlockCooldown,
   getCachedFollowings,
   getScanHistory,
   getScanWarning,
+  getWhitelist,
   mergeCacheWithFreshScan,
   recordBlockCooldown,
   recordScan,
@@ -137,13 +139,14 @@ const mountOverlay = () => {
   // Render the list view, cancelling any bulk run owned by a previous list
   const showList = (users: UserNode[], notice?: string) => {
     currentListController?.cancelBulk();
+    const hydrated = applyWhitelist(users, new Set(getWhitelist(ds_user_id)));
     currentListController = renderList(
       bodyEl,
-      users,
+      hydrated,
       ds_user_id,
       {
         onScanFresh: requestScan,
-        onImport: () => handleImport(() => showList(getCachedFollowings(ds_user_id)?.users ?? users)),
+        onImport: () => handleImport(() => showList(getCachedFollowings(ds_user_id)?.users ?? hydrated)),
       },
       notice
     );

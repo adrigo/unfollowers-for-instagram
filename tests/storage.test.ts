@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  applyWhitelist,
   BLOCK_COOLDOWN_MS,
   DAILY_SCAN_LIMIT,
   formatCacheAge,
@@ -9,12 +10,14 @@ import {
   getScanHistory,
   getScanWarning,
   getUnfollowHistory,
+  getWhitelist,
   mergeCacheWithFreshScan,
   recordBlockCooldown,
   recordScan,
   recordUnfollow,
   SCAN_COOLDOWN_MS,
   setCachedFollowings,
+  setWhitelist,
   validateAndParseCacheData,
 } from '../src/storage';
 import type { CacheData, UserNode } from '../src/types';
@@ -85,9 +88,24 @@ describe('validateAndParseCacheData', () => {
           followsViewer: false,
           isNew: false,
           isFan: true,
+          isWhitelisted: false,
         },
       ],
     });
+  });
+
+  it('preserves valid whitelistedIds and rejects invalid ones', () => {
+    const withList = JSON.stringify({
+      timestamp: 123,
+      users: [{ id: '42', username: 'jane', isWhitelisted: true }],
+      whitelistedIds: ['99'],
+    });
+    const parsed = validateAndParseCacheData(withList);
+    expect(parsed.error).toBeUndefined();
+    expect(parsed.data?.whitelistedIds).toEqual(['99', '42']);
+
+    const bad = JSON.stringify({ timestamp: 123, users: [], whitelistedIds: ['not-numeric'] });
+    expect(validateAndParseCacheData(bad).error).toBeDefined();
   });
 
   it.each([
@@ -324,5 +342,35 @@ describe('unfollow history and post-block cooldown', () => {
     const store = new Map([['iu_block_cooldown_me', '{"until":"bad"}']]);
     vi.stubGlobal('localStorage', { getItem: (key: string) => store.get(key) ?? null, setItem: () => {} });
     expect(getBlockCooldown('me', now)).toBeNull();
+  });
+});
+
+describe('whitelist storage', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('round-trips deduplicated numeric whitelist IDs per user', () => {
+    const store = new Map<string, string>();
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => store.get(key) ?? null,
+      setItem: (key: string, value: string) => store.set(key, value),
+    });
+
+    setWhitelist('me', ['1', '2', '1', 'bad']);
+    expect(getWhitelist('me')).toEqual(['1', '2']);
+    expect(getWhitelist('other')).toEqual([]);
+  });
+
+  it('returns an empty list for corrupted whitelist storage', () => {
+    const store = new Map([['iu_whitelist_me', '{broken']]);
+    vi.stubGlobal('localStorage', { getItem: (key: string) => store.get(key) ?? null, setItem: () => {} });
+    expect(getWhitelist('me')).toEqual([]);
+  });
+
+  it('hydrates isWhitelisted on followed accounts while leaving fans untouched', () => {
+    const users = [user('1'), user('2', { isWhitelisted: true }), user('3', { isFan: true, followsViewer: true })];
+    const hydrated = applyWhitelist(users, new Set(['1', '3']));
+    expect(hydrated.map((u) => Boolean(u.isWhitelisted))).toEqual([true, false, false]);
   });
 });

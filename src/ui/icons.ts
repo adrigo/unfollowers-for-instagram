@@ -9,6 +9,7 @@ import NON_FOLLOWERS_SVG from '../assets/non-follower.svg';
 import PRIVATE_LOCK_SVG from '../assets/private.svg';
 import VERIFIED_BADGE_SVG from '../assets/verified.svg';
 import WARNING_SVG from '../assets/warning.svg';
+import WHITELIST_SVG from '../assets/whitelist.svg';
 import { html, raw, type SafeHtml } from './html';
 
 // Bundled SVG assets, trusted markup for html`` templates
@@ -24,6 +25,7 @@ export const ICONS = {
   private: raw(PRIVATE_LOCK_SVG),
   verified: raw(VERIFIED_BADGE_SVG),
   warning: raw(WARNING_SVG),
+  whitelist: raw(WHITELIST_SVG),
 } as const;
 
 // Badge icons shown on list cards. Each is defined once as a <symbol> in BADGE_SPRITE and
@@ -35,6 +37,7 @@ const BADGE_ICONS = {
   'new-unfollower': NEW_UNFOLLOWER_SVG,
   verified: VERIFIED_BADGE_SVG,
   private: PRIVATE_LOCK_SVG,
+  whitelist: WHITELIST_SVG,
 } as const;
 type BadgeIcon = keyof typeof BADGE_ICONS;
 

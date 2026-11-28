@@ -76,15 +76,35 @@ export const validateAndParseCacheData = (jsonString: string): { data?: CacheDat
         followsViewer: Boolean(u.followsViewer),
         isNew: Boolean(u.isNew),
         isFan: Boolean(u.isFan),
+        isWhitelisted: Boolean(u.isWhitelisted),
       });
     }
 
-    return {
-      data: {
-        timestamp: parsed.timestamp,
-        users: sanitizedUsers,
-      },
+    let whitelistedIds: string[] | undefined;
+    if (parsed.whitelistedIds !== undefined) {
+      if (
+        !Array.isArray(parsed.whitelistedIds) ||
+        !parsed.whitelistedIds.every((id: unknown) => typeof id === 'string' && /^\d+$/.test(id))
+      ) {
+        return { error: 'Invalid "whitelistedIds" field. It must be an array of numeric user IDs.' };
+      }
+      whitelistedIds = parsed.whitelistedIds;
+    }
+
+    const combinedWhitelist = new Set<string>(whitelistedIds ?? []);
+    for (const u of sanitizedUsers) {
+      if (u.isWhitelisted && !u.isFan) combinedWhitelist.add(u.id);
+    }
+
+    const data: CacheData = {
+      timestamp: parsed.timestamp,
+      users: sanitizedUsers,
     };
+    if (combinedWhitelist.size > 0) {
+      data.whitelistedIds = [...combinedWhitelist];
+    }
+
+    return { data };
   } catch {
     return { error: 'Failed to parse JSON file. Ensure the file contains valid JSON.' };
   }
@@ -285,3 +305,31 @@ export const getScanWarning = (
   if (now - lastScanTime < SCAN_COOLDOWN_MS) return { reason: 'recent', lastScanTime };
   return null;
 };
+
+// Protected account IDs for this viewer, stored separately so fresh scans preserve them
+export const getWhitelist = (userId: string): string[] => {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(`iu_whitelist_${userId}`) ?? '[]');
+    return Array.isArray(parsed)
+      ? [...new Set(parsed.filter((id): id is string => typeof id === 'string' && /^\d+$/.test(id)))]
+      : [];
+  } catch {
+    return [];
+  }
+};
+
+export const setWhitelist = (userId: string, ids: Iterable<string>): void => {
+  try {
+    const clean = [...new Set([...ids].filter((id) => /^\d+$/.test(id)))];
+    localStorage.setItem(`iu_whitelist_${userId}`, JSON.stringify(clean));
+  } catch (e) {
+    console.error('Failed to save whitelist:', e);
+  }
+};
+
+// Hydrate `isWhitelisted` on a user list from the saved whitelist set (fans are never whitelisted)
+export const applyWhitelist = (users: UserNode[], whitelistedIds: ReadonlySet<string>): UserNode[] =>
+  users.map((u) => {
+    const isWhitelisted = !u.isFan && whitelistedIds.has(u.id);
+    return Boolean(u.isWhitelisted) === isWhitelisted ? u : { ...u, isWhitelisted };
+  });

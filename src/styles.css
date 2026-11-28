@@ -146,6 +146,7 @@
 
 /* Two-column layout elements */
 .iu-layout-wrapper {
+  position: relative;
   display: flex;
   gap: 1.5rem;
   height: 100%;
@@ -449,13 +450,19 @@
     font-size: 0.75rem;
   }
 
-  .iu-list-container:not(.grid-view) .iu-unfollow-btn {
+  .iu-list-container:not(.grid-view) .iu-card-actions {
+    margin-left: 0.5rem;
+  }
+
+  .iu-list-container:not(.grid-view) .iu-unfollow-btn,
+  .iu-list-container:not(.grid-view) .iu-protected-tag {
     width: 78px;
+    min-width: 78px;
     padding: 0.45rem 0;
     text-align: center;
     font-size: 0.78rem;
     flex-shrink: 0;
-    margin-left: 0.75rem;
+    margin-left: 0;
   }
 }
 
@@ -801,6 +808,7 @@
   accent-color: #ec4899;
   width: 16px;
   height: 16px;
+  margin: 0;
   flex-shrink: 0;
 }
 
@@ -862,6 +870,9 @@
   color: #fff;
   border-radius: 8px;
   padding: 0.5rem 1rem;
+  min-width: 88px;
+  text-align: center;
+  box-sizing: border-box;
   font-weight: 600;
   font-size: 0.85rem;
   cursor: pointer;
@@ -1046,6 +1057,10 @@
   color: #f97316;
 }
 
+.iu-stat-val.whitelisted {
+  color: #fbbf24;
+}
+
 .iu-stat-val.verified {
   color: #0095f6;
 }
@@ -1165,11 +1180,100 @@
   flex-shrink: 0;
 }
 
-.iu-fan-tag {
+.iu-fan-tag,
+.iu-protected-tag {
   color: #ada79d;
   font-size: 0.8rem;
   padding: 0.5rem 0.5rem;
   white-space: nowrap;
+  box-sizing: border-box;
+}
+
+.iu-user-card.selected {
+  background: rgba(236, 72, 153, 0.08);
+  border-color: rgba(236, 72, 153, 0.28);
+}
+
+.iu-user-card.selected:hover {
+  background: rgba(236, 72, 153, 0.11);
+  border-color: rgba(236, 72, 153, 0.42);
+}
+
+.iu-user-card[data-whitelisted="true"] {
+  border-color: rgba(251, 191, 36, 0.28);
+}
+
+.iu-user-card[data-whitelisted="true"]:hover {
+  border-color: rgba(251, 191, 36, 0.45);
+}
+
+.iu-protected-tag {
+  min-width: 88px;
+  text-align: center;
+  color: #fbbf24;
+  font-weight: 600;
+  background: rgba(251, 191, 36, 0.12);
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  border-radius: 8px;
+}
+
+.iu-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-shrink: 0;
+}
+
+.iu-whitelist-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  cursor: pointer;
+  opacity: 0.55;
+  flex-shrink: 0;
+  transition:
+    opacity 0.2s,
+    background 0.2s,
+    border-color 0.2s;
+}
+
+.iu-whitelist-btn:hover:where(:not(:disabled)) {
+  opacity: 1;
+  background: rgba(251, 191, 36, 0.12);
+  border-color: rgba(251, 191, 36, 0.35);
+}
+
+.iu-whitelist-btn[data-whitelisted="true"] {
+  opacity: 1;
+  background: rgba(251, 191, 36, 0.16);
+  border-color: rgba(251, 191, 36, 0.45);
+}
+
+.iu-whitelist-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.iu-list-container.grid-view .iu-checkbox-spacer {
+  display: none;
+}
+
+.iu-list-container.grid-view .iu-card-actions {
+  width: 100%;
+  justify-content: center;
+}
+
+.iu-list-container.grid-view .iu-card-actions .iu-unfollow-btn,
+.iu-list-container.grid-view .iu-card-actions .iu-protected-tag {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
 }
 
 /* Hidden holder for the badge icon <symbol>s (not display:none, so gradients keep working) */
@@ -1186,4 +1290,32 @@
   line-height: 1;
   cursor: help;
   flex-shrink: 0;
+}
+
+.iu-toast {
+  position: absolute;
+  bottom: 1rem;
+  left: 50%;
+  transform: translateX(-50%) translateY(12px);
+  max-width: calc(100% - 2rem);
+  padding: 0.55rem 1rem;
+  border-radius: 999px;
+  background: rgba(28, 25, 23, 0.96);
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  color: #f7f1e8;
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-align: center;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 20;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
+}
+
+.iu-toast.visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
 }

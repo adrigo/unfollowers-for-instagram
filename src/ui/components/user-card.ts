@@ -1,6 +1,6 @@
 import type { UserNode } from '../../types';
 import { html, type SafeHtml } from '../html';
-import { badge } from '../icons';
+import { badge, ICONS } from '../icons';
 
 // Static card markup; selection and disabled state are applied by syncCardState
 export const userCardHtml = (user: UserNode): SafeHtml => {
@@ -10,10 +10,10 @@ export const userCardHtml = (user: UserNode): SafeHtml => {
     : html`<img class="iu-avatar iu-avatar-fallback" alt="" />`;
 
   return html`
-  <div class="iu-user-card" id="card-${id}">
+  <div class="iu-user-card" id="card-${id}" data-whitelisted="${user.isWhitelisted ? 'true' : 'false'}">
     <div class="iu-user-info">
       ${
-        user.isFan
+        user.isFan || user.isWhitelisted
           ? html`<span class="iu-checkbox-spacer"></span>`
           : html`<input type="checkbox" class="iu-user-checkbox" data-id="${id}" aria-label="Select @${username}" />`
       }
@@ -32,6 +32,7 @@ export const userCardHtml = (user: UserNode): SafeHtml => {
                   : badge('non-follower', 'Non-follower')
             }
             ${user.isNew && badge('new-unfollower', 'New Unfollower')}
+            ${user.isWhitelisted && badge('whitelist', 'Whitelisted (protected)')}
           </div>
         </div>
         <span class="iu-fullname">${user.fullName}</span>
@@ -40,7 +41,25 @@ export const userCardHtml = (user: UserNode): SafeHtml => {
     ${
       user.isFan
         ? html`<span class="iu-fan-tag">Not following</span>`
-        : html`<button class="iu-unfollow-btn" data-id="${id}">Unfollow</button>`
+        : html`
+          <div class="iu-card-actions">
+            <button
+              type="button"
+              class="iu-whitelist-btn"
+              data-id="${id}"
+              data-whitelisted="${user.isWhitelisted ? 'true' : 'false'}"
+              aria-label="${user.isWhitelisted ? `Remove @${username} from whitelist` : `Whitelist @${username}`}"
+              title="${user.isWhitelisted ? 'Remove from whitelist' : 'Protect from unfollowing'}"
+            >
+              ${ICONS.whitelist}
+            </button>
+            ${
+              user.isWhitelisted
+                ? html`<span class="iu-protected-tag">Protected</span>`
+                : html`<button class="iu-unfollow-btn" data-id="${id}">Unfollow</button>`
+            }
+          </div>
+        `
     }
   </div>
   `;
@@ -89,6 +108,7 @@ export function setUnfollowButtonState(button: HTMLButtonElement, state: Unfollo
 
 // Apply state that changes without the user changing
 export function syncCardState(card: HTMLElement, selected: boolean, disabled: boolean) {
+  card.classList.toggle('selected', selected);
   const checkbox = card.querySelector<HTMLInputElement>('.iu-user-checkbox');
   if (checkbox) {
     checkbox.checked = selected;
@@ -99,5 +119,9 @@ export function syncCardState(card: HTMLElement, selected: boolean, disabled: bo
     button.disabled = disabled;
     // A failed unfollow can be retried after the list refreshes
     if (button.dataset.state === 'failed') setUnfollowButtonState(button, 'ready');
+  }
+  const whitelistBtn = card.querySelector<HTMLButtonElement>('.iu-whitelist-btn');
+  if (whitelistBtn) {
+    whitelistBtn.disabled = disabled;
   }
 }

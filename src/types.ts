@@ -9,11 +9,15 @@ export interface UserNode {
   isNew?: boolean;
   // Follows the viewer, but the viewer doesn't follow them back
   isFan?: boolean;
+  // Protected from selection and unfollowing
+  isWhitelisted?: boolean;
 }
 
 export interface CacheData {
   timestamp: number;
   users: UserNode[];
+  // Protected account IDs persisted alongside exports for cross-device migration
+  whitelistedIds?: string[];
 }
 
 // Outcome of one unfollow request. `ok` is true only when the unfollow was actually
@@ -80,6 +84,7 @@ export interface UserFilterState {
   showNonFollowers: boolean;
   showFollowers: boolean;
   showFans: boolean;
+  showWhitelisted: boolean;
   showNewUnfollowersOnly: boolean;
   showVerified: boolean;
   showPrivate: boolean;

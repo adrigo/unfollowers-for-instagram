@@ -9,10 +9,12 @@ export const filterUsers = (users: UserNode[], filterState: UserFilterState, sea
     const matchesSearch = u.username.toLowerCase().includes(term) || u.fullName.toLowerCase().includes(term);
     if (!matchesSearch) return false;
 
-    // Follower filter: fans have their own toggle, independent of followers/non-followers
+    // Follower filter: fans and whitelisted accounts each have their own independent toggle
     const matchesStatus = u.isFan
       ? filterState.showFans
-      : (filterState.showNonFollowers && !u.followsViewer) || (filterState.showFollowers && u.followsViewer);
+      : u.isWhitelisted
+        ? filterState.showWhitelisted
+        : (filterState.showNonFollowers && !u.followsViewer) || (filterState.showFollowers && u.followsViewer);
     if (!matchesStatus) return false;
 
     // New Unfollowers filter
@@ -50,13 +52,22 @@ export interface UserStats {
   nonFollowers: number;
   followers: number;
   fans: number;
+  whitelisted: number;
   verified: number;
   private: number;
 }
 
 // Sidebar statistics. Fans are counted on their own; the rest describe accounts you follow.
 export const countStats = (users: UserNode[]): UserStats => {
-  const stats: UserStats = { newUnfollowers: 0, nonFollowers: 0, followers: 0, fans: 0, verified: 0, private: 0 };
+  const stats: UserStats = {
+    newUnfollowers: 0,
+    nonFollowers: 0,
+    followers: 0,
+    fans: 0,
+    whitelisted: 0,
+    verified: 0,
+    private: 0,
+  };
   for (const u of users) {
     if (u.isFan) {
       stats.fans++;
@@ -68,6 +79,7 @@ export const countStats = (users: UserNode[]): UserStats => {
       stats.nonFollowers++;
       if (u.isNew) stats.newUnfollowers++;
     }
+    if (u.isWhitelisted) stats.whitelisted++;
     if (u.isVerified) stats.verified++;
     if (u.isPrivate) stats.private++;
   }

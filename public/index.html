@@ -441,8 +441,50 @@
       color: #fff;
       font-size: 0.7rem;
       font-weight: 600;
-      padding: 0.3rem 0.6rem;
+      padding: 0.3rem 0;
+      width: 68px;
+      text-align: center;
       border-radius: 5px;
+    }
+
+    .mockup-checkbox-spacer {
+      width: 12px;
+      flex-shrink: 0;
+    }
+
+    .mockup-card-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      flex-shrink: 0;
+    }
+
+    .mockup-whitelist-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      opacity: 0.55;
+      flex-shrink: 0;
+    }
+
+    .mockup-whitelist-btn.active {
+      opacity: 1;
+      background: rgba(251, 191, 36, 0.16);
+      border-color: rgba(251, 191, 36, 0.45);
+    }
+
+    .mockup-protected-tag {
+      width: 68px;
+      text-align: center;
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      padding: 0.3rem 0;
+      white-space: nowrap;
     }
 
     /* Info Cards Section */
@@ -736,8 +778,10 @@
         font-size: 0.75rem;
       }
 
-      .mockup-unfollow-btn {
-        padding: 0.35rem 0.65rem;
+      .mockup-unfollow-btn,
+      .mockup-protected-tag {
+        padding: 0.35rem 0;
+        width: 68px;
         font-size: 0.7rem;
       }
     }
@@ -931,6 +975,14 @@
                       </svg> Fans</div>
                     <div style="display: flex; align-items: center; gap: 0.2rem; white-space: nowrap;"><input
                         type="checkbox" checked disabled style="transform: scale(0.85);" /> <svg
+                        xmlns="http://www.w3.org/2000/svg" width="9" height="9" viewBox="0 0 24 24"
+                        style="vertical-align: middle; display: inline-block; flex-shrink: 0;">
+                        <path fill="none" stroke="#fbbf24" stroke-linecap="round" stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M12 3l2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 16.9 6.6 19.8l1-6.1-4.4-4.3 6.1-.9z" />
+                      </svg> Whitelisted</div>
+                    <div style="display: flex; align-items: center; gap: 0.2rem; white-space: nowrap;"><input
+                        type="checkbox" checked disabled style="transform: scale(0.85);" /> <svg
                         xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
                         aria-label="Verified"
                         style="color: rgb(0, 149, 246); vertical-align: middle; display: inline-block; flex-shrink: 0;"
@@ -1011,6 +1063,18 @@
                       <span style="font-weight: 700;">3</span>
                     </div>
                     <div class="mockup-stat-row"
+                      style="color: #fbbf24; font-size: 0.54rem; display: flex; justify-content: space-between; align-items: center; white-space: nowrap;">
+                      <span style="display: flex; align-items: center; gap: 0.15rem; white-space: nowrap;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="9" height="9" viewBox="0 0 24 24"
+                          style="vertical-align: middle; flex-shrink: 0;">
+                          <path fill="none" stroke="#fbbf24" stroke-linecap="round" stroke-linejoin="round"
+                            stroke-width="2"
+                            d="M12 3l2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 16.9 6.6 19.8l1-6.1-4.4-4.3 6.1-.9z" />
+                        </svg> Whitelisted
+                      </span>
+                      <span style="font-weight: 700;">1</span>
+                    </div>
+                    <div class="mockup-stat-row"
                       style="color: #0095f6; font-size: 0.54rem; display: flex; justify-content: space-between; align-items: center; white-space: nowrap;">
                       <span style="display: flex; align-items: center; gap: 0.15rem; white-space: nowrap;">
                         <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
@@ -1060,7 +1124,7 @@
                     <div class="mockup-avatar avatar-1"></div>
                     <div class="mockup-names">
                       <span class="mockup-username">
-                        cyber_wanderer
+                        julia_vibes
                         <svg xmlns="http://www.w3.org/2000/svg" aria-label="Private Account"
                           style="color: #ffd082; vertical-align: middle; display: inline-block; flex-shrink: 0;"
                           height="12" viewBox="0 0 1024 1024" width="12">
@@ -1089,7 +1153,15 @@
                       <span style="font-size: 0.65rem; color: var(--text-muted);">Julia Santos</span>
                     </div>
                   </div>
-                  <button class="mockup-unfollow-btn">Unfollow</button>
+                  <div class="mockup-card-actions">
+                    <span class="mockup-whitelist-btn" aria-hidden="true">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24">
+                        <path fill="none" stroke="#fbbf24" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M12 3l2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 16.9 6.6 19.8l1-6.1-4.4-4.3 6.1-.9z" />
+                      </svg>
+                    </span>
+                    <button class="mockup-unfollow-btn">Unfollow</button>
+                  </div>
                 </div>
                 <!-- 2. New Unfollower -->
                 <div class="mockup-card">
@@ -1098,7 +1170,7 @@
                     <div class="mockup-avatar avatar-4"></div>
                     <div class="mockup-names">
                       <span class="mockup-username">
-                        urban_explorer
+                        urban_walk
                         <svg xmlns="http://www.w3.org/2000/svg" aria-label="Non-followers"
                           style="color: #ef4444; vertical-align: middle; display: inline-block; flex-shrink: 0;"
                           height="12" viewBox="0 0 24 24" width="12">
@@ -1119,7 +1191,15 @@
                       <span style="font-size: 0.65rem; color: var(--text-muted);">Sofia Ramos</span>
                     </div>
                   </div>
-                  <button class="mockup-unfollow-btn">Unfollow</button>
+                  <div class="mockup-card-actions">
+                    <span class="mockup-whitelist-btn" aria-hidden="true">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24">
+                        <path fill="none" stroke="#fbbf24" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M12 3l2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 16.9 6.6 19.8l1-6.1-4.4-4.3 6.1-.9z" />
+                      </svg>
+                    </span>
+                    <button class="mockup-unfollow-btn">Unfollow</button>
+                  </div>
                 </div>
                 <!-- 3. Verified -->
                 <div class="mockup-card">
@@ -1150,7 +1230,15 @@
                       <span style="font-size: 0.65rem; color: var(--text-muted);">Matheus Lima</span>
                     </div>
                   </div>
-                  <button class="mockup-unfollow-btn">Unfollow</button>
+                  <div class="mockup-card-actions">
+                    <span class="mockup-whitelist-btn" aria-hidden="true">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24">
+                        <path fill="none" stroke="#fbbf24" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M12 3l2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 16.9 6.6 19.8l1-6.1-4.4-4.3 6.1-.9z" />
+                      </svg>
+                    </span>
+                    <button class="mockup-unfollow-btn">Unfollow</button>
+                  </div>
                 </div>
                 <!-- 4. Follows back -->
                 <div class="mockup-card">
@@ -1180,7 +1268,15 @@
                       <span style="font-size: 0.65rem; color: var(--text-muted);">Lucas Souza</span>
                     </div>
                   </div>
-                  <button class="mockup-unfollow-btn">Unfollow</button>
+                  <div class="mockup-card-actions">
+                    <span class="mockup-whitelist-btn" aria-hidden="true">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24">
+                        <path fill="none" stroke="#fbbf24" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M12 3l2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 16.9 6.6 19.8l1-6.1-4.4-4.3 6.1-.9z" />
+                      </svg>
+                    </span>
+                    <button class="mockup-unfollow-btn">Unfollow</button>
+                  </div>
                 </div>
                 <div class="mockup-card">
                   <div class="mockup-card-left">
@@ -1210,7 +1306,15 @@
                       <span style="font-size: 0.65rem; color: var(--text-muted);">Gabriel Costa</span>
                     </div>
                   </div>
-                  <button class="mockup-unfollow-btn">Unfollow</button>
+                  <div class="mockup-card-actions">
+                    <span class="mockup-whitelist-btn" aria-hidden="true">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24">
+                        <path fill="none" stroke="#fbbf24" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M12 3l2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 16.9 6.6 19.8l1-6.1-4.4-4.3 6.1-.9z" />
+                      </svg>
+                    </span>
+                    <button class="mockup-unfollow-btn">Unfollow</button>
+                  </div>
                 </div>
                 <div class="mockup-card">
                   <div class="mockup-card-left">
@@ -1239,15 +1343,23 @@
                       <span style="font-size: 0.65rem; color: var(--text-muted);">Beatriz Silva</span>
                     </div>
                   </div>
-                  <button class="mockup-unfollow-btn">Unfollow</button>
+                  <div class="mockup-card-actions">
+                    <span class="mockup-whitelist-btn" aria-hidden="true">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24">
+                        <path fill="none" stroke="#fbbf24" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M12 3l2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 16.9 6.6 19.8l1-6.1-4.4-4.3 6.1-.9z" />
+                      </svg>
+                    </span>
+                    <button class="mockup-unfollow-btn">Unfollow</button>
+                  </div>
                 </div>
                 <div class="mockup-card">
                   <div class="mockup-card-left">
-                    <div class="mockup-checkbox"></div>
+                    <span class="mockup-checkbox-spacer"></span>
                     <div class="mockup-avatar avatar-7"></div>
                     <div class="mockup-names">
                       <span class="mockup-username">
-                        minimalist_space
+                        min_studio
                         <svg xmlns="http://www.w3.org/2000/svg" aria-label="Follows you"
                           style="color: #34d399; vertical-align: middle; display: inline-block; flex-shrink: 0;"
                           height="12" viewBox="0 0 24 24" width="12">
@@ -1256,11 +1368,26 @@
                               d="M11 2a5 5 0 1 0 0 10a5 5 0 0 0 0-10M8 7a3 3 0 1 1 6 0a3 3 0 0 1-6 0M4 18.5c0-.18.09-.489.413-.899c.316-.4.804-.828 1.451-1.222C7.157 15.589 8.977 15 11 15q.563 0 1.105.059a1 1 0 1 0 .211-1.99A13 13 0 0 0 11 13c-2.395 0-4.575.694-6.178 1.672c-.8.488-1.484 1.064-1.978 1.69C2.358 16.976 2 17.713 2 18.5c0 .845.411 1.511 1.003 1.986c.56.45 1.299.748 2.084.956C6.665 21.859 8.771 22 11 22l.685-.005a1 1 0 1 0-.027-2L11 20c-2.19 0-4.083-.143-5.4-.492c-.663-.175-1.096-.382-1.345-.582C4.037 18.751 4 18.622 4 18.5M18 14a1 1 0 0 1 1 1v2h2a1 1 0 1 1 0 2h-2v2a1 1 0 1 1-2 0v-2h-2a1 1 0 1 1 0-2h2v-2a1 1 0 0 1 1-1" />
                           </g>
                         </svg>
+                        <svg xmlns="http://www.w3.org/2000/svg" aria-label="Whitelisted"
+                          style="vertical-align: middle; display: inline-block; flex-shrink: 0;"
+                          height="12" viewBox="0 0 24 24" width="12">
+                          <path fill="none" stroke="#fbbf24" stroke-linecap="round" stroke-linejoin="round"
+                            stroke-width="2"
+                            d="M12 3l2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 16.9 6.6 19.8l1-6.1-4.4-4.3 6.1-.9z" />
+                        </svg>
                       </span>
                       <span style="font-size: 0.65rem; color: var(--text-muted);">Thiago Rocha</span>
                     </div>
                   </div>
-                  <button class="mockup-unfollow-btn">Unfollow</button>
+                  <div class="mockup-card-actions">
+                    <span class="mockup-whitelist-btn active" aria-hidden="true">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24">
+                        <path fill="none" stroke="#fbbf24" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M12 3l2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 16.9 6.6 19.8l1-6.1-4.4-4.3 6.1-.9z" />
+                      </svg>
+                    </span>
+                    <span class="mockup-protected-tag">Protected</span>
+                  </div>
                 </div>
               </div>
             </div>
@@ -1349,6 +1476,20 @@
         </div>
         <p class="feature-desc">See who follows you but you don't follow back, straight from the same scan with no
           extra requests. Fans are kept out of bulk unfollow selections.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-header">
+          <div class="feature-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+              <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M12 3l2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 16.9 6.6 19.8l1-6.1-4.4-4.3 6.1-.9z" />
+            </svg>
+          </div>
+          <h3 class="feature-title">Whitelist &amp; Protection</h3>
+        </div>
+        <p class="feature-desc">Star accounts to protect them from single or bulk unfollowing. Whitelisted accounts stay
+          hidden by default, persist across scans, and travel with JSON backups.</p>
       </div>
 
       <div class="feature-card">

@@ -1,4 +1,10 @@
-import { setCachedFollowings, validateAndParseCacheData } from '../../storage';
+import {
+  applyWhitelist,
+  getWhitelist,
+  setCachedFollowings,
+  setWhitelist,
+  validateAndParseCacheData,
+} from '../../storage';
 import type { UserNode } from '../../types';
 import { progressViewHtml, setupProgressView } from '../components/progress-view';
 import { setElementHTML } from '../html';
@@ -27,7 +33,12 @@ export function loadCacheWithScanAnimation(
       renderError(bodyEl, 'Import Failed', result.error ?? 'Unknown error.', { label: 'Back', onClick: onBack });
       return;
     }
-    const importedUsers = result.data.users;
+    const mergedWhitelist = new Set<string>(getWhitelist(dsUserId));
+    if (result.data.whitelistedIds) {
+      for (const id of result.data.whitelistedIds) mergedWhitelist.add(id);
+      setWhitelist(dsUserId, mergedWhitelist);
+    }
+    const importedUsers = applyWhitelist(result.data.users, mergedWhitelist);
 
     progress.setPercent(70);
     progress.setStatus(`Loading ${importedUsers.length} users from cache...`);

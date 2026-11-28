@@ -5,9 +5,11 @@ import {
   getBlockCooldown,
   getRecentUnfollowCount,
   getUnfollowHistory,
+  getWhitelist,
   recordBlockCooldown,
   recordUnfollow,
   setCachedFollowings,
+  setWhitelist,
 } from '../../../storage';
 import type { SortOption, UserFilterState, UserNode } from '../../../types';
 import { unfollowUser } from '../../../unfollow';
@@ -39,6 +41,7 @@ export function renderList(
     showNonFollowers: true,
     showFollowers: false,
     showFans: false,
+    showWhitelisted: false,
     showVerified: true,
     showPrivate: true,
     showNewUnfollowersOnly: false,
@@ -120,11 +123,14 @@ export function renderList(
         <!-- The scrollable list view, rendered by updateUIList -->
         <div class="iu-list-container" id="iu-list"></div>
       </div>
+
+      <div class="iu-toast" id="iu-toast" role="status" aria-live="polite"></div>
     </div>
   `
   );
 
   const listEl = query(bodyEl, '#iu-list');
+  const toastEl = query(bodyEl, '#iu-toast');
   const searchInput = query<HTMLInputElement>(bodyEl, '#iu-search');
   const countTextEl = query(bodyEl, '#iu-count-text');
   const importBtn = query<HTMLButtonElement>(bodyEl, '#iu-import-btn');
@@ -147,6 +153,16 @@ export function renderList(
   // Filtered reference for exports and bulk actions
   let currentFilteredList: UserNode[] = [];
 
+  let toastTimer: ReturnType<typeof setTimeout> | undefined;
+  const showToast = (message: string) => {
+    toastEl.textContent = message;
+    toastEl.classList.add('visible');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      if (toastEl.isConnected) toastEl.classList.remove('visible');
+    }, 2600);
+  };
+
   const updateBulkButton = () => {
     bulkUnfollowBtn.disabled = selectedUserIds.size === 0;
     bulkUnfollowBtn.textContent = `Unfollow (${selectedUserIds.size})`;
@@ -159,8 +175,8 @@ export function renderList(
     sortDropdown.setDisabled(disabled);
   };
 
-  // Fans can't be unfollowed (you don't follow them), so they're never selectable
-  const getSelectableVisible = () => currentFilteredList.filter((u) => !u.isFan);
+  // Fans and whitelisted accounts can't be unfollowed, so they're never selectable
+  const getSelectableVisible = () => currentFilteredList.filter((u) => !u.isFan && !u.isWhitelisted);
 
   const syncSelectAllState = () => {
     const selectable = getSelectableVisible();
@@ -312,22 +328,47 @@ export function renderList(
     const target = e.target as HTMLElement;
     if (target.classList.contains('iu-user-checkbox')) {
       const id = target.getAttribute('data-id')!;
-      if ((target as HTMLInputElement).checked) {
+      const checked = (target as HTMLInputElement).checked;
+      if (checked) {
         selectedUserIds.add(id);
       } else {
         selectedUserIds.delete(id);
       }
+      target.closest('.iu-user-card')?.classList.toggle('selected', checked);
       updateBulkButton();
       syncSelectAllState();
     }
   });
 
-  // Card Unfollow buttons (delegated)
+  // Card Unfollow & Whitelist buttons (delegated)
   listEl.addEventListener('click', async (e) => {
     const target = e.target as HTMLElement;
+    const whitelistBtn = target.closest<HTMLButtonElement>('.iu-whitelist-btn');
+    if (whitelistBtn && !bulk.isRunning) {
+      const id = whitelistBtn.getAttribute('data-id');
+      if (!id) return;
+      const user = activeUsers.find((u) => u.id === id);
+      const whitelist = new Set(getWhitelist(dsUserId));
+      const willWhitelist = !whitelist.has(id);
+      if (willWhitelist) {
+        whitelist.add(id);
+        selectedUserIds.delete(id);
+      } else {
+        whitelist.delete(id);
+      }
+      setWhitelist(dsUserId, whitelist);
+      activeUsers = activeUsers.map((u) => (u.id === id ? { ...u, isWhitelisted: willWhitelist } : u));
+      cards.delete(id);
+      setCachedFollowings(dsUserId, activeUsers);
+      refresh();
+      const label = user ? `@${user.username}` : 'Account';
+      showToast(willWhitelist ? `${label} added to whitelist` : `${label} removed from whitelist`);
+      return;
+    }
+
     if (target.classList.contains('iu-unfollow-btn') && !bulk.isRunning) {
       const user = activeUsers.find((u) => u.id === target.getAttribute('data-id'));
-      if (!user) return;
+      if (!user || user.isWhitelisted) return;
       const guardNotice = buildUnfollowWarnings(1);
       const confirmed = await showDialog(bodyEl, {
         title: `Unfollow @${user.username}?`,
@@ -353,7 +394,9 @@ export function renderList(
       }
     }
     listEl.querySelectorAll<HTMLInputElement>('.iu-user-checkbox').forEach((cb) => {
-      cb.checked = selectedUserIds.has(cb.getAttribute('data-id')!);
+      const checked = selectedUserIds.has(cb.getAttribute('data-id')!);
+      cb.checked = checked;
+      cb.closest('.iu-user-card')?.classList.toggle('selected', checked);
     });
     updateBulkButton();
   });
@@ -389,7 +432,7 @@ export function renderList(
     bulkUnfollowBtn.disabled = true;
     setBulkInputsDisabled(true);
     listEl
-      .querySelectorAll<HTMLInputElement | HTMLButtonElement>('.iu-user-checkbox, .iu-unfollow-btn')
+      .querySelectorAll<HTMLInputElement | HTMLButtonElement>('.iu-user-checkbox, .iu-unfollow-btn, .iu-whitelist-btn')
       .forEach((el) => {
         el.disabled = true;
       });
@@ -477,7 +520,7 @@ export function renderList(
     }, 150);
   });
 
-  exportBtn.addEventListener('click', () => downloadCacheExport(dsUserId, activeUsers));
+  exportBtn.addEventListener('click', () => downloadCacheExport(dsUserId, activeUsers, getWhitelist(dsUserId)));
   importBtn.addEventListener('click', actions.onImport);
   query(bodyEl, '#iu-sidebar-scan-btn').addEventListener('click', () => {
     bulk.cancel();
