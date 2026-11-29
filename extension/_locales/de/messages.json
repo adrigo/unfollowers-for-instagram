@@ -1,0 +1,10 @@
+{
+  "extName": {
+    "message": "Unfollowers for Instagram",
+    "description": "Extension name shown in browser and store listings."
+  },
+  "extDescription": {
+    "message": "Sieh Nicht-Follower, Fans & neue Unfollower auf Instagram. Sicheres Unfollow, 100% lokal. Nicht mit Instagram/Meta verbunden.",
+    "description": "Short extension description (max 132 chars for Chrome Web Store)."
+  }
+}

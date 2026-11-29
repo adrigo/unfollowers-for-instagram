@@ -1,4 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import deMessages from '../extension/_locales/de/messages.json';
+import enMessages from '../extension/_locales/en/messages.json';
+import esMessages from '../extension/_locales/es/messages.json';
+import frMessages from '../extension/_locales/fr/messages.json';
+import itMessages from '../extension/_locales/it/messages.json';
+import ptBrMessages from '../extension/_locales/pt_BR/messages.json';
+import ptPtMessages from '../extension/_locales/pt_PT/messages.json';
+import manifest from '../extension/manifest.json';
 import {
   detectBrowserLocale,
   getLocale,
@@ -90,6 +98,32 @@ describe('i18n', () => {
           extractPlaceholders(TRANSLATIONS.en[key])
         );
       }
+    }
+  });
+
+  it('defines valid extension _locales entries within Chrome Web Store length limits', () => {
+    expect(manifest.default_locale).toBe('en');
+    expect(manifest.name).toBe('__MSG_extName__');
+    expect(manifest.description).toBe('__MSG_extDescription__');
+    expect(manifest.action.default_title).toBe('__MSG_extName__');
+
+    const storeLocales = {
+      en: enMessages,
+      es: esMessages,
+      pt_BR: ptBrMessages,
+      pt_PT: ptPtMessages,
+      fr: frMessages,
+      de: deMessages,
+      it: itMessages,
+    };
+
+    for (const [locale, messages] of Object.entries(storeLocales)) {
+      const name = messages.extName.message;
+      const desc = messages.extDescription.message;
+      expect(name.length, `${locale}.extName`).toBeGreaterThan(0);
+      expect(name.length, `${locale}.extName <= 45 chars`).toBeLessThanOrEqual(45);
+      expect(desc.length, `${locale}.extDescription`).toBeGreaterThan(0);
+      expect(desc.length, `${locale}.extDescription <= 132 chars`).toBeLessThanOrEqual(132);
     }
   });
 });
