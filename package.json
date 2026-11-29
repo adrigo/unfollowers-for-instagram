@@ -1,6 +1,6 @@
 {
   "name": "unfollowers-for-instagram",
-  "version": "1.7.0",
+  "version": "1.7.1",
   "description": "See Instagram non-followers, fans & new unfollowers. Safe bulk unfollow, 100% client-side. Not affiliated with Instagram or Meta.",
   "engines": {
     "node": ">=22.12.0"
