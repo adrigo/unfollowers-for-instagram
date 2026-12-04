@@ -13,6 +13,7 @@ import {
   mergeCacheWithFreshScan,
   recordBlockCooldown,
   recordScan,
+  type ScanWarning,
   setCachedFollowings,
 } from './storage';
 import CSS_STYLES from './styles.css';
@@ -227,6 +228,21 @@ const mountOverlay = () => {
     );
   };
 
+  // The cooldown prompt is also the only view reachable without a cache, so it owns
+  // the Import entry point; a successful import lands on the list view.
+  const showCooldownPrompt = (warning: ScanWarning, cache: CacheData | null) => {
+    const rerender = () => showCooldownPrompt(warning, getCachedFollowings(ds_user_id));
+    rerenderView = rerender;
+    renderScanCooldownPrompt(
+      bodyEl,
+      warning,
+      cache ? () => showList(cache.users) : null,
+      () => handleImport(rerender),
+      startScanning,
+      cleanup
+    );
+  };
+
   // Every New Scan goes through here: within the cooldown window, ask before scanning again
   const requestScan = () => {
     const warning = getScanWarning(getScanHistory(ds_user_id), Date.now(), getBlockCooldown(ds_user_id));
@@ -234,11 +250,8 @@ const mountOverlay = () => {
       startScanning();
       return;
     }
-    const cache = getCachedFollowings(ds_user_id);
     currentListController?.cancelBulk();
-    rerenderView = () =>
-      renderScanCooldownPrompt(bodyEl, warning, cache ? () => showList(cache.users) : null, startScanning, cleanup);
-    rerenderView();
+    showCooldownPrompt(warning, getCachedFollowings(ds_user_id));
   };
 
   const startScanning = async () => {
