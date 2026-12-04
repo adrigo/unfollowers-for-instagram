@@ -4,11 +4,14 @@ import { promptHtml } from '../components/prompt';
 import { html, query, setElementHTML } from '../html';
 import { ICONS } from '../icons';
 
-// Shown when New Scan is pressed shortly after a previous scan
+// Shown when New Scan is pressed shortly after a previous scan. Without a cache this is
+// the only screen a user can reach, so Import must live here too or the backup file has
+// no entry point short of re-scanning.
 export function renderScanCooldownPrompt(
   bodyEl: HTMLElement,
   warning: ScanWarning,
   onUseCache: (() => void) | null,
+  onImportCache: () => void,
   onScanAnyway: () => void,
   onClose: () => void
 ) {
@@ -39,6 +42,15 @@ export function renderScanCooldownPrompt(
               hours: cooldownHours,
             })}`;
 
+  // Import is the sensible default when there is no cache to fall back to
+  const importLabel = t('cache.import');
+  const primaryAction = onUseCache
+    ? html`<button id="iu-cooldown-cache-btn" class="iu-btn-export iu-btn-primary">${t('cache.useCache')}</button>`
+    : html`<button id="iu-cooldown-import-btn" class="iu-btn-export iu-btn-primary">${importLabel}</button>`;
+  const secondaryAction = onUseCache
+    ? html`<button id="iu-cooldown-import-btn" class="iu-btn-export">${importLabel}</button>`
+    : html`<button id="iu-cooldown-close-btn" class="iu-btn-export">${t('app.close')}</button>`;
+
   setElementHTML(
     bodyEl,
     promptHtml({
@@ -46,11 +58,8 @@ export function renderScanCooldownPrompt(
       title,
       text,
       actions: html`
-        ${
-          onUseCache
-            ? html`<button id="iu-cooldown-cache-btn" class="iu-btn-export iu-btn-primary">${t('cache.useCache')}</button>`
-            : html`<button id="iu-cooldown-close-btn" class="iu-btn-export">${t('app.close')}</button>`
-        }
+        ${primaryAction}
+        ${secondaryAction}
         <button id="iu-cooldown-scan-btn" class="iu-btn-export">${t('cooldown.scanAnyway')}</button>
       `,
     })
@@ -61,5 +70,6 @@ export function renderScanCooldownPrompt(
   } else {
     query(bodyEl, '#iu-cooldown-close-btn').addEventListener('click', onClose);
   }
+  query(bodyEl, '#iu-cooldown-import-btn').addEventListener('click', onImportCache);
   query(bodyEl, '#iu-cooldown-scan-btn').addEventListener('click', onScanAnyway);
 }
